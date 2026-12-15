@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>कांदा व सोयाबीन बाजारभाव | शेतीप्रधान</title>
+<title>कांदा, सोयाबीन, कापूस, तूर बाजारभाव | शेतीप्रधान</title>
 <meta name="description" content="महाराष्ट्रातील प्रमुख बाजार समित्यांचे कांदा व सोयाबीनचे रोजचे भाव, बदल आणि कल. स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:0 0 10px;font-weight:8
 .meta{color:#cfe3cf;font-size:14px;margin:0}
 section{padding:28px 0 8px}
 h2{font-size:30px;margin:0 0 4px;font-weight:800}
-h2.on{color:var(--onion)} h2.so{color:light-dark(#9a7300,var(--gold))}
+h2.on{color:var(--onion)} h2.so{color:light-dark(#9a7300,var(--gold))} h2.co{color:light-dark(#2a62b8,#8cc8ff)} h2.tu{color:light-dark(#b35a00,#ffa050)}
 .sub{color:var(--mut);margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
@@ -52,7 +52,7 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
   <div class="brand"><img src="logo.png" alt=""><div><b>शेतीप्रधान</b><span>Shetipradhan · रोजचे बाजारभाव</span></div></div>
-  <h1>कांदा व सोयाबीन बाजारभाव</h1>
+  <h1>कांदा, सोयाबीन, कापूस व तूर बाजारभाव</h1>
   <p class="lede" id="lede">भाव लोड होत आहेत…</p>
   <p class="meta" id="meta">सर्व भाव ₹ प्रति क्विंटल · स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)</p>
 </div></header>
@@ -73,6 +73,22 @@ footer a{color:inherit}
       <div class="card"><h3>सरासरी भावाचा कल, हमीभावासह</h3><div class="chart" id="c-soybean"></div></div>
     </div>
   </section>
+  <section id="cotton">
+    <h2 class="co">कापूस</h2>
+    <p class="sub">हमीभाव २०२६-२७: मध्यम धागा ₹८,२६७, लांब धागा ₹८,६६७ प्रति क्विंटल. आलेखात मध्यम धाग्याचा हमीभाव दाखवला आहे.</p>
+    <div class="grid">
+      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>बदल</th></tr></thead><tbody id="t-cotton"></tbody></table></div></div>
+      <div class="card"><h3>सरासरी भावाचा कल, हमीभावासह</h3><div class="chart" id="c-cotton"></div></div>
+    </div>
+  </section>
+  <section id="tur">
+    <h2 class="tu">तूर</h2>
+    <p class="sub">हमीभाव २०२६-२७: ₹८,४५० प्रति क्विंटल.</p>
+    <div class="grid">
+      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>बदल</th></tr></thead><tbody id="t-tur"></tbody></table></div></div>
+      <div class="card"><h3>सरासरी भावाचा कल, हमीभावासह</h3><div class="chart" id="c-tur"></div></div>
+    </div>
+  </section>
   <footer>
     <p>सरासरी (मॉडल) भाव म्हणजे त्या दिवशी सर्वाधिक माल ज्या भावाने विकला गेला तो भाव. "बदल" त्या बाजाराच्या मागील बाजार दिवसाशी तुलना करतो; सुट्टीच्या दिवशी बाजार बंद असतो. भाव दररोज सकाळी <a href="https://www.msamb.com/ApmcDetail/APMCPriceInformation">msamb.com</a> वरून आपोआप अद्ययावत होतात. विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा.</p>
     <p>रोजच्या भावासाठी फॉलो करा: <a href="https://www.instagram.com/shetipradhan/">Instagram @shetipradhan</a> · <a href="https://www.youtube.com/@shetipradhanofficial">YouTube</a> · <a href="https://www.facebook.com/104830917603869">Facebook</a> · <a href="prices.csv">सर्व भाव (CSV)</a></p>
@@ -80,7 +96,8 @@ footer a{color:inherit}
 </main>
 <script>
 {
-  const MSP = 5708;
+  const MSP = 5708, MSPS = {soybean: 5708, cotton: 8267, tur: 8450};
+  const NAMES = {onion: 'कांदा', soybean: 'सोयाबीन', cotton: 'कापूस', tur: 'तूर'};
   const MONTHS = ['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'];
   const COLORS = ['#b8336a','#2f7d4a','#e0a90a','#3a6fd8','#8a5a2b','#7a4fc4'];
   const mrDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
@@ -130,7 +147,7 @@ footer a{color:inherit}
       const pad = (hi - lo) * 0.08 || 100; lo -= pad; hi += pad;
       const x = (d) => dates.length === 1 ? (M.l + W - M.r) / 2 : M.l + dates.indexOf(d) / (dates.length - 1) * (W - M.l - M.r);
       const y = (v) => M.t + (hi - v) / (hi - lo) * (H - M.t - M.b);
-      const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${crop === 'onion' ? 'कांदा' : 'सोयाबीन'} सरासरी भावाचा कल`});
+      const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${NAMES[crop]} सरासरी भावाचा कल`});
       const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))); const tick = [1, 2, 5, 10].map((k) => k * step).find((s) => (hi - lo) / s <= 5);
       for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) {
         svg.append(svgEl('line', {x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), stroke: 'currentColor', 'stroke-opacity': .12}));
@@ -175,8 +192,7 @@ footer a{color:inherit}
     const rows = parse(txt);
     const last = rows.reduce((m, r) => r.date > m ? r.date : m, '');
     const on = latest(rows, 'onion'), so = latest(rows, 'soybean');
-    table('t-onion', on); table('t-soybean', so);
-    chart('c-onion', rows, 'onion', null); chart('c-soybean', rows, 'soybean', MSP);
+    for (const c of ['onion', 'soybean', 'cotton', 'tur']) { table('t-' + c, latest(rows, c)); chart('c-' + c, rows, c, MSPS[c] || null); }
     const las = on.find((r) => r.market === 'लासलगाव'), lat = so.find((r) => r.market === 'लातूर');
     const lede = document.getElementById('lede'); lede.replaceChildren();
     if (las) lede.append('लासलगाव लाल कांदा ', el('strong', {}, `₹${fmt(las.modal)}`), las.pct != null ? ` (${las.pct > 0 ? '▲' : las.pct < 0 ? '▼' : ''}${Math.abs(las.pct)}%). ` : '. ');

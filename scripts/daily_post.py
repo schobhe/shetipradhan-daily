@@ -1,168 +1,282 @@
-# Shetipradhan daily price post: prices.csv -> video.mp4 (9:16, ~15 s, music), cover.jpg, captions.
-# usage: python3 daily_post.py <prices.csv> <out_dir> <skill_dir>
-import csv, sys, os, json, glob, subprocess, datetime
-from PIL import Image, ImageDraw, ImageFont
+# Shetipradhan daily price reel: prices.csv -> video.mp4 (1080x1920, 30 fps, voice + music), cover.jpg, captions.
+# usage: python3 daily_post.py <prices.csv> <out_dir> <skill_dir> [--report-date YYYY-MM-DD] [--voice VOICE_ID | --no-voice]
+# Voice: Sarvam bulbul:v4-flash through the skill's sarvam_tts.py (needs api.sarvam.ai and a key on the environment).
+# If the voice fails, the reel is made with music only and post.json says voice=false.
+import csv, sys, os, json, glob, subprocess, datetime, argparse, wave
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-PRICES, OUT, SKILL = sys.argv[1], sys.argv[2], sys.argv[3]
+ap = argparse.ArgumentParser()
+ap.add_argument('prices'); ap.add_argument('out'); ap.add_argument('skill')
+ap.add_argument('--report-date', default=None, help='last market day to report (default: yesterday in India)')
+ap.add_argument('--voice', default='aparna_hi_customer'); ap.add_argument('--no-voice', action='store_true')
+A = ap.parse_args()
+OUT, SKILL = A.out, A.skill
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(SKILL, 'scripts'))
 FB = os.path.join(SKILL, 'assets', 'Mukta-Bold.ttf'); FX = os.path.join(SKILL, 'assets', 'Mukta-ExtraBold.ttf')
 LOGO = Image.open(os.path.join(SKILL, 'assets', 'logo.png')).convert('RGBA')
-MSP_SOY = 5708  # सोयाबीन हमीभाव 2026-27
 W, H, FPS = 1080, 1920, 30
-BG, BG2, GOLD, WHITE, MUTED = (20, 58, 28), (31, 84, 40), (247, 196, 38), (255, 255, 255), (198, 222, 196)
-UP, DOWN, ONION = (120, 220, 120), (255, 120, 110), (214, 92, 140)
+BG, BG2 = (16, 48, 24), (30, 86, 40)
+GOLD, WHITE, MUTED = (247, 196, 38), (255, 255, 255), (196, 222, 194)
+UP, DOWN = (110, 226, 130), (255, 122, 108)
+# crop: (Marathi name, accent colour, MSP or None, MSP note)  — MSPs: kharif 2026-27 (CCEA, 13 May 2026)
+CROPS = {
+    'onion':   ('कांदा',   (232, 96, 150), None, None),
+    'soybean': ('सोयाबीन', (247, 196, 38), 5708, None),
+    'cotton':  ('कापूस',   (150, 210, 255), 8267, 'मध्यम धागा'),
+    'tur':     ('तूर',     (255, 150, 60), 8450, None),
+}
 MONTHS = ['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर']
 DEV = str.maketrans('0123456789', '०१२३४५६७८९')
 def dev(s): return str(s).translate(DEV)
 def inr(v):
-    s = str(int(v));  head, tail = s[:-3], s[-3:]
+    s = str(int(v)); head, tail = s[:-3], s[-3:]
     while len(head) > 2: tail = head[-2:] + ',' + tail; head = head[:-2]
     return (head + ',' + tail) if head else tail
-def mrdate(iso):
-    y, m, d = map(int, iso.split('-')); return f'{d} {MONTHS[m-1]} {y}'
+def mrdate(iso): y, m, d = map(int, iso.split('-')); return f'{d} {MONTHS[m-1]} {y}'
+def mrday(iso): y, m, d = map(int, iso.split('-')); return f'{d} {MONTHS[m-1]}'
 _fc = {}
 def F(size, bold=False):
     k = (size, bold)
     if k not in _fc: _fc[k] = ImageFont.truetype(FX if bold else FB, size, layout_engine=ImageFont.Layout.RAQM)
     return _fc[k]
-
-# ---------- data ----------
-rows = [r for r in csv.DictReader(open(PRICES, encoding='utf-8')) if r['modal']]
-latest_date = max(r['date'] for r in rows)
-def latest(crop):
-    by = {}
-    for r in rows:
-        if r['crop'] == crop: by.setdefault(r['market'], []).append(r)
-    out = []
-    for m, rs in by.items():
-        rs.sort(key=lambda r: r['date']); cur = rs[-1]
-        if cur['date'] != latest_date: continue   # only markets that traded on the latest day
-        prev = rs[-2] if len(rs) > 1 else None
-        modal = int(cur['modal']); pct = round((modal - int(prev['modal'])) / int(prev['modal']) * 100, 1) if prev else None
-        out.append(dict(market=m, variety=cur['variety'], modal=modal, arrival=int(cur['arrival'] or 0), pct=pct))
-    return sorted(out, key=lambda r: -r['arrival'])
-onion, soy = latest('onion'), latest('soybean')
-if not onion and not soy: sys.exit('no markets traded on the latest date')
-DATE = mrdate(latest_date)
-
-# ---------- drawing ----------
-def base():
-    im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
-    for y in range(H): d.line([(0, y), (W, y)], fill=tuple(int(BG[i] + (BG2[i] - BG[i]) * y / H) for i in range(3)))
-    lg = LOGO.resize((120, 120)); im.paste(lg, (60, 190), lg)
-    d.text((200, 205), 'शेतीप्रधान', font=F(44, True), fill=GOLD)
-    d.text((200, 258), 'रोजचे बाजारभाव', font=F(30), fill=MUTED)
-    return im
-def ctext(d, y, s, font, fill):
-    w = d.textlength(s, font=font); d.text(((W - w) / 2, y), s, font=font, fill=fill)
-def tri(d, x, y, up, col, s=22):
-    d.polygon([(x, y + s), (x + s, y + s), (x + s / 2, y)] if up else [(x, y), (x + s, y), (x + s / 2, y + s)], fill=col)
 def ease(t): t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
+def mix(c1, c2, a): return tuple(int(c1[i] * a + c2[i] * (1 - a)) for i in range(3))
 
-def crop_card(t, title, items, accent, note=None):
-    im = base(); d = ImageDraw.Draw(im)
-    a = ease(t / 0.5)
-    d.text((60, 360 - 30 * (1 - a)), title, font=F(84, True), fill=accent)
-    d.text((60, 470), f'{dev(DATE)} · सरासरी भाव ₹/क्विंटल', font=F(34), fill=MUTED)
-    y0 = 560; rowh = 118
-    for i, r in enumerate(items[:6]):
-        p = ease((t - 0.35 - i * 0.18) / 0.45)
-        if p <= 0: continue
-        y = y0 + i * rowh; x = 60 - 60 * (1 - p)
-        layer = Image.new('RGBA', (W, rowh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
-        ld.rounded_rectangle([0, 6, 960, rowh - 10], 22, fill=(255, 255, 255, 22))
-        ld.text((30, 14), r['market'], font=F(44, True), fill=WHITE)
-        v = r['variety'] if r['variety'] != '---' else ''
-        if v: ld.text((30, 66), v, font=F(28), fill=MUTED)
-        price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(52, True))
-        ld.text((700 - pw, 22), price, font=F(52, True), fill=GOLD)
-        if r['pct'] is None or r['pct'] == 0:
-            ld.text((740, 32), '—' if r['pct'] is None else '०%', font=F(36), fill=MUTED)
-        else:
-            col = UP if r['pct'] > 0 else DOWN
-            tri(ld, 735, 42, r['pct'] > 0, col)
-            ld.text((768, 28), dev(f"{abs(r['pct']):g}") + '%', font=F(38, True), fill=col)
-        layer.putalpha(layer.getchannel('A').point(lambda v: int(v * p)))
-        im.paste(layer, (int(x), y), layer)
-    if note and t > 1.6:
-        p = ease((t - 1.6) / 0.5); col = tuple(int(MUTED[i] * p + BG2[i] * (1 - p)) for i in range(3))
-        d.text((60, y0 + min(6, len(items)) * rowh + 16), note, font=F(34), fill=col)
-    d.text((60, 1590), 'बदल: मागील बाजार दिवसाच्या तुलनेत', font=F(28), fill=MUTED)
-    d.text((60, 1630), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
-    return im
+# ---------------- data ----------------
+ist_today = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)).date()
+REPORT = A.report_date or (ist_today - datetime.timedelta(days=1)).isoformat()
+rows = [r for r in csv.DictReader(open(A.prices, encoding='utf-8')) if r['modal'] and r['date'] <= REPORT]
+def crop_report(crop):
+    rs = [r for r in rows if r['crop'] == crop]
+    if not rs: return None
+    by_date = {}
+    for r in rs: by_date.setdefault(r['date'], []).append(r)
+    dates = sorted(by_date)
+    day = next((d for d in reversed(dates) if len(by_date[d]) >= 3), dates[-1])   # latest day with >= 3 markets
+    hist = {}
+    for r in rs:
+        if r['date'] <= day: hist.setdefault(r['market'], []).append(r)
+    items = []
+    for m, h in hist.items():
+        h.sort(key=lambda r: r['date']); cur = h[-1]
+        if cur['date'] != day: continue
+        prev = h[-2] if len(h) > 1 else None
+        modal = int(cur['modal'])
+        pct = round((modal - int(prev['modal'])) / int(prev['modal']) * 100, 1) if prev else None
+        items.append(dict(market=m, variety=cur['variety'], modal=modal, arrival=int(cur['arrival'] or 0), pct=pct,
+                          spark=[int(x['modal']) for x in h[-7:]]))
+    items.sort(key=lambda r: -r['arrival'])
+    return dict(crop=crop, day=day, items=items[:6])
+REP = [c for c in (crop_report(k) for k in CROPS) if c and c['items']]
+if not REP: sys.exit('no prices on or before ' + REPORT)
+POST_DATE = max(c['day'] for c in REP)
 
-def intro(t):
-    im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
-    for y in range(H): d.line([(0, y), (W, y)], fill=tuple(int(BG[i] + (BG2[i] - BG[i]) * y / H) for i in range(3)))
-    s = int(340 + 40 * ease(t / 0.8)); lg = LOGO.resize((s, s)); im.paste(lg, ((W - s) // 2, 330), lg)
-    a = ease((t - 0.3) / 0.6)
-    ctext(d, 760 + 30 * (1 - a), 'बाजारभाव', F(110, True), tuple(int(GOLD[i] * a + BG[i] * (1 - a)) for i in range(3)))
-    ctext(d, 900, 'कांदा व सोयाबीन', F(64, True), WHITE)
-    ctext(d, 1000, dev(DATE), F(44), MUTED)
-    return im
+# ---------------- narration ----------------
+def pct_words(p):
+    if p is None or abs(p) < 0.5: return 'कालच्या इतकाच'
+    return f"{'वाढ' if p > 0 else 'घट'} {abs(round(p)):d} टक्के"
+def crop_line(c):
+    name, _, msp, _n = CROPS[c['crop']]
+    it = c['items']; top = it[0]
+    s = f"{name}. {top['market']}ला सरासरी {inr(top['modal'])} रुपये क्विंटल"
+    if top['pct'] is not None and abs(top['pct']) >= 0.5:
+        s += f", {'वाढ' if top['pct'] > 0 else 'घट'} {abs(round(top['pct']))} टक्के"
+    s += '.'
+    others = it[1:3]
+    if others: s += ' ' + ', '.join(f"{o['market']}ला {inr(o['modal'])}" for o in others) + ' रुपये.'
+    if msp:
+        s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'} भाव."
+    return s
+LINES = [f"नमस्कार! शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + \
+        ["विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा. रोजच्या बाजारभावासाठी शेतीप्रधानला फॉलो करा!"]
+clips = []
+VOICE = False
+if not A.no_voice:
+    try:
+        from sarvam_tts import synth
+        vdir = os.path.join(OUT, 'voice'); os.makedirs(vdir, exist_ok=True)
+        for i, line in enumerate(LINES):
+            p = os.path.join(vdir, f'{i}.wav'); open(p, 'wb').write(synth(line, A.voice, pace=1.08))
+            w = wave.open(p); clips.append((p, w.getnframes() / w.getframerate())); w.close()
+        VOICE = True
+    except Exception as e:
+        print('voice unavailable, music only:', e, file=sys.stderr); clips = []
 
-def outro(t):
-    im = base(); d = ImageDraw.Draw(im)
-    ctext(d, 620, 'विक्रीपूर्वी आपल्या बाजार', F(52, True), WHITE)
-    ctext(d, 690, 'समितीत भाव तपासा', F(52, True), WHITE)
-    ctext(d, 840, 'तुमच्या बाजारात आज भाव किती?', F(46), MUTED)
-    ctext(d, 905, 'कमेंट करा', F(46), MUTED)
-    a = ease((t - 0.3) / 0.5)
-    ctext(d, 1080, 'रोज सकाळी भावासाठी', F(56, True), tuple(int(GOLD[i] * a + BG[i] * (1 - a)) for i in range(3)))
-    ctext(d, 1150, 'फॉलो करा @shetipradhan', F(56, True), tuple(int(GOLD[i] * a + BG[i] * (1 - a)) for i in range(3)))
-    return im
+# ---------------- drawing ----------------
+BGIMG = Image.new('RGB', (W, H)); _d = ImageDraw.Draw(BGIMG)
+for y in range(H): _d.line([(0, y), (W, y)], fill=mix(BG2, BG, y / H))
+glow = Image.new('L', (W, H), 0); ImageDraw.Draw(glow).ellipse([-300, -500, W + 300, 700], fill=60)
+BGIMG = Image.composite(Image.new('RGB', (W, H), (60, 120, 60)), BGIMG, glow.filter(ImageFilter.GaussianBlur(160)))
+LOGO_S = LOGO.resize((124, 124), Image.LANCZOS)
+def base(progress):
+    im = BGIMG.copy(); d = ImageDraw.Draw(im)
+    im.paste(LOGO_S, (60, 188), LOGO_S)
+    d.text((200, 196), 'शेतीप्रधान', font=F(50, True), fill=GOLD)
+    d.text((200, 256), 'रोजचे बाजारभाव', font=F(32), fill=MUTED)
+    d.rounded_rectangle([60, 176, 1020, 182], 3, fill=(255, 255, 255, 40))
+    d.rounded_rectangle([60, 176, 60 + int(960 * progress), 182], 3, fill=GOLD)
+    return im, d
+def ctext(d, y, s, font, fill):
+    d.text(((W - d.textlength(s, font=font)) / 2, y), s, font=font, fill=fill)
+def tri(d, x, y, up, col, s=24):
+    d.polygon([(x, y + s), (x + s, y + s), (x + s / 2, y)] if up else [(x, y), (x + s, y), (x + s / 2, y + s)], fill=col)
+def spark(d, x, y, w, h, vals, col):
+    if len(vals) < 2: return
+    lo, hi = min(vals), max(vals); rng = (hi - lo) or 1
+    pts = [(x + i * w / (len(vals) - 1), y + h - (v - lo) / rng * h) for i, v in enumerate(vals)]
+    d.line(pts, fill=col, width=4, joint='curve'); d.ellipse([pts[-1][0] - 6, pts[-1][1] - 6, pts[-1][0] + 6, pts[-1][1] + 6], fill=col)
 
-lat = next((r for r in soy if r['market'] == 'लातूर'), soy[0] if soy else None)
-soy_note = f"हमीभाव ₹{dev(inr(MSP_SOY))} (२०२६-२७)" if soy else None
-scenes = [('intro', 2.6, intro)]
-if onion: scenes.append(('onion', 5.2, lambda t: crop_card(t, 'कांदा', onion, ONION)))
-if soy: scenes.append(('soy', 5.2, lambda t: crop_card(t, 'सोयाबीन', soy, GOLD, soy_note)))
-scenes.append(('outro', 2.8, outro))
+def scene_crop(c, dur):
+    name, accent, msp, note = CROPS[c['crop']]
+    def fr(t, prog):
+        im, d = base(prog)
+        a = ease(t / 0.45)
+        d.text((60, 330 - 40 * (1 - a)), name, font=F(110, True), fill=mix(accent, BG, a))
+        d.text((60, 478), f"{dev(mrdate(c['day']))} · सरासरी भाव ₹/क्विंटल", font=F(34), fill=MUTED)
+        y0, rh = 560, 150
+        stagger = min(0.22, (dur * 0.45) / max(1, len(c['items'])))
+        for i, r in enumerate(c['items']):
+            p = ease((t - 0.3 - i * stagger) / 0.4)
+            if p <= 0: continue
+            layer = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
+            ld.rounded_rectangle([0, 8, 960, rh - 8], 26, fill=(255, 255, 255, 26))
+            ld.rounded_rectangle([0, 8, 10, rh - 8], 5, fill=accent + (255,))
+            ld.text((34, 20), r['market'], font=F(54, True), fill=WHITE)
+            v = r['variety'] if r['variety'] != '---' else ''
+            if v: ld.text((34, 88), v[:22], font=F(30), fill=MUTED)
+            spark(ld, 400, 42, 120, 62, r['spark'], accent + (255,))
+            price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(64, True))
+            ld.text((790 - pw, 32), price, font=F(64, True), fill=GOLD)
+            if r['pct'] is None or abs(r['pct']) < 0.05:
+                ld.text((818, 44), '—' if r['pct'] is None else '०%', font=F(38), fill=MUTED)
+            else:
+                col = UP if r['pct'] > 0 else DOWN
+                tri(ld, 812, 58, r['pct'] > 0, col)
+                ld.text((844, 42), dev(f"{abs(r['pct']):g}") + '%', font=F(38, True), fill=col)
+            layer.putalpha(layer.getchannel('A').point(lambda q: int(q * p)))
+            im.paste(layer, (60 + int(80 * (1 - p)), y0 + i * rh), layer)
+        if msp:
+            p = ease((t - 0.9) / 0.5)
+            if p > 0:
+                top = c['items'][0]['modal']; diff = round((top - msp) / msp * 100)
+                yb = y0 + len(c['items']) * rh + 18
+                d.rounded_rectangle([60, yb, 1020, yb + 92], 26, fill=mix((255, 255, 255), BG, 0.10 * p))
+                lab = f"हमीभाव ₹{dev(inr(msp))}" + (f" ({note})" if note else '')
+                d.text((92, yb + 20), lab, font=F(38, True), fill=mix(WHITE, BG, p))
+                tag = f"{c['items'][0]['market']}: {dev(abs(diff))}% {'जास्त' if diff >= 0 else 'कमी'}"
+                tw = d.textlength(tag, font=F(36, True))
+                d.text((988 - tw, yb + 22), tag, font=F(36, True), fill=mix(UP if diff >= 0 else DOWN, BG, p))
+        d.text((60, 1600), 'बदल: मागील बाजार दिवसाच्या तुलनेत · रेषा: ७ दिवसांचा कल', font=F(28), fill=MUTED)
+        d.text((60, 1640), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
+        return im
+    return fr
 
-# ---------- render ----------
+def scene_intro(dur):
+    def fr(t, prog):
+        im, d = BGIMG.copy(), None; d = ImageDraw.Draw(im)
+        s = int(380 + 40 * ease(t / 0.9)); lg = LOGO.resize((s, s), Image.LANCZOS); im.paste(lg, ((W - s) // 2, 300), lg)
+        a = ease((t - 0.25) / 0.5)
+        ctext(d, 760 + 40 * (1 - a), 'बाजारभाव', F(130, True), mix(GOLD, BG, a))
+        b = ease((t - 0.55) / 0.5)
+        ctext(d, 930, ' · '.join(CROPS[c['crop']][0] for c in REP), F(58, True), mix(WHITE, BG, b))
+        ctext(d, 1020, dev(mrdate(POST_DATE)), F(48), mix(MUTED, BG, b))
+        return im
+    return fr
+
+def scene_outro(dur):
+    def fr(t, prog):
+        im, d = base(1.0)
+        a = ease(t / 0.5)
+        ctext(d, 640, 'विक्रीपूर्वी आपल्या बाजार', F(58, True), mix(WHITE, BG, a))
+        ctext(d, 715, 'समितीत भाव तपासा', F(58, True), mix(WHITE, BG, a))
+        ctext(d, 860, 'तुमच्या बाजारात भाव किती? कमेंट करा', F(44), mix(MUTED, BG, a))
+        b = ease((t - 0.5) / 0.5)
+        ctext(d, 1030, 'रोज सकाळी बाजारभावासाठी', F(62, True), mix(GOLD, BG, b))
+        ctext(d, 1110, 'फॉलो करा @shetipradhan', F(62, True), mix(GOLD, BG, b))
+        if VOICE: ctext(d, 1700, 'आवाज: AI (Sarvam)', F(26), MUTED)
+        return im
+    return fr
+
+# scene durations: voice clip + breathing room, or fixed
+def dur_for(i, default):
+    return max(default, clips[i][1] + 0.7) if clips else default
+scenes = [('intro', dur_for(0, 2.6), None)]
+for i, c in enumerate(REP, 1): scenes.append(('crop', dur_for(i, 5.0), c))
+scenes.append(('outro', dur_for(len(REP) + 1, 3.0), None))
+
 frames = os.path.join(OUT, 'frames'); os.makedirs(frames, exist_ok=True)
 for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
-n = 0; starts = []; tt = 0.0
-for name, dur, fn in scenes:
-    starts.append(tt); tt += dur
-    for k in range(int(dur * FPS)):
-        fn(k / FPS).save(os.path.join(frames, f'{n:05d}.png')); n += 1
+total = sum(s[1] for s in scenes); n = 0; t0 = 0.0; starts = []
+for kind, dur, c in scenes:
+    starts.append(t0)
+    fn = scene_intro(dur) if kind == 'intro' else scene_outro(dur) if kind == 'outro' else scene_crop(c, dur)
+    for k in range(int(round(dur * FPS))):
+        fn(k / FPS, (t0 + k / FPS) / total).save(os.path.join(frames, f'{n:05d}.png'), compress_level=1); n += 1
+    t0 += dur
 total = n / FPS
-import audio
-moods = {'intro': 'intro', 'onion': 'groove', 'soy': 'groove', 'outro': 'bright'}
-audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': [moods[s[0]] for s in scenes]}, os.path.join(OUT, 'music.wav'), bpm=96)
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(frames, '%05d.png'),
-                '-i', os.path.join(OUT, 'music.wav'), '-af', f'afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2,loudnorm=I=-16',
-                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart',
+
+# ---------------- audio ----------------
+import audio, numpy as np
+from scipy.io import wavfile
+moods = ['intro'] + ['groove'] * len(REP) + ['bright']
+mpath = os.path.join(OUT, 'music.wav')
+audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': moods}, mpath, bpm=96)
+mix_in = ['-i', mpath]
+if clips:
+    SR = 44100; vt = np.zeros(int(total * SR) + SR)
+    for (p, ln), st in zip(clips, starts):
+        tmp = p + '.44k.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', str(SR), '-ac', '1', tmp], check=True)
+        sr, x = wavfile.read(tmp); x = x.astype(np.float32) / 32768.0
+        j = int((st + 0.35) * SR); vt[j:j + len(x)] += x[:len(vt) - j]
+    vpath = os.path.join(OUT, 'voice.wav'); wavfile.write(vpath, SR, (np.clip(vt, -1, 1) * 32767).astype(np.int16))
+    mix_in += ['-i', vpath]
+    af = (f'[1:a]volume=0.35,afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2[m];'
+          f'[2:a]aformat=channel_layouts=stereo,volume=1.6[v];[v]asplit[v1][v2];'
+          f'[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];'
+          f'[md][v2]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
+else:
+    af = f'[1:a]afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2,loudnorm=I=-14:TP=-1.5[a]'
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(frames, '%05d.png'), *mix_in,
+                '-filter_complex', af, '-map', '0:v', '-map', '[a]',
+                '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
+                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
                 os.path.join(OUT, 'video.mp4')], check=True)
+for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
 
-# cover: onion card fully drawn (or soybean)
-(crop_card(3.0, 'कांदा', onion, ONION) if onion else crop_card(3.0, 'सोयाबीन', soy, GOLD, soy_note)).save(os.path.join(OUT, 'cover.jpg'), quality=90)
+# cover: first crop card fully drawn
+scene_crop(REP[0], 6.0)(5.0, 0.3).convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=92)
 
-# ---------- captions ----------
-def line(r, msp=False):
-    ch = '' if r['pct'] in (None, 0) else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
+# ---------------- captions ----------------
+EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
+def line(r):
+    ch = '' if r['pct'] is None or abs(r['pct']) < 0.05 else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
     return f"• {r['market']}: ₹{inr(r['modal'])}{ch}"
-parts = [f"🧅 कांदा व सोयाबीन बाजारभाव | {DATE}", ""]
-if onion:
-    las = next((r for r in onion if r['market'] == 'लासलगाव'), None)
-    parts += ["कांदा (सरासरी भाव, ₹/क्विंटल):"] + [line(r) for r in onion]
-    parts.append("")
-if soy:
-    parts += ["सोयाबीन (सरासरी भाव, ₹/क्विंटल):"] + [line(r) for r in soy]
-    if lat: parts.append(f"लातूरचा भाव हमीभावापेक्षा (₹{inr(MSP_SOY)}) {abs(round((lat['modal']-MSP_SOY)/MSP_SOY*100))}% {'जास्त' if lat['modal']>=MSP_SOY else 'कमी'}.")
+parts = [f"📊 कांदा, सोयाबीन, कापूस, तूर बाजारभाव | {mrdate(POST_DATE)}", ""]
+for c in REP:
+    name, _, msp, note = CROPS[c['crop']]
+    parts.append(f"{EMO[c['crop']]} {name} (सरासरी भाव ₹/क्विंटल, {mrday(c['day'])}):")
+    parts += [line(r) for r in c['items']]
+    if msp:
+        top = c['items'][0]; diff = round((top['modal'] - msp) / msp * 100)
+        parts.append(f"हमीभाव ₹{inr(msp)}{' (' + note + ')' if note else ''}: {top['market']} {abs(diff)}% {'जास्त' if diff >= 0 else 'कमी'}")
     parts.append("")
 parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा.", "",
-          "👇 तुमच्या बाजारात आज भाव किती? कमेंट करा.", "रोज सकाळी बाजारभावासाठी फॉलो करा @shetipradhan", "",
-          "स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
-ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कांदा #सोयाबीन #लासलगाव #लातूर #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #mandibhav #maharashtra"
-ig = "\n".join(parts) + ig_tags
-fb = ig.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!").replace(ig_tags, "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #महाराष्ट्र #शेतकरी #onionprice #soybeanprice")
-las = next((r for r in onion if r['market'] == 'लासलगाव'), None)
-yt_title = f"कांदा व सोयाबीन बाजारभाव {DATE}" + (f" | लासलगाव ₹{inr(las['modal'])}" if las else "") + " #Shorts"
-yt_desc = ig.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!")
-json.dump(dict(date=latest_date, instagram=ig, facebook=fb, yt_title=yt_title[:100], yt_description=yt_desc[:4900],
-               yt_tags=["शेतीप्रधान","बाजारभाव","कांदा भाव","सोयाबीन भाव","लासलगाव","लातूर","onion price today","soybean price today","mandi bhav","maharashtra"],
+          "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोज सकाळी बाजारभावासाठी फॉलो करा @shetipradhan",
+          "सर्व भाव व आलेख: https://schobhe.github.io/shetipradhan-daily/", ""]
+if VOICE: parts.append("आवाज: AI (Sarvam)")
+parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
+ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
+body = "\n".join(parts)
+ig = body + ig_tags
+fb = body.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
+yt = body.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + ig_tags
+first = REP[0]['items'][0]
+yt_title = f"कांदा, सोयाबीन, कापूस, तूर बाजारभाव {mrday(POST_DATE)} | {first['market']} {CROPS[REP[0]['crop']][0]} ₹{inr(first['modal'])} #Shorts"
+json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
+               crops={c['crop']: c['day'] for c in REP},
+               instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
+               yt_tags=["शेतीप्रधान","बाजारभाव","कांदा भाव","सोयाबीन भाव","कापूस भाव","तूर भाव","onion price today","soybean price today","cotton price today","mandi bhav"],
                duration=round(total, 2)), open(os.path.join(OUT, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('ok', latest_date, f'{total:.1f}s', len(onion), len(soy))
+print('ok', POST_DATE, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', {c['crop']: (c['day'], len(c['items'])) for c in REP})
