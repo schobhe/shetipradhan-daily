@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ap = argparse.ArgumentParser()
 ap.add_argument('prices'); ap.add_argument('out'); ap.add_argument('skill')
-ap.add_argument('--report-date', default=None, help='last market day to report (default: yesterday in India)')
+ap.add_argument('--report-date', default=None, help='last market day to report (default: today in India; the job runs in the evening)')
 ap.add_argument('--voice', default='ritu_mr_narration'); ap.add_argument('--no-voice', action='store_true')
 A = ap.parse_args()
 OUT, SKILL = A.out, A.skill
@@ -45,7 +45,7 @@ def mix(c1, c2, a): return tuple(int(c1[i] * a + c2[i] * (1 - a)) for i in range
 
 # ---------------- data ----------------
 ist_today = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)).date()
-REPORT = A.report_date or (ist_today - datetime.timedelta(days=1)).isoformat()
+REPORT = A.report_date or ist_today.isoformat()
 rows = [r for r in csv.DictReader(open(A.prices, encoding='utf-8')) if r['modal'] and r['date'] <= REPORT]
 def crop_report(crop):
     rs = [r for r in rows if r['crop'] == crop]
