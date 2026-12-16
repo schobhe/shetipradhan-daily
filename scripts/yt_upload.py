@@ -1,0 +1,110 @@
+# Upload a video to the Shetipradhan YouTube channel with the YouTube Data API v3 (no Windsor daily limit).
+# Credentials come from environment variables set on the cloud environment by Santy (never stored in the repo):
+#   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN   (OAuth client + refresh token with the youtube.upload
+#   scope; youtube or youtube.force-ssl is also needed for playlists and thumbnails)
+# Network hosts needed: oauth2.googleapis.com, www.googleapis.com
+#
+# usage:
+#   python3 yt_upload.py check                      -> verifies the credentials, prints the channel title
+#   python3 yt_upload.py upload META.json           -> uploads; prints JSON {"video_id": ..., "playlist": ..., "thumbnail": ...}
+#   python3 yt_upload.py upload-post POST.json VIDEO [THUMB] [PLAYLIST_ID]   -> same, from daily_post.py's post.json
+# META.json keys: video (local path or https URL), title, description, tags[], category_id ("27"),
+#   privacy_status ("public"), made_for_kids (false), playlist_id (optional), thumbnail (optional path or URL)
+import os, sys, json, time, mimetypes, tempfile, urllib.request, urllib.parse, urllib.error
+
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+API = "https://www.googleapis.com/youtube/v3"
+UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
+
+def die(msg, code=1):
+    print(json.dumps({"error": msg}, ensure_ascii=False)); sys.exit(code)
+
+def access_token():
+    need = ["YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"]
+    missing = [k for k in need if not os.environ.get(k)]
+    if missing: die("missing environment variables: " + ", ".join(missing))
+    body = urllib.parse.urlencode(dict(client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"],
+                                       refresh_token=os.environ["YT_REFRESH_TOKEN"], grant_type="refresh_token")).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=body), timeout=60) as r:
+            return json.load(r)["access_token"]
+    except urllib.error.HTTPError as e:
+        txt = e.read().decode(errors="replace")
+        hint = " (refresh token expired or revoked: if the Google Cloud OAuth app is in Testing mode, tokens expire after 7 days)" if "invalid_grant" in txt else ""
+        die(f"token refresh failed: HTTP {e.code} {txt[:300]}{hint}")
+
+def call(method, url, tok, data=None, headers=None, raw=False):
+    h = {"Authorization": "Bearer " + tok}; h.update(headers or {})
+    if data is not None and not isinstance(data, (bytes, bytearray)) and not hasattr(data, "read"):
+        data = json.dumps(data).encode(); h.setdefault("Content-Type", "application/json; charset=UTF-8")
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return r if raw else json.load(r)
+
+def local_file(src, suffix):
+    if not src.startswith("http"): return src
+    fd, p = tempfile.mkstemp(suffix=suffix); os.close(fd)
+    urllib.request.urlretrieve(src, p); return p
+
+def upload(meta):
+    tok = access_token()
+    path = local_file(meta["video"], ".mp4"); size = os.path.getsize(path)
+    body = {"snippet": {"title": meta["title"][:100], "description": meta.get("description", "")[:5000],
+                        "tags": meta.get("tags", []), "categoryId": str(meta.get("category_id", "27")),
+                        "defaultLanguage": "mr", "defaultAudioLanguage": "mr"},
+            "status": {"privacyStatus": meta.get("privacy_status", "public"),
+                       "selfDeclaredMadeForKids": bool(meta.get("made_for_kids", False))}}
+    # resumable session
+    r = call("POST", UPLOAD + "/videos?uploadType=resumable&part=snippet,status", tok, body,
+             {"X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}, raw=True)
+    session = r.headers["Location"]
+    vid = None
+    for attempt in range(5):
+        try:
+            with open(path, "rb") as f:
+                req = urllib.request.Request(session, data=f, method="PUT",
+                                             headers={"Authorization": "Bearer " + tok, "Content-Type": "video/mp4", "Content-Length": str(size)})
+                with urllib.request.urlopen(req, timeout=1800) as resp:
+                    vid = json.load(resp)["id"]; break
+        except urllib.error.HTTPError as e:
+            txt = e.read().decode(errors="replace")
+            if e.code in (500, 502, 503, 504) and attempt < 4: time.sleep(5 * (attempt + 1)); continue
+            if "uploadLimitExceeded" in txt or "quotaExceeded" in txt: die("YouTube quota/upload limit reached: " + txt[:300])
+            die(f"upload failed: HTTP {e.code} {txt[:400]}")
+    if not vid: die("upload failed after retries")
+    out = {"video_id": vid, "url": "https://youtu.be/" + vid}
+    if meta.get("playlist_id"):
+        try:
+            call("POST", API + "/playlistItems?part=snippet", tok,
+                 {"snippet": {"playlistId": meta["playlist_id"], "resourceId": {"kind": "youtube#video", "videoId": vid}}})
+            out["playlist"] = "added"
+        except urllib.error.HTTPError as e:
+            out["playlist"] = f"failed: HTTP {e.code} {e.read().decode(errors='replace')[:200]}"
+    if meta.get("thumbnail"):
+        try:
+            tp = local_file(meta["thumbnail"], ".jpg")
+            with open(tp, "rb") as f: img = f.read()
+            call("POST", UPLOAD + "/thumbnails/set?videoId=" + vid, tok, img, {"Content-Type": mimetypes.guess_type(tp)[0] or "image/jpeg"})
+            out["thumbnail"] = "set"
+        except urllib.error.HTTPError as e:
+            out["thumbnail"] = f"failed: HTTP {e.code} {e.read().decode(errors='replace')[:200]}"
+    print(json.dumps(out, ensure_ascii=False))
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2: die("usage: yt_upload.py check | upload META.json")
+    if sys.argv[1] == "check":
+        tok = access_token()
+        try:
+            d = call("GET", API + "/channels?part=snippet&mine=true", tok)
+            print(json.dumps({"ok": True, "channel": [c["snippet"]["title"] for c in d.get("items", [])]}, ensure_ascii=False))
+        except urllib.error.HTTPError as e:
+            die(f"channel check failed: HTTP {e.code} {e.read().decode(errors='replace')[:300]}")
+    elif sys.argv[1] == "upload":
+        upload(json.load(open(sys.argv[2], encoding="utf-8")))
+    elif sys.argv[1] == "upload-post":   # upload-post POST.json VIDEO [THUMB] [PLAYLIST_ID]  (daily_post.py output)
+        pj = json.load(open(sys.argv[2], encoding="utf-8"))
+        upload(dict(video=sys.argv[3], title=pj["yt_title"], description=pj["yt_description"], tags=pj.get("yt_tags", []),
+                    category_id="27", privacy_status="public", made_for_kids=False,
+                    thumbnail=sys.argv[4] if len(sys.argv) > 4 else None, playlist_id=sys.argv[5] if len(sys.argv) > 5 else None))
+    else:
+        die("unknown command " + sys.argv[1])
