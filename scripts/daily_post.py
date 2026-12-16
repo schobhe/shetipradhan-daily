@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ap = argparse.ArgumentParser()
 ap.add_argument('prices'); ap.add_argument('out'); ap.add_argument('skill')
 ap.add_argument('--report-date', default=None, help='last market day to report (default: yesterday in India)')
-ap.add_argument('--voice', default='aparna_hi_customer'); ap.add_argument('--no-voice', action='store_true')
+ap.add_argument('--voice', default='ritu_mr_narration'); ap.add_argument('--no-voice', action='store_true')
 A = ap.parse_args()
 OUT, SKILL = A.out, A.skill
 os.makedirs(OUT, exist_ok=True)
@@ -78,18 +78,15 @@ def pct_words(p):
     return f"{'वाढ' if p > 0 else 'घट'} {abs(round(p)):d} टक्के"
 def crop_line(c):
     name, _, msp, _n = CROPS[c['crop']]
-    it = c['items']; top = it[0]
-    s = f"{name}. {top['market']}ला सरासरी {inr(top['modal'])} रुपये क्विंटल"
+    top = c['items'][0]
+    s = f"{name}: {top['market']} बाजारात {top['modal']} रुपये"
     if top['pct'] is not None and abs(top['pct']) >= 0.5:
         s += f", {'वाढ' if top['pct'] > 0 else 'घट'} {abs(round(top['pct']))} टक्के"
     s += '.'
-    others = it[1:3]
-    if others: s += ' ' + ', '.join(f"{o['market']}ला {inr(o['modal'])}" for o in others) + ' रुपये.'
-    if msp:
-        s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'} भाव."
+    if msp: s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'}."
     return s
-LINES = [f"नमस्कार! शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + \
-        ["विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा. रोजच्या बाजारभावासाठी शेतीप्रधानला फॉलो करा!"]
+LINES = [f"शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + \
+        ["विक्रीपूर्वी बाजार समितीत भाव तपासा. रोज भावासाठी फॉलो करा!"]
 clips = []
 VOICE = False
 if not A.no_voice:
