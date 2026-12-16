@@ -265,7 +265,7 @@ for c in REP:
     parts.append("")
 parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा.", "",
           "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजच्या बाजारभावासाठी फॉलो करा @shetipradhan",
-          "सर्व भाव व आलेख: https://schobhe.github.io/shetipradhan-daily/", ""]
+          ""]
 if VOICE: parts.append("आवाज: AI (Sarvam)")
 parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
 ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
