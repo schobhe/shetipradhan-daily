@@ -130,7 +130,8 @@ def scene_crop(c, dur):
         im, d = base(prog)
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), name, font=F(110, True), fill=mix(accent, BG, a))
-        d.text((60, 478), f"{dev(mrdate(c['day']))} · सरासरी भाव ₹/क्विंटल", font=F(34), fill=MUTED)
+        d.text((60, 470), dev(mrdate(c['day'])), font=F(42, True), fill=WHITE)
+        d.text((60 + d.textlength(dev(mrdate(c['day'])), font=F(42, True)) + 20, 478), "· सरासरी भाव ₹/क्विंटल", font=F(34), fill=MUTED)
         y0, rh = 560, 150
         stagger = min(0.22, (dur * 0.45) / max(1, len(c['items'])))
         for i, r in enumerate(c['items']):
@@ -173,11 +174,14 @@ def scene_intro(dur):
     def fr(t, prog):
         im, d = BGIMG.copy(), None; d = ImageDraw.Draw(im)
         s = int(380 + 40 * ease(t / 0.9)); lg = LOGO.resize((s, s), Image.LANCZOS); im.paste(lg, ((W - s) // 2, 300), lg)
-        a = ease((t - 0.25) / 0.5)
-        ctext(d, 760 + 40 * (1 - a), 'बाजारभाव', F(130, True), mix(GOLD, BG, a))
-        b = ease((t - 0.55) / 0.5)
-        ctext(d, 930, ' · '.join(CROPS[c['crop']][0] for c in REP), F(58, True), mix(WHITE, BG, b))
-        ctext(d, 1020, dev(mrdate(POST_DATE)), F(48), mix(MUTED, BG, b))
+        a = ease((t - 0.15) / 0.5)
+        ds = dev(mrdate(POST_DATE)); fd = F(72, True); w = d.textlength(ds, font=fd)
+        d.rounded_rectangle([(W - w) / 2 - 36, 735, (W + w) / 2 + 36, 845], 30, fill=mix(GOLD, BG, a))
+        ctext(d, 745, ds, fd, mix(BG, GOLD, a) if a > 0.5 else mix(GOLD, BG, a))
+        b = ease((t - 0.4) / 0.5)
+        ctext(d, 880 + 40 * (1 - b), 'बाजारभाव', F(130, True), mix(GOLD, BG, b))
+        c2 = ease((t - 0.65) / 0.5)
+        ctext(d, 1060, ' · '.join(CROPS[c['crop']][0] for c in REP), F(58, True), mix(WHITE, BG, c2))
         return im
     return fr
 
@@ -189,7 +193,7 @@ def scene_outro(dur):
         ctext(d, 715, 'समितीत भाव तपासा', F(58, True), mix(WHITE, BG, a))
         ctext(d, 860, 'तुमच्या बाजारात भाव किती? कमेंट करा', F(44), mix(MUTED, BG, a))
         b = ease((t - 0.5) / 0.5)
-        ctext(d, 1030, 'रोज सकाळी बाजारभावासाठी', F(62, True), mix(GOLD, BG, b))
+        ctext(d, 1030, 'रोजच्या बाजारभावासाठी', F(62, True), mix(GOLD, BG, b))
         ctext(d, 1110, 'फॉलो करा @shetipradhan', F(62, True), mix(GOLD, BG, b))
         if VOICE: ctext(d, 1700, 'आवाज: AI (Sarvam)', F(26), MUTED)
         return im
@@ -250,7 +254,7 @@ EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
 def line(r):
     ch = '' if r['pct'] is None or abs(r['pct']) < 0.05 else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
     return f"• {r['market']}: ₹{inr(r['modal'])}{ch}"
-parts = [f"📊 कांदा, सोयाबीन, कापूस, तूर बाजारभाव | {mrdate(POST_DATE)}", ""]
+parts = [f"📅 {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव", ""]
 for c in REP:
     name, _, msp, note = CROPS[c['crop']]
     parts.append(f"{EMO[c['crop']]} {name} (सरासरी भाव ₹/क्विंटल, {mrday(c['day'])}):")
@@ -260,7 +264,7 @@ for c in REP:
         parts.append(f"हमीभाव ₹{inr(msp)}{' (' + note + ')' if note else ''}: {top['market']} {abs(diff)}% {'जास्त' if diff >= 0 else 'कमी'}")
     parts.append("")
 parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा.", "",
-          "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोज सकाळी बाजारभावासाठी फॉलो करा @shetipradhan",
+          "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजच्या बाजारभावासाठी फॉलो करा @shetipradhan",
           "सर्व भाव व आलेख: https://schobhe.github.io/shetipradhan-daily/", ""]
 if VOICE: parts.append("आवाज: AI (Sarvam)")
 parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
@@ -270,7 +274,7 @@ ig = body + ig_tags
 fb = body.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
 yt = body.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + ig_tags
 first = REP[0]['items'][0]
-yt_title = f"कांदा, सोयाबीन, कापूस, तूर बाजारभाव {mrday(POST_DATE)} | {first['market']} {CROPS[REP[0]['crop']][0]} ₹{inr(first['modal'])} #Shorts"
+yt_title = f"{mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव | {first['market']} {CROPS[REP[0]['crop']][0]} ₹{inr(first['modal'])} #Shorts"
 json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
                crops={c['crop']: c['day'] for c in REP},
                instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
