@@ -1,0 +1,59 @@
+name: Daily price reel
+
+on:
+  schedule:
+    - cron: "30 14 * * *"      # 8:00 PM IST (GitHub may start scheduled runs a few minutes late)
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to Instagram, YouTube and Facebook (false = dry run: fetch, render, check only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Scheduled runs only publish once the repository variable PUBLISH_ENABLED is "true"
+    # (set it when the Claude daily task is switched off, so the two never both post).
+    if: github.event_name == 'workflow_dispatch' || vars.PUBLISH_ENABLED == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libraqm0 libfribidi0 libharfbuzz0b
+          pip install -q pillow numpy scipy
+          python3 -c "from PIL import features; assert features.check('raqm'), 'Pillow needs libraqm for Marathi text'"
+      - name: Make and publish the reel
+        env:
+          PUBLISH: ${{ github.event_name == 'schedule' && 'true' || (inputs.publish && 'true' || 'false') }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          FB_PAGE_ID: "104830917603869"
+          IG_USER_ID: "17841449673004189"
+        run: bash scripts/run_daily.sh
+      - name: Keep the rendered reel for 7 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          path: |
+            /tmp/run/out/video.mp4
+            /tmp/run/out/cover.jpg
+            /tmp/run/out/post.json
+          if-no-files-found: ignore
+          retention-days: 7
