@@ -86,7 +86,9 @@ def crop_line(c):
     if msp: s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'}."
     return s
 LINES = [f"शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + \
-        ["विक्रीपूर्वी बाजार समितीत भाव तपासा. रोज भावासाठी फॉलो करा!"]
+        ["बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री आठ वाजेपर्यंत आलेले भाव आहेत, "
+         "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
+         "रोज भावासाठी फॉलो करा!"]
 clips = []
 VOICE = False
 if not A.no_voice:
@@ -189,12 +191,17 @@ def scene_outro(dur):
     def fr(t, prog):
         im, d = base(1.0)
         a = ease(t / 0.5)
-        ctext(d, 640, 'विक्रीपूर्वी आपल्या बाजार', F(58, True), mix(WHITE, BG, a))
-        ctext(d, 715, 'समितीत भाव तपासा', F(58, True), mix(WHITE, BG, a))
-        ctext(d, 860, 'तुमच्या बाजारात भाव किती? कमेंट करा', F(44), mix(MUTED, BG, a))
+        # Santy 2026-12-18: tell viewers the real fact: committees upload rates through the day,
+        # these are the rates in by 8 PM, some markets report later, so confirm before selling.
+        ctext(d, 470, 'हे भाव रात्री ८ वाजेपर्यंत', F(56, True), mix(GOLD, BG, a))
+        ctext(d, 540, 'बाजार समित्यांनी पाठवलेले', F(56, True), mix(GOLD, BG, a))
+        ctext(d, 625, 'काही बाजारांचे भाव त्यानंतर येतात', F(42), mix(MUTED, BG, a))
+        ctext(d, 760, 'माल विकण्यापूर्वी आपल्या बाजार', F(58, True), mix(WHITE, BG, a))
+        ctext(d, 835, 'समितीत आजचा भाव नक्की तपासा', F(58, True), mix(WHITE, BG, a))
+        ctext(d, 960, 'तुमच्या बाजारात भाव किती? कमेंट करा', F(44), mix(MUTED, BG, a))
         b = ease((t - 0.5) / 0.5)
-        ctext(d, 1030, 'रोजच्या बाजारभावासाठी', F(62, True), mix(GOLD, BG, b))
-        ctext(d, 1110, 'फॉलो करा @shetipradhan', F(62, True), mix(GOLD, BG, b))
+        ctext(d, 1110, 'रोजच्या बाजारभावासाठी', F(62, True), mix(GOLD, BG, b))
+        ctext(d, 1190, 'फॉलो करा @shetipradhan', F(62, True), mix(GOLD, BG, b))
         if VOICE: ctext(d, 1700, 'आवाज: AI (Sarvam)', F(26), MUTED)
         return im
     return fr
@@ -366,7 +373,9 @@ for c in REP:
         top = c['items'][0]; diff = round((top['modal'] - msp) / msp * 100)
         parts.append(f"हमीभाव ₹{inr(msp)}{' (' + note + ')' if note else ''}: {top['market']} {abs(diff)}% {'जास्त' if diff >= 0 else 'कमी'}")
     parts.append("")
-parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "विक्रीपूर्वी आपल्या बाजार समितीत भाव तपासा.", "",
+parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "",
+          "⏰ बाजार समित्या भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री ८ वाजेपर्यंत आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.",
+          "✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.", "",
           "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजच्या बाजारभावासाठी फॉलो करा @shetipradhan",
           ""]
 if VOICE: parts.append("आवाज: AI (Sarvam)")
