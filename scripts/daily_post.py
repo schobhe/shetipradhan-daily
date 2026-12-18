@@ -270,9 +270,15 @@ if VOICE: parts.append("आवाज: AI (Sarvam)")
 parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
 ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
 body = "\n".join(parts)
-ig = body + ig_tags
-fb = body.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
-yt = body.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + ig_tags
+# Standard Shetipradhan link block (Santy, 2026-12-18): short links; on YouTube these exact forms show as chips.
+# Never www., fb.com or the numeric Facebook id; nothing stuck right after a link.
+LINKS_YT = ("🔔 चॅनेल सबस्क्राइब करा: youtube.com/@shetipradhanofficial\n"
+            "📸 Instagram: https://instagram.com/shetipradhan\n"
+            "👍 Facebook: https://facebook.com/shetipradhanofficial\n\n")
+LINKS_SOCIAL = LINKS_YT.replace("youtube.com/@", "https://youtube.com/@")
+ig = body + LINKS_SOCIAL + ig_tags
+fb = body.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + LINKS_SOCIAL + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
+yt = body.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + LINKS_YT + ig_tags
 first = REP[0]['items'][0]
 yt_title = f"{mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव | {first['market']} {CROPS[REP[0]['crop']][0]} ₹{inr(first['modal'])} #Shorts"
 json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
