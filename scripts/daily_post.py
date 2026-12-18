@@ -246,15 +246,118 @@ subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-
                 os.path.join(OUT, 'video.mp4')], check=True)
 for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
 
-# cover: first crop card fully drawn
-scene_crop(REP[0], 6.0)(5.0, 0.3).convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=92)
+# ---------------- cover: "शेतीप्रधान बाजार वार्ता" news front page (Santy, 2026-12-18) ----------------
+# Red masthead (big logo, शेतीप्रधान / बाजार वार्ता, tilted yellow date stamp top right), yellow rule,
+# black body: one-line headline (shrinks to fit; 2 smaller lines only as a last resort), 4 crop cards,
+# red source strip. Same cover on Instagram, YouTube and Facebook.
+NEWS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'news')
+PREF = {'onion': 'लासलगाव', 'soybean': 'लातूर', 'cotton': 'हिंगणघाट', 'tur': 'लातूर'}
+GENDER = {'onion': 'm', 'soybean': 'n', 'cotton': 'm', 'tur': 'f'}
+VERB = {('m', -1): 'घसरला', ('m', 1): 'वधारला', ('f', -1): 'घसरली', ('f', 1): 'वधारली', ('n', -1): 'घसरले', ('n', 1): 'वधारले'}
+WEEKDAYS = ['सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार']
+N_RED, N_YEL, N_BLK, N_CARD = (217, 4, 41), (255, 214, 10), (13, 13, 13), (28, 28, 28)
+N_UP, N_DN, N_EQ, N_SUB = (34, 197, 94), (255, 77, 77), (203, 213, 225), (187, 187, 187)
+
+def news_cover(path):
+    im = Image.new('RGB', (W, H), N_BLK); d = ImageDraw.Draw(im)
+    # masthead
+    d.rectangle([0, 0, W, 346], fill=N_RED); d.rectangle([0, 346, W, 368], fill=N_YEL)
+    lg = LOGO.resize((240, 240), Image.LANCZOS)
+    ring = Image.new('RGBA', (252, 252), (0, 0, 0, 0)); ImageDraw.Draw(ring).ellipse([0, 0, 251, 251], fill=(255, 255, 255, 255))
+    im.paste(ring, (24, 54), ring); im.paste(lg, (30, 60), lg)
+    d.text((288, 62), 'शेतीप्रधान', font=F(86, True), fill=N_YEL)
+    d.text((288, 150), 'बाजार वार्ता', font=F(104, True), fill=WHITE)
+    # date stamp (market day), tilted, top right
+    y, m, dd = map(int, POST_DATE.split('-')); wd = WEEKDAYS[datetime.date(y, m, dd).weekday()]
+    st = Image.new('RGBA', (250, 236), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
+    sd.rounded_rectangle([3, 3, 246, 232], 18, fill=N_YEL, outline=(17, 17, 17), width=6)
+    for txt, fs, yy in ((wd, 40, 14), (dev(dd), 116, 46), (f'{MONTHS[m-1]} {dev(y)}', 38, 172)):
+        f = F(fs, True); sd.text(((250 - sd.textlength(txt, font=f)) / 2, yy), txt, font=f, fill=(17, 17, 17))
+    sh = Image.new('RGBA', st.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([3, 3, 246, 232], 18, fill=(0, 0, 0, 130))
+    st, sh = st.rotate(-8, expand=True, resample=Image.BICUBIC), sh.rotate(-8, expand=True, resample=Image.BICUBIC)
+    sx = W - st.width - 22; im.paste(sh, (sx + 8, 44 + 8), sh); im.paste(st, (sx, 44), st)
+    # one card per crop: preferred market if it reported, else the busiest
+    cards = []
+    for c in REP:
+        it = next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0])
+        cards.append((c['crop'], it))
+    # headline from the biggest fall and the biggest rise (|change| >= 0.5%)
+    moved = [(cr, it['pct']) for cr, it in cards if it['pct'] is not None and abs(it['pct']) >= 0.5]
+    fall = min((x for x in moved if x[1] < 0), key=lambda x: x[1], default=None)
+    rise = max((x for x in moved if x[1] > 0), key=lambda x: x[1], default=None)
+    segs = []   # (text, colour); ', ' marks the place where 2 lines may break
+    if fall: segs += [(CROPS[fall[0]][0] + ' ', WHITE), (VERB[(GENDER[fall[0]], -1)], N_DN)]
+    if fall and rise: segs += [(', ', WHITE)]
+    if rise: segs += [(CROPS[rise[0]][0] + ' ', WHITE), (VERB[(GENDER[rise[0]], 1)], N_UP)]
+    if not segs: segs = [('बाजारभाव ', WHITE), ('स्थिर', N_YEL)]
+    segs += [('!', WHITE)]
+    def width(sg, f): return sum(d.textlength(t, font=f) for t, _ in sg)
+    fs = 124
+    while fs > 84 and width(segs, F(fs, True)) > 980: fs -= 2
+    lines = [segs]
+    if width(segs, F(fs, True)) > 980:
+        fs = 96; k = next(i for i, (t, _) in enumerate(segs) if t == ', ')
+        lines = [segs[:k] + [(',', WHITE)], segs[k + 1:]]
+    hy = 368 + 46; lh = int(fs * 1.16)
+    for ln in lines:
+        x = 50
+        for t, col in ln: d.text((x, hy), t, font=F(fs, True), fill=col); x += d.textlength(t, font=F(fs, True))
+        hy += lh
+    # crop cards, spread evenly between the headline and the bottom strip
+    top, bot, ch = hy + 30, H - 120 - 30, 186
+    gap = (bot - top - ch * len(cards)) / (len(cards) + 1)
+    for i, (cr, it) in enumerate(cards):
+        cy = int(top + gap * (i + 1) + ch * i)
+        d.rounded_rectangle([50, cy, 1030, cy + ch], 18, fill=N_CARD); d.rounded_rectangle([50, cy, 66, cy + ch], 6, fill=N_YEL)
+        ic = os.path.join(NEWS_DIR, cr + '.png')
+        if os.path.exists(ic):
+            ii = Image.open(ic).convert('RGBA'); ii.thumbnail((96, 96)); im.paste(ii, (90 + (96 - ii.width) // 2, cy + (ch - ii.height) // 2), ii)
+        d.text((206, cy + 22), CROPS[cr][0], font=F(76, True), fill=WHITE)
+        d.text((206, cy + 112), it['market'], font=F(42), fill=N_SUB)
+        pr = '₹' + dev(inr(it['modal'])); pf = F(96, True)
+        d.text((1000 - d.textlength(pr, font=pf), cy + 6), pr, font=pf, fill=N_YEL)
+        p = it['pct']
+        if p is not None:
+            if abs(p) < 0.05: ctxt, col, up = 'स्थिर', N_EQ, None
+            else: ctxt, col, up = dev(f'{abs(p):g}%'), (N_UP if p > 0 else N_DN), p > 0
+            cf = F(48); tw = d.textlength(ctxt, font=cf); d.text((1000 - tw, cy + 126), ctxt, font=cf, fill=col)
+            if up is not None: tri(d, 1000 - tw - 44, cy + 142, up, col, 28)
+    # source strip
+    d.rectangle([0, H - 120, W, H], fill=N_RED)
+    d.text((50, H - 92), 'सरासरी भाव ₹/क्विंटल', font=F(46), fill=WHITE)
+    s2 = 'स्रोत: MSAMB'; d.text((W - 50 - d.textlength(s2, font=F(46)), H - 92), s2, font=F(46), fill=WHITE)
+    im.save(path, quality=92)
+
+try:
+    news_cover(os.path.join(OUT, 'cover.jpg'))
+except Exception as e:   # never lose the day's reel over the cover: fall back to the old card cover
+    print('news cover failed, using the card cover:', e, file=sys.stderr)
+    scene_crop(REP[0], 6.0)(5.0, 0.3).convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=92)
+
+# Open the reel on the cover itself (1 s hold), so Facebook, which takes its reel thumbnail from the start of the
+# video and cannot be given a cover through the API, shows the same बाजार वार्ता front page as Instagram and YouTube.
+HOLD = 1.0
+try:
+    v0, v1 = os.path.join(OUT, 'video_body.mp4'), os.path.join(OUT, 'video.mp4')
+    os.replace(v1, v0)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', v0, '-loop', '1', '-framerate', str(FPS), '-t', f'{HOLD}',
+                    '-i', os.path.join(OUT, 'cover.jpg'),
+                    '-filter_complex', f'[1:v]scale={W}:{H},setsar=1,format=yuv420p[c];[0:v]setsar=1,format=yuv420p[b];'
+                                       f'[c][b]concat=n=2:v=1:a=0[v];[0:a]adelay={int(HOLD*1000)}:all=1[a]',
+                    '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high',
+                    '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+                    '-movflags', '+faststart', v1], check=True)
+    os.remove(v0); total += HOLD
+except Exception as e:   # keep the reel without the cover opening rather than lose it
+    print('cover opening failed, reel kept as is:', e, file=sys.stderr)
+    if not os.path.exists(v1) and os.path.exists(v0): os.replace(v0, v1)
 
 # ---------------- captions ----------------
 EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
 def line(r):
     ch = '' if r['pct'] is None or abs(r['pct']) < 0.05 else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
     return f"• {r['market']}: ₹{inr(r['modal'])}{ch}"
-parts = [f"📅 {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव", ""]
+parts = [f"📅 {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव", "📰 शेतीप्रधान बाजार वार्ता", ""]
 for c in REP:
     name, _, msp, note = CROPS[c['crop']]
     parts.append(f"{EMO[c['crop']]} {name} (सरासरी भाव ₹/क्विंटल, {mrday(c['day'])}):")
