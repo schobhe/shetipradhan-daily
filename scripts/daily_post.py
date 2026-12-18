@@ -1,5 +1,6 @@
 # Shetipradhan daily price reel: prices.csv -> video.mp4 (1080x1920, 30 fps, voice + music), cover.jpg, captions.
-# usage: python3 daily_post.py <prices.csv> <out_dir> <skill_dir> [--report-date YYYY-MM-DD] [--voice VOICE_ID | --no-voice]
+# usage: python3 daily_post.py <prices.csv> <out_dir> <skill_dir> [--report-date YYYY-MM-DD] [--districts district_prices.csv]
+#        [--voice VOICE_ID | --no-voice]
 # Voice: Sarvam bulbul:v4-flash through the skill's sarvam_tts.py (needs api.sarvam.ai and a key on the environment).
 # If the voice fails, the reel is made with music only and post.json says voice=false.
 import csv, sys, os, json, glob, subprocess, datetime, argparse, wave
@@ -9,6 +10,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('prices'); ap.add_argument('out'); ap.add_argument('skill')
 ap.add_argument('--report-date', default=None, help='last market day to report (default: today in India; the job runs in the evening)')
 ap.add_argument('--voice', default='ritu_mr_narration'); ap.add_argument('--no-voice', action='store_true')
+ap.add_argument('--districts', default=None, help='district_prices.csv from fetch_districts.py (optional)')
 A = ap.parse_args()
 OUT, SKILL = A.out, A.skill
 os.makedirs(OUT, exist_ok=True)
@@ -72,6 +74,39 @@ REP = [c for c in (crop_report(k) for k in CROPS) if c and c['items']]
 if not REP: sys.exit('no prices on or before ' + REPORT)
 POST_DATE = max(c['day'] for c in REP)
 
+# District sections (Santy, 2026-12-18): Ahilyanagar and Pune, MSAMB district-wise view, all commodities.
+# One row per commodity (its busiest variety), priced per quintal, busiest first; the latest day up to the
+# report day with at least 5 such rows. A district with no data is left out; no file means no district scenes.
+DIST_ORDER = ['अहिल्यानगर', 'पुणे']
+DIST_ACCENT = {'अहिल्यानगर': (120, 200, 255), 'पुणे': (255, 170, 90)}
+def district_reports():
+    if not A.districts or not os.path.exists(A.districts): return []
+    try:
+        drs = [r for r in csv.DictReader(open(A.districts, encoding='utf-8'))
+               if r['unit'] == 'क्विंटल' and r['modal'] and r['date'] <= REPORT and int(r['modal']) > 0]
+    except Exception as e:
+        print('district data unreadable, skipped:', e, file=sys.stderr); return []
+    out = []
+    for dist in DIST_ORDER:
+        rs = [r for r in drs if r['district'] == dist]
+        by_date = {}
+        for r in rs: by_date.setdefault(r['date'], []).append(r)
+        days = [d for d in sorted(by_date) if len(by_date[d]) >= 5]
+        if not days: continue
+        day = days[-1]; prev_day = days[-2] if len(days) > 1 else None
+        prev = {(r['commodity'], r['variety']): int(r['modal']) for r in by_date.get(prev_day, [])}
+        best = {}
+        for r in by_date[day]:
+            if r['commodity'] not in best or int(r['arrival'] or 0) > int(best[r['commodity']]['arrival'] or 0): best[r['commodity']] = r
+        items = []
+        for r in sorted(best.values(), key=lambda r: -int(r['arrival'] or 0))[:10]:
+            m = int(r['modal']); pm = prev.get((r['commodity'], r['variety']))
+            items.append(dict(name=r['commodity'], variety=r['variety'], modal=m, arrival=int(r['arrival'] or 0),
+                              pct=round((m - pm) / pm * 100, 1) if pm else None))
+        out.append(dict(district=dist, day=day, items=items))
+    return out
+DREP = district_reports()
+
 # ---------------- narration ----------------
 def pct_words(p):
     if p is None or abs(p) < 0.5: return 'कालच्या इतकाच'
@@ -85,7 +120,9 @@ def crop_line(c):
     s += '.'
     if msp: s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'}."
     return s
-LINES = [f"शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + \
+def district_line(dr):
+    return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {it['modal']}" for it in dr['items'][:4]) + " रुपये क्विंटल."
+LINES = [f"शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + [district_line(dr) for dr in DREP] + \
         ["बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री आठ वाजेपर्यंत आलेले भाव आहेत, "
          "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
          "रोज भावासाठी फॉलो करा!"]
@@ -172,6 +209,38 @@ def scene_crop(c, dur):
         return im
     return fr
 
+def scene_district(dr, dur):
+    accent = DIST_ACCENT.get(dr['district'], GOLD)
+    def fr(t, prog):
+        im, d = base(prog)
+        a = ease(t / 0.45)
+        d.text((60, 330 - 40 * (1 - a)), dr['district'], font=F(100, True), fill=mix(accent, BG, a))
+        nw = d.textlength(dr['district'], font=F(100, True))
+        d.text((60 + nw + 24, 380 - 40 * (1 - a)), 'जिल्हा', font=F(56, True), fill=mix(WHITE, BG, a))
+        d.text((60, 470), dev(mrdate(dr['day'])), font=F(42, True), fill=WHITE)
+        d.text((60 + d.textlength(dev(mrdate(dr['day'])), font=F(42, True)) + 20, 478), "· जिल्ह्याचा सरासरी भाव ₹/क्विंटल", font=F(34), fill=MUTED)
+        y0, rh = 556, 102
+        stagger = min(0.16, (dur * 0.45) / max(1, len(dr['items'])))
+        for i, r in enumerate(dr['items']):
+            p = ease((t - 0.3 - i * stagger) / 0.4)
+            if p <= 0: continue
+            layer = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
+            ld.rounded_rectangle([0, 6, 960, rh - 6], 22, fill=(255, 255, 255, 26))
+            ld.rounded_rectangle([0, 6, 10, rh - 6], 5, fill=accent + (255,))
+            ld.text((34, 18), r['name'], font=F(48, True), fill=WHITE)
+            v = r['variety'] if r['variety'] not in ('---', '----', '') else ''
+            if v: ld.text((34 + ld.textlength(r['name'], font=F(48, True)) + 16, 34), v[:16], font=F(28), fill=MUTED)
+            # no day-on-day change here: the district figure mixes whichever markets reported that day,
+            # so a change would compare different sets of markets
+            price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(56, True))
+            ld.text((930 - pw, 16), price, font=F(56, True), fill=GOLD)
+            layer.putalpha(layer.getchannel('A').point(lambda q: int(q * p)))
+            im.paste(layer, (60 + int(80 * (1 - p)), y0 + i * rh), layer)
+        d.text((60, 1600), 'जिल्ह्यातील बाजार समित्यांचा मिळून सरासरी भाव (आवकेनुसार)', font=F(28), fill=MUTED)
+        d.text((60, 1640), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB), जिल्हा निहाय', font=F(28), fill=MUTED)
+        return im
+    return fr
+
 def scene_intro(dur):
     def fr(t, prog):
         im, d = BGIMG.copy(), None; d = ImageDraw.Draw(im)
@@ -184,6 +253,7 @@ def scene_intro(dur):
         ctext(d, 880 + 40 * (1 - b), 'बाजारभाव', F(130, True), mix(GOLD, BG, b))
         c2 = ease((t - 0.65) / 0.5)
         ctext(d, 1060, ' · '.join(CROPS[c['crop']][0] for c in REP), F(58, True), mix(WHITE, BG, c2))
+        if DREP: ctext(d, 1150, '+ ' + ' · '.join(dr['district'] for dr in DREP) + ' जिल्हा', F(52, True), mix(GOLD, BG, c2))
         return im
     return fr
 
@@ -210,14 +280,16 @@ def dur_for(i, default):
     return max(default, clips[i][1] + 0.7) if clips else default
 scenes = [('intro', dur_for(0, 2.6), None)]
 for i, c in enumerate(REP, 1): scenes.append(('crop', dur_for(i, 5.0), c))
-scenes.append(('outro', dur_for(len(REP) + 1, 3.0), None))
+for i, dr in enumerate(DREP, len(REP) + 1): scenes.append(('district', dur_for(i, 7.0), dr))
+scenes.append(('outro', dur_for(len(REP) + len(DREP) + 1, 3.0), None))
 
 frames = os.path.join(OUT, 'frames'); os.makedirs(frames, exist_ok=True)
 for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
 total = sum(s[1] for s in scenes); n = 0; t0 = 0.0; starts = []
 for kind, dur, c in scenes:
     starts.append(t0)
-    fn = scene_intro(dur) if kind == 'intro' else scene_outro(dur) if kind == 'outro' else scene_crop(c, dur)
+    fn = scene_intro(dur) if kind == 'intro' else scene_outro(dur) if kind == 'outro' else \
+         scene_district(c, dur) if kind == 'district' else scene_crop(c, dur)
     for k in range(int(round(dur * FPS))):
         fn(k / FPS, (t0 + k / FPS) / total).save(os.path.join(frames, f'{n:05d}.png'), compress_level=1); n += 1
     t0 += dur
@@ -226,7 +298,7 @@ total = n / FPS
 # ---------------- audio ----------------
 import audio, numpy as np
 from scipy.io import wavfile
-moods = ['intro'] + ['groove'] * len(REP) + ['bright']
+moods = ['intro'] + ['groove'] * (len(REP) + len(DREP)) + ['bright']
 mpath = os.path.join(OUT, 'music.wav')
 audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': moods}, mpath, bpm=96)
 mix_in = ['-i', mpath]
@@ -372,6 +444,7 @@ for c in REP:
         top = c['items'][0]; diff = round((top['modal'] - msp) / msp * 100)
         parts.append(f"हमीभाव ₹{inr(msp)}{' (' + note + ')' if note else ''}: {top['market']} {abs(diff)}% {'जास्त' if diff >= 0 else 'कमी'}")
     parts.append("")
+DIST_AT = len(parts)   # district lines go here; trimmed later if Instagram's 2,200 characters run out
 parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "",
           "⏰ बाजार समित्या भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री ८ वाजेपर्यंत आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.",
           "✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.", "",
@@ -380,21 +453,39 @@ parts += ["(कंसात: मागील बाजार दिवसाच�
 if VOICE: parts.append("आवाज: AI (Sarvam)")
 parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
 ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
-body = "\n".join(parts)
+def dline(it):
+    v = f" ({it['variety']})" if it['variety'] not in ('---', '----', '') else ''
+    return f"• {it['name']}{v}: ₹{inr(it['modal'])}"
+def district_parts(n):
+    out = []
+    for dr in DREP:
+        out.append(f"📍 {dr['district']} जिल्हा (सरासरी भाव ₹/क्विंटल, {mrday(dr['day'])}):")
+        out += [dline(it) for it in dr['items'][:n]]; out.append("")
+    return out
 # Standard Shetipradhan link block (Santy, 2026-12-18): short links; on YouTube these exact forms show as chips.
 # Never www., fb.com or the numeric Facebook id; nothing stuck right after a link.
 LINKS_YT = ("🔔 चॅनेल सबस्क्राइब करा: youtube.com/@shetipradhanofficial\n"
             "📸 Instagram: https://instagram.com/shetipradhan\n"
             "👍 Facebook: https://facebook.com/shetipradhanofficial\n\n")
 LINKS_SOCIAL = LINKS_YT.replace("youtube.com/@", "https://youtube.com/@")
-ig = body + LINKS_SOCIAL + ig_tags
-fb = body.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + LINKS_SOCIAL + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
-yt = body.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + LINKS_YT + ig_tags
+ig_tags += " #अहिल्यानगर #पुणे" if DREP else ""
+def build(n):
+    b = "\n".join(parts[:DIST_AT] + district_parts(n) + parts[DIST_AT:])
+    return b, b + LINKS_SOCIAL + ig_tags
+DN = 10
+body, ig = build(DN)
+while len(ig) > 2200 and DN > 0: DN -= 1; body, ig = build(DN)
+body_full, _ = build(10)   # YouTube and Facebook have room for every district line
+fb = body_full.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + LINKS_SOCIAL + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
+yt = body_full.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + LINKS_YT + ig_tags
 first = REP[0]['items'][0]
 yt_title = f"{mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव | {first['market']} {CROPS[REP[0]['crop']][0]} ₹{inr(first['modal'])} #Shorts"
 json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
                crops={c['crop']: c['day'] for c in REP},
                instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
-               yt_tags=["शेतीप्रधान","बाजारभाव","कांदा भाव","सोयाबीन भाव","कापूस भाव","तूर भाव","onion price today","soybean price today","cotton price today","mandi bhav"],
+               yt_tags=["शेतीप्रधान","बाजारभाव","कांदा भाव","सोयाबीन भाव","कापूस भाव","तूर भाव","onion price today","soybean price today","cotton price today","mandi bhav"]
+                       + (["अहिल्यानगर बाजारभाव", "पुणे बाजारभाव"] if DREP else []),
+               districts={dr['district']: dr['day'] for dr in DREP},
                duration=round(total, 2)), open(os.path.join(OUT, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('ok', POST_DATE, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', {c['crop']: (c['day'], len(c['items'])) for c in REP})
+print('ok', POST_DATE, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', {c['crop']: (c['day'], len(c['items'])) for c in REP},
+      {dr['district']: (dr['day'], len(dr['items'])) for dr in DREP}, f'ig={len(ig)}')
