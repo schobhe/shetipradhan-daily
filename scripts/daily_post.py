@@ -145,7 +145,8 @@ def crop_line(c):
 def district_line(dr):
     return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {mrnum(it['modal'])}" for it in dr['items'][:4]) + " रुपये क्विंटल."
 LINES = [f"शेतीप्रधान बाजारभाव, {mrday_spoken(POST_DATE)}."] + [crop_line(c) for c in REP] + [district_line(dr) for dr in DREP] + \
-        ["बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री आठ वाजेपर्यंत आलेले भाव आहेत, "
+        ["सर्व बाजारांचे सविस्तर भाव खाली डिस्क्रिप्शनमध्ये दिले आहेत. "
+         "बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री आठ वाजेपर्यंत आलेले भाव आहेत, "
          "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
          "रोज भावासाठी फॉलो करा!"]
 clips = []
@@ -285,6 +286,10 @@ def scene_outro(dur):
         a = ease(t / 0.5)
         # Santy 2026-12-18: tell viewers the real fact: committees upload rates through the day,
         # these are the rates in by 8 PM, some markets report later, so confirm before selling.
+        # Santy 2026-12-18: say right after the price sections that every price is in the description/caption.
+        dtxt = 'सर्व बाजारांचे सविस्तर भाव डिस्क्रिप्शनमध्ये'; dw = d.textlength(dtxt, font=F(44, True))
+        d.rounded_rectangle([(W - dw) / 2 - 30, 342, (W + dw) / 2 + 30, 418], 38, fill=mix((40, 120, 60), BG, a))
+        ctext(d, 352, dtxt, F(44, True), mix(WHITE, BG, a))
         ctext(d, 470, 'हे भाव रात्री ८ वाजेपर्यंत', F(56, True), mix(GOLD, BG, a))
         ctext(d, 540, 'बाजार समित्यांनी पाठवलेले', F(56, True), mix(GOLD, BG, a))
         ctext(d, 625, 'काही बाजारांचे भाव त्यानंतर येतात', F(42), mix(MUTED, BG, a))
