@@ -2,3 +2,4 @@
 2026-12-15 instagram=18101809334476600 facebook=104830917603869_1596223032537674 youtube=skipped(daily-limit) voice=true
 2026-12-16 instagram=18122257315800004 facebook=104830917603869_1596649602495017 youtube=bQ9P3b4aVTw voice=false
 2026-12-17 instagram=18143053574505290 facebook=104830917603869_1597714715721839 youtube=GTdLXbXV1cw via=api voice=true
+2026-12-18 instagram=published(19:03 IST, id not returned) facebook=104830917603869_1598742812285696 youtube=t3MpMG6OZWc via=windsor voice=true early=19:00
