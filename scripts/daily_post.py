@@ -108,21 +108,43 @@ def district_reports():
 DREP = district_reports()
 
 # ---------------- narration ----------------
+# Numbers are spoken from Marathi words: the voice reads some digit strings digit by digit ("1, 8, 4, 3").
+_MR = ('शून्य एक दोन तीन चार पाच सहा सात आठ नऊ दहा अकरा बारा तेरा चौदा पंधरा सोळा सतरा अठरा एकोणीस वीस '
+       'एकवीस बावीस तेवीस चोवीस पंचवीस सव्वीस सत्तावीस अठ्ठावीस एकोणतीस तीस एकतीस बत्तीस तेहेतीस चौतीस पस्तीस '
+       'छत्तीस सदतीस अडतीस एकोणचाळीस चाळीस एक्केचाळीस बेचाळीस त्रेचाळीस चव्वेचाळीस पंचेचाळीस सेहेचाळीस सत्तेचाळीस '
+       'अठ्ठेचाळीस एकोणपन्नास पन्नास एक्कावन्न बावन्न त्रेपन्न चोपन्न पंचावन्न छप्पन्न सत्तावन्न अठ्ठावन्न एकोणसाठ साठ '
+       'एकसष्ट बासष्ट त्रेसष्ट चौसष्ट पासष्ट सहासष्ट सदुसष्ट अडुसष्ट एकोणसत्तर सत्तर एक्काहत्तर बाहत्तर त्र्याहत्तर '
+       'चौऱ्याहत्तर पंचाहत्तर शहात्तर सत्याहत्तर अठ्ठ्याहत्तर एकोणऐंशी ऐंशी एक्क्याऐंशी ब्याऐंशी त्र्याऐंशी चौऱ्याऐंशी '
+       'पंच्याऐंशी शहाऐंशी सत्त्याऐंशी अठ्ठ्याऐंशी एकोणनव्वद नव्वद एक्क्याण्णव ब्याण्णव त्र्याण्णव चौऱ्याण्णव पंच्याण्णव '
+       'शहाण्णव सत्त्याण्णव अठ्ठ्याण्णव नव्व्याण्णव').split()
+_SHE = {1: 'एकशे', 2: 'दोनशे', 3: 'तीनशे', 4: 'चारशे', 5: 'पाचशे', 6: 'सहाशे', 7: 'सातशे', 8: 'आठशे', 9: 'नऊशे'}
+def mrnum(n):
+    n = int(round(n))
+    if n < 100: return _MR[n]
+    parts = []
+    if n >= 100000: parts.append(mrnum(n // 100000) + ' लाख'); n %= 100000
+    if n >= 1000: parts.append(mrnum(n // 1000) + ' हजार'); n %= 1000
+    if n >= 100:
+        h, n = divmod(n, 100)
+        parts.append('शंभर' if h == 1 and n == 0 and not parts else _SHE[h])
+    if n: parts.append(_MR[n])
+    return ' '.join(parts)
+def mrday_spoken(iso): y, m, d = map(int, iso.split('-')); return f'{mrnum(d)} {MONTHS[m-1]}'
 def pct_words(p):
     if p is None or abs(p) < 0.5: return 'कालच्या इतकाच'
     return f"{'वाढ' if p > 0 else 'घट'} {abs(round(p)):d} टक्के"
 def crop_line(c):
     name, _, msp, _n = CROPS[c['crop']]
     top = c['items'][0]
-    s = f"{name}: {top['market']} बाजारात {top['modal']} रुपये"
+    s = f"{name}: {top['market']} बाजारात {mrnum(top['modal'])} रुपये"
     if top['pct'] is not None and abs(top['pct']) >= 0.5:
-        s += f", {'वाढ' if top['pct'] > 0 else 'घट'} {abs(round(top['pct']))} टक्के"
+        s += f", {'वाढ' if top['pct'] > 0 else 'घट'} {mrnum(abs(round(top['pct'])))} टक्के"
     s += '.'
     if msp: s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'}."
     return s
 def district_line(dr):
-    return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {it['modal']}" for it in dr['items'][:4]) + " रुपये क्विंटल."
-LINES = [f"शेतीप्रधान बाजारभाव, {mrday(POST_DATE)}."] + [crop_line(c) for c in REP] + [district_line(dr) for dr in DREP] + \
+    return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {mrnum(it['modal'])}" for it in dr['items'][:4]) + " रुपये क्विंटल."
+LINES = [f"शेतीप्रधान बाजारभाव, {mrday_spoken(POST_DATE)}."] + [crop_line(c) for c in REP] + [district_line(dr) for dr in DREP] + \
         ["बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री आठ वाजेपर्यंत आलेले भाव आहेत, "
          "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
          "रोज भावासाठी फॉलो करा!"]
