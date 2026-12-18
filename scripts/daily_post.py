@@ -202,7 +202,6 @@ def scene_outro(dur):
         b = ease((t - 0.5) / 0.5)
         ctext(d, 1110, 'रोजच्या बाजारभावासाठी', F(62, True), mix(GOLD, BG, b))
         ctext(d, 1190, 'फॉलो करा @shetipradhan', F(62, True), mix(GOLD, BG, b))
-        if VOICE: ctext(d, 1700, 'आवाज: AI (Sarvam)', F(26), MUTED)
         return im
     return fr
 
