@@ -505,8 +505,13 @@ while len(ig) > 2200 and DN > 0: DN -= 1; body, ig = build(DN)
 body_full, _ = build(10)   # YouTube and Facebook have room for every district line
 fb = body_full.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + LINKS_SOCIAL + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
 yt = body_full.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + LINKS_YT + ig_tags
-first = REP[0]['items'][0]
-yt_title = f"{mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव | {first['market']} {CROPS[REP[0]['crop']][0]} ₹{inr(first['modal'])} #Shorts"
+# YouTube title (Santy, 2026-12-19): crop and price first so viewers read it at a glance, each crop with its own
+# emoji, e.g. "🧅 कांदा ₹1,950 | 🫘 सोयाबीन ₹7,280 | आजचे भाव 19 डिसेंबर #Shorts". The first two crops of the
+# day, each at its well-known market (PREF) when that market reported, else the crop's first market.
+def title_part(c):
+    it = next((i for i in c['items'] if i['market'] == PREF.get(c['crop'])), c['items'][0])
+    return f"{EMO[c['crop']]} {CROPS[c['crop']][0]} ₹{inr(it['modal'])}"
+yt_title = " | ".join([title_part(c) for c in REP[:2]] + [f"आजचे भाव {mrday(POST_DATE)} #Shorts"])
 json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
                crops={c['crop']: c['day'] for c in REP},
                instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
