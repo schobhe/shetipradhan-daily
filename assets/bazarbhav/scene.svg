@@ -90,23 +90,43 @@
   <path d="M262 818 L292 900 L322 818" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
   <line x1="292" y1="900" x2="292" y2="1020" stroke="#7A2A12" stroke-width="4"/>
   <circle cx="292" cy="935" r="5" fill="#FFF1D6"/><circle cx="292" cy="975" r="5" fill="#FFF1D6"/>
-  <!-- arms: sleeves rolled to the elbow, forearms up to the phone -->
-  <path d="M175 840 Q138 880 136 960 L140 1010 Q170 1024 196 1006 L198 930Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
-  <path d="M407 840 Q445 880 446 960 L442 1008 Q412 1022 388 1004 L386 930Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
-  <rect x="134" y="996" width="66" height="22" rx="8" fill="#F3D9B0" stroke="#7A2A12" stroke-width="3"/>
-  <rect x="384" y="994" width="64" height="22" rx="8" fill="#F3D9B0" stroke="#7A2A12" stroke-width="3"/>
-  <path d="M146 1016 Q150 1060 210 1062 L300 1010 L290 980 L196 1018Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
-  <path d="M436 1014 Q430 1052 392 1050 L330 1000 L344 976 L392 1014Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
-  <!-- phone in hand -->
-  <g transform="rotate(-18 318 975)">
-    <rect x="282" y="920" width="72" height="122" rx="12" fill="#1E2430" stroke="#0B0E14" stroke-width="4"/>
-    <rect x="290" y="932" width="56" height="96" rx="6" fill="#7FD3FF"/>
-    <polyline points="294,1010 308,996 320,1004 338,980" fill="none" stroke="#18A957" stroke-width="5"/>
+  <!-- arms: upper arms down at the sides, sleeves rolled just below the elbow, forearms up to the chest -->
+  <!-- upper arms (sleeves) -->
+  <path d="M182 834 Q142 850 134 910 L128 1030 Q158 1046 190 1034 L196 930 Q200 880 182 834Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
+  <path d="M400 834 Q440 850 448 910 L454 1030 Q424 1046 392 1034 L386 930 Q382 880 400 834Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
+  <!-- rolled cuffs -->
+  <path d="M124 1018 Q158 1034 194 1020 L194 1050 Q158 1064 124 1048Z" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
+  <path d="M458 1018 Q424 1034 388 1020 L388 1050 Q424 1064 458 1048Z" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
+  <!-- forearms, elbows out, angled in and up to the hands -->
+  <path d="M130 1052 Q132 1092 168 1094 Q220 1070 270 1020 L250 990 Q200 1030 190 1054Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M452 1052 Q450 1092 414 1094 Q362 1070 326 1020 L346 992 Q384 1030 392 1054Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4" stroke-linejoin="round"/>
+  <!-- phone held upright in both hands, screen towards him (we see its back and edge) -->
+  <g transform="rotate(-8 300 950)">
+    <rect x="262" y="880" width="80" height="140" rx="14" fill="#2A3242" stroke="#0B0E14" stroke-width="4"/>
+    <rect x="268" y="886" width="68" height="128" rx="10" fill="#384256"/>
+    <circle cx="284" cy="904" r="9" fill="#11151D" stroke="#556178" stroke-width="3"/>
+    <circle cx="284" cy="926" r="6" fill="#11151D"/>
   </g>
-  <!-- hands -->
-  <ellipse cx="294" cy="1004" rx="26" ry="20" fill="#C98552" stroke="#8A5228" stroke-width="4"/>
-  <ellipse cx="352" cy="990" rx="24" ry="19" fill="#C98552" stroke="#8A5228" stroke-width="4"/>
-  <path d="M340 976 q10 -8 20 -2" stroke="#8A5228" stroke-width="3" fill="none"/>
+  <!-- left hand: palm under the phone, fingers wrapped round its left edge, thumb up the front -->
+  <g stroke="#8A5228" stroke-width="3.5" fill="#C98552">
+    <path d="M238 1000 Q236 1040 270 1046 Q300 1044 308 1018 L300 996 Q270 990 238 1000Z"/>
+    <rect x="248" y="958" width="30" height="20" rx="10" transform="rotate(-12 263 968)"/>
+    <rect x="246" y="976" width="32" height="20" rx="10" transform="rotate(-12 262 986)"/>
+    <rect x="246" y="994" width="32" height="20" rx="10" transform="rotate(-12 262 1004)"/>
+    <path d="M286 1018 Q280 998 290 984 Q302 978 306 990 Q304 1004 308 1020Z"/>
+  </g>
+  <!-- right hand: grips the right edge, fingers curled over the top corner -->
+  <g stroke="#8A5228" stroke-width="3.5" fill="#C98552">
+    <path d="M362 996 Q368 1034 336 1042 Q312 1040 306 1016 L318 990 Q340 984 362 996Z"/>
+    <rect x="326" y="934" width="34" height="20" rx="10" transform="rotate(10 343 944)"/>
+    <rect x="328" y="952" width="34" height="20" rx="10" transform="rotate(10 345 962)"/>
+    <rect x="330" y="970" width="34" height="20" rx="10" transform="rotate(10 347 980)"/>
+    <rect x="330" y="988" width="30" height="18" rx="9" transform="rotate(10 345 997)"/>
+  </g>
+  <!-- knuckle lines -->
+  <g stroke="#8A5228" stroke-width="2.5" fill="none" opacity="0.7">
+    <path d="M276 966 q4 2 6 0"/><path d="M276 984 q4 2 6 0"/><path d="M276 1002 q4 2 6 0"/>
+  </g>
 
   <!-- neck and head -->
   <rect x="262" y="772" width="56" height="54" rx="12" fill="#B87443"/>
