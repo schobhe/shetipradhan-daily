@@ -1,0 +1,38 @@
+date,crop,district,market,variety,grade,min,max,modal
+2026-12-20,cotton,Buldhana,"Acf Agro Marketing, Malkapur, Dist Buldhana",Other,Local,9100,9200,9153
+2026-12-20,cotton,Chandrapur,APMC Varora,Desi,Local,9070,9350,9200
+2026-12-20,cotton,Nagpur,APMC Katol,Desi,Local,9000,9300,9200
+2026-12-20,cotton,Nagpur,APMC Mandhal,Desi,Local,9250,9335,9300
+2026-12-20,cotton,Nanded,APMC Kinwat,Other,Local,9070,9260,9170
+2026-12-20,onion,Ahilyanagar,APMC Parner,Red,Local,400,2600,2025
+2026-12-20,onion,Ahilyanagar,APMC Rahata,Other,Local,1000,3000,2200
+2026-12-20,onion,Ahilyanagar,"Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",Red,Local,500,2800,2000
+2026-12-20,onion,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,Local,1200,2600,1900
+2026-12-20,onion,Jalgaon,APMC Bhusaval,Red,Local,1200,1800,1500
+2026-12-20,onion,Nagpur,APMC Ramtek,Unhali,Local,2000,2400,2200
+2026-12-20,onion,Pune,APMC Pune,Local,Local,1000,3500,2250
+2026-12-20,onion,Pune,Junnar(Alephata),Chinchwad,Local,1200,3050,2600
+2026-12-20,onion,Pune,Junnar(Narayangaon),Chinchwad,Local,1000,3500,2300
+2026-12-20,onion,Pune,Junnar(Otur),Red,Local,1000,2800,1900
+2026-12-20,onion,Pune,Pune(Khadiki),Local,Local,1200,2800,2000
+2026-12-20,onion,Pune,Pune(Manjri),Local,Local,1500,3500,2500
+2026-12-20,onion,Pune,Pune(Moshi),Local,Local,800,2500,1650
+2026-12-20,onion,Pune,Pune(Pimpri),Local,Local,2200,2500,2350
+2026-12-20,onion,Satara,APMC Satara,Other,Local,1000,4500,2750
+2026-12-20,onion,Solapur,APMC Mangal Wedha,Local,Local,200,2720,2100
+2026-12-20,soybean,Ahilyanagar,APMC Rahuri,Other,Local,6500,7100,6800
+2026-12-20,soybean,Ahilyanagar,"Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",Other,Local,7300,7300,7300
+2026-12-20,soybean,Buldhana,APMC Buldhana,Yellow,FAQ,7000,7200,7100
+2026-12-20,soybean,Chattrapati Sambhajinagar,APMC Paithan,Yellow,FAQ,6750,6750,6750
+2026-12-20,soybean,Chattrapati Sambhajinagar,APMC Sillod,Other,Local,7200,7300,7300
+2026-12-20,soybean,Latur,APMC Devani,Yellow,FAQ,7400,7455,7427
+2026-12-20,soybean,Latur,APMC Udgir,Other,Local,7400,7447,7423
+2026-12-20,soybean,Nagpur,APMC Katol,Yellow,FAQ,7100,7300,7200
+2026-12-20,soybean,Nagpur,APMC Mandhal,Other,Local,7000,7100,7050
+2026-12-20,tur,Ahilyanagar,"Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",Other,Local,9500,10000,9600
+2026-12-20,tur,Buldhana,APMC Buldhana,Other,FAQ,9000,9500,9250
+2026-12-20,tur,Chattrapati Sambhajinagar,APMC Paithan,Other,FAQ,8602,9680,9000
+2026-12-20,tur,Chattrapati Sambhajinagar,APMC Sillod,Other,FAQ,9500,9500,9500
+2026-12-20,tur,Latur,APMC Devani,Other,FAQ,9601,9700,9650
+2026-12-20,tur,Latur,APMC Udgir,Other,FAQ,10000,10214,10107
+2026-12-20,tur,Nagpur,APMC Katol,Other,FAQ,8460,9550,9200
