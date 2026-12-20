@@ -69,95 +69,121 @@
   <path d="M990 1640 l-10 -52 M1012 1652 l0 -58 M1034 1640 l10 -52"/>
 </g>
 
-<!-- ===== farmer ===== -->
-<g id="farmer" filter="url(#soft)">
-  <!-- legs / dhoti -->
-  <path d="M168 1180 Q150 1420 170 1680 L250 1700 Q268 1450 300 1300 Q330 1450 340 1700 L425 1690 Q445 1420 418 1180Z" fill="url(#dhoti)"/>
-  <g stroke="#C5CDD8" stroke-width="5" fill="none" stroke-linecap="round">
-    <path d="M300 1210 Q296 1260 300 1300"/><path d="M210 1240 Q200 1450 212 1660"/><path d="M380 1240 Q392 1450 384 1660"/>
-    <path d="M240 1220 Q300 1250 360 1220"/>
+<!-- ===== farmer: faces the viewer, left hand on hip, right hand holds up his phone showing a rising graph ===== -->
+<g id="farmer" transform="translate(28 0)" stroke="#3B2314" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- ground shadow -->
+  <ellipse cx="290" cy="1742" rx="190" ry="22" fill="#000" opacity="0.18" stroke="none"/>
+
+  <!-- dhoti: wrapped legs with a pleated front panel -->
+  <path d="M168 1236 Q160 1420 178 1700 L262 1708 Q270 1520 292 1380 Q314 1520 322 1708 L408 1700 Q426 1420 416 1236Z" fill="#FBFCFD"/>
+  <path d="M168 1236 Q160 1420 178 1700 L214 1704 Q200 1460 214 1250Z" fill="#DDE4EC" stroke="none"/>
+  <path d="M292 1380 Q314 1520 322 1708 L346 1706 Q336 1520 312 1360Z" fill="#DDE4EC" stroke="none"/>
+  <path d="M168 1236 Q160 1420 178 1700 L262 1708 Q270 1520 292 1380 Q314 1520 322 1708 L408 1700 Q426 1420 416 1236Z" fill="none"/>
+  <!-- front pleats -->
+  <path d="M262 1250 Q252 1420 270 1590 L300 1600 Q318 1420 314 1250Z" fill="#FFFFFF"/>
+  <g fill="none" stroke="#B9C4D0" stroke-width="4">
+    <path d="M276 1262 Q270 1420 282 1586"/><path d="M292 1262 Q290 1420 292 1594"/>
+    <path d="M200 1300 Q190 1480 204 1680"/><path d="M384 1300 Q396 1480 386 1680"/>
   </g>
   <!-- ankles and chappals -->
-  <rect x="188" y="1690" width="44" height="34" rx="10" fill="#B9773F"/>
-  <rect x="356" y="1684" width="44" height="34" rx="10" fill="#B9773F"/>
-  <path d="M160 1718 Q210 1700 262 1718 L262 1738 L160 1738Z" fill="#5A3A1E"/>
-  <path d="M330 1712 Q380 1694 432 1712 L432 1732 L330 1732Z" fill="#5A3A1E"/>
+  <path d="M196 1700 L196 1724 L244 1724 L244 1704Z" fill="#C98552"/>
+  <path d="M340 1704 L340 1724 L388 1724 L388 1700Z" fill="#C98552"/>
+  <path d="M172 1722 Q218 1708 268 1722 L268 1742 L172 1742Z" fill="#6B4423"/>
+  <path d="M316 1722 Q366 1708 412 1722 L412 1742 L316 1742Z" fill="#6B4423"/>
 
-  <!-- kurta -->
-  <path d="M175 830 Q290 800 405 830 Q440 860 440 940 L432 1250 Q300 1275 160 1250 L150 940 Q150 860 175 830Z" fill="url(#check)"/>
-  <path d="M175 830 Q290 800 405 830 Q440 860 440 940 L432 1250 Q300 1275 160 1250 L150 940 Q150 860 175 830Z" fill="none" stroke="#7A2A12" stroke-width="5"/>
-  <!-- collar placket and buttons -->
-  <path d="M262 818 L292 900 L322 818" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
-  <line x1="292" y1="900" x2="292" y2="1020" stroke="#7A2A12" stroke-width="4"/>
-  <circle cx="292" cy="935" r="5" fill="#FFF1D6"/><circle cx="292" cy="975" r="5" fill="#FFF1D6"/>
-  <!-- arms: upper arms down at the sides, sleeves rolled just below the elbow, forearms up to the chest -->
-  <!-- upper arms (sleeves) -->
-  <path d="M182 834 Q142 850 134 910 L128 1030 Q158 1046 190 1034 L196 930 Q200 880 182 834Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
-  <path d="M400 834 Q440 850 448 910 L454 1030 Q424 1046 392 1034 L386 930 Q382 880 400 834Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
-  <!-- rolled cuffs -->
-  <path d="M124 1018 Q158 1034 194 1020 L194 1050 Q158 1064 124 1048Z" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
-  <path d="M458 1018 Q424 1034 388 1020 L388 1050 Q424 1064 458 1048Z" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
-  <!-- forearms, elbows out, angled in and up to the hands -->
-  <path d="M130 1052 Q132 1092 168 1094 Q220 1070 270 1020 L250 990 Q200 1030 190 1054Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M452 1052 Q450 1092 414 1094 Q362 1070 326 1020 L346 992 Q384 1030 392 1054Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4" stroke-linejoin="round"/>
-  <!-- phone held upright in both hands, screen towards him (we see its back and edge) -->
-  <g transform="rotate(-8 300 950)">
-    <rect x="262" y="880" width="80" height="140" rx="14" fill="#2A3242" stroke="#0B0E14" stroke-width="4"/>
-    <rect x="268" y="886" width="68" height="128" rx="10" fill="#384256"/>
-    <circle cx="284" cy="904" r="9" fill="#11151D" stroke="#556178" stroke-width="3"/>
-    <circle cx="284" cy="926" r="6" fill="#11151D"/>
+  <!-- left arm (his left, viewer's right): upper arm out, elbow bent, fist on hip -->
+  <path d="M404 880 Q452 896 470 960 L494 1060 Q470 1084 444 1070 L418 990Z" fill="url(#check)"/>
+  <path d="M440 1052 Q470 1066 496 1052 L500 1084 Q472 1100 440 1084Z" fill="#F7E3C0"/>
+  <path d="M448 1084 Q470 1100 494 1086 Q484 1140 432 1172 L404 1150 Q440 1120 448 1084Z" fill="#C98552"/>
+  <path d="M398 1134 Q420 1124 436 1140 Q444 1164 426 1182 Q404 1190 394 1172 Q388 1150 398 1134Z" fill="#C98552"/>
+  <path d="M406 1148 q10 -4 18 4 M402 1164 q10 -4 18 4" fill="none" stroke-width="3"/>
+
+  <!-- kurta body -->
+  <path d="M176 868 Q290 840 404 868 Q428 900 424 980 L418 1150 Q424 1210 430 1262 Q292 1290 154 1262 Q160 1210 166 1150 L160 980 Q156 900 176 868Z" fill="url(#check)"/>
+  <!-- kurta shading (light from the right) -->
+  <path d="M176 868 Q156 900 160 980 L166 1150 Q160 1210 154 1262 Q190 1270 220 1272 Q206 1080 214 872Z" fill="#5A1020" opacity="0.28" stroke="none"/>
+  <path d="M176 868 Q290 840 404 868 Q428 900 424 980 L418 1150 Q424 1210 430 1262 Q292 1290 154 1262 Q160 1210 166 1150 L160 980 Q156 900 176 868Z" fill="none"/>
+  <!-- collar, placket, buttons -->
+  <path d="M252 858 L290 930 L328 858" fill="#F7E3C0"/>
+  <path d="M290 930 L290 1060" fill="none" stroke-width="4"/>
+  <circle cx="290" cy="964" r="6" fill="#FFF6E4" stroke-width="3"/><circle cx="290" cy="1008" r="6" fill="#FFF6E4" stroke-width="3"/>
+  <!-- pocket -->
+  <path d="M330 960 L392 956 L394 1022 Q362 1032 332 1024Z" fill="url(#check)" stroke-width="4"/>
+  <path d="M344 950 L350 990" fill="none" stroke="#D9DEE5" stroke-width="7"/>
+
+  <!-- right arm (his right, viewer's left): sleeve down his side to the elbow, forearm across to hold the phone at his chest -->
+  <path d="M182 876 Q140 884 128 940 L104 1100 Q132 1126 162 1110 L178 1000Z" fill="url(#check)"/>
+  <path d="M182 876 Q140 884 128 940 L104 1100 Q114 1110 126 1114 L148 950 Q160 900 182 876Z" fill="#5A1020" opacity="0.28" stroke="none"/>
+  <path d="M100 1094 Q132 1118 166 1104 L170 1136 Q134 1152 98 1128Z" fill="#F7E3C0"/>
+  <path d="M104 1130 Q120 1166 166 1150 L254 1134 L236 1084 L160 1100 Q118 1104 104 1130Z" fill="#C98552"/>
+  <path d="M104 1130 Q120 1166 166 1150 L254 1134 L248 1120 L164 1132 Q126 1144 104 1130Z" fill="#A86A3C" stroke="none"/>
+
+  <g transform="translate(132 104)">
+  <!-- the phone, screen to the viewer -->
+  <g transform="rotate(-6 106 860)">
+    <rect x="44" y="752" width="128" height="226" rx="20" fill="#1B2130"/>
+    <rect x="54" y="770" width="108" height="190" rx="10" fill="#F4FFF6" stroke-width="3"/>
+    <rect x="88" y="760" width="40" height="6" rx="3" fill="#3C4558" stroke="none"/>
+    <path d="M64 930 L90 906 L108 918 L148 868 L148 950 L64 950Z" fill="#BDEFCB" stroke="none"/>
+    <polyline points="64,930 90,906 108,918 148,868" fill="none" stroke="#16A34A" stroke-width="7"/>
+    <path d="M132 864 L150 864 L150 882" fill="none" stroke="#16A34A" stroke-width="7"/>
+    <rect x="64" y="786" width="56" height="12" rx="6" fill="#16A34A" stroke="none"/>
+    <rect x="64" y="808" width="84" height="10" rx="5" fill="#CBD5E1" stroke="none"/>
+    <rect x="64" y="826" width="66" height="10" rx="5" fill="#CBD5E1" stroke="none"/>
   </g>
-  <!-- left hand: palm under the phone, fingers wrapped round its left edge, thumb up the front -->
-  <g stroke="#8A5228" stroke-width="3.5" fill="#C98552">
-    <path d="M238 1000 Q236 1040 270 1046 Q300 1044 308 1018 L300 996 Q270 990 238 1000Z"/>
-    <rect x="248" y="958" width="30" height="20" rx="10" transform="rotate(-12 263 968)"/>
-    <rect x="246" y="976" width="32" height="20" rx="10" transform="rotate(-12 262 986)"/>
-    <rect x="246" y="994" width="32" height="20" rx="10" transform="rotate(-12 262 1004)"/>
-    <path d="M286 1018 Q280 998 290 984 Q302 978 306 990 Q304 1004 308 1020Z"/>
-  </g>
-  <!-- right hand: grips the right edge, fingers curled over the top corner -->
-  <g stroke="#8A5228" stroke-width="3.5" fill="#C98552">
-    <path d="M362 996 Q368 1034 336 1042 Q312 1040 306 1016 L318 990 Q340 984 362 996Z"/>
-    <rect x="326" y="934" width="34" height="20" rx="10" transform="rotate(10 343 944)"/>
-    <rect x="328" y="952" width="34" height="20" rx="10" transform="rotate(10 345 962)"/>
-    <rect x="330" y="970" width="34" height="20" rx="10" transform="rotate(10 347 980)"/>
-    <rect x="330" y="988" width="30" height="18" rx="9" transform="rotate(10 345 997)"/>
-  </g>
-  <!-- knuckle lines -->
-  <g stroke="#8A5228" stroke-width="2.5" fill="none" opacity="0.7">
-    <path d="M276 966 q4 2 6 0"/><path d="M276 984 q4 2 6 0"/><path d="M276 1002 q4 2 6 0"/>
+  <!-- hand: fingers wrap the right edge, thumb on the left edge -->
+  <path d="M74 944 Q66 990 92 1004 Q130 1012 150 984 L156 940 Q120 930 74 944Z" fill="#C98552"/>
+  <path d="M70 950 Q52 926 60 900 Q70 888 80 900 Q86 922 92 946Z" fill="#C98552"/>
+  <g fill="#C98552">
+    <rect x="150" y="900" width="34" height="22" rx="11"/>
+    <rect x="152" y="922" width="34" height="22" rx="11"/>
+    <rect x="150" y="944" width="32" height="22" rx="11"/>
+    <rect x="146" y="966" width="28" height="20" rx="10"/>
   </g>
 
-  <!-- neck and head -->
-  <rect x="262" y="772" width="56" height="54" rx="12" fill="#B87443"/>
-  <ellipse cx="206" cy="700" rx="18" ry="26" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
-  <ellipse cx="374" cy="700" rx="18" ry="26" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
-  <path d="M210 640 Q210 590 290 588 Q370 590 370 640 L372 720 Q368 800 290 808 Q212 800 208 720Z" fill="#C98552" stroke="#8A5228" stroke-width="5"/>
-  <!-- side hair, sideburns -->
-  <path d="M212 640 L212 700 Q222 690 224 660Z" fill="#2B1B12"/><path d="M368 640 L368 700 Q358 690 356 660Z" fill="#2B1B12"/>
-  <!-- brows -->
-  <path d="M236 668 Q256 654 278 664" stroke="#2B1B12" stroke-width="10" fill="none" stroke-linecap="round"/>
-  <path d="M304 662 Q328 652 348 664" stroke="#2B1B12" stroke-width="10" fill="none" stroke-linecap="round"/>
-  <!-- eyes looking down at the phone -->
-  <ellipse cx="258" cy="690" rx="17" ry="12" fill="#FFFFFF" stroke="#2B1B12" stroke-width="3"/>
-  <ellipse cx="326" cy="690" rx="17" ry="12" fill="#FFFFFF" stroke="#2B1B12" stroke-width="3"/>
-  <circle cx="264" cy="694" r="7" fill="#2B1B12"/><circle cx="332" cy="694" r="7" fill="#2B1B12"/>
-  <circle cx="266" cy="692" r="2" fill="#FFFFFF"/><circle cx="334" cy="692" r="2" fill="#FFFFFF"/>
+  </g>
+
+  <!-- neck -->
+  <path d="M260 812 L260 862 Q290 880 320 862 L320 812Z" fill="#A86A3C"/>
+  <!-- ears -->
+  <path d="M200 712 Q176 704 176 734 Q178 764 206 768Z" fill="#C98552"/>
+  <path d="M380 712 Q404 704 404 734 Q402 764 374 768Z" fill="#C98552"/>
+  <path d="M188 726 q8 10 6 26 M392 726 q-8 10 -6 26" fill="none" stroke-width="3"/>
+  <!-- face -->
+  <path d="M200 660 Q200 610 290 608 Q380 610 380 660 L380 742 Q376 806 330 832 Q290 848 250 832 Q204 806 200 742Z" fill="#D08E5B"/>
+  <path d="M200 660 L200 742 Q204 806 250 832 Q264 838 276 840 Q226 790 228 660Z" fill="#B06F40" stroke="none" opacity="0.55"/>
+  <path d="M200 660 Q200 610 290 608 Q380 610 380 660 L380 742 Q376 806 330 832 Q290 848 250 832 Q204 806 200 742Z" fill="none"/>
+  <!-- hair below the cap -->
+  <path d="M202 664 Q200 700 206 722 Q214 706 216 676Z M378 664 Q380 700 374 722 Q366 706 364 676Z" fill="#24160D"/>
+  <!-- brows: one a little raised, confident -->
+  <path d="M226 690 Q248 670 276 680" fill="none" stroke="#24160D" stroke-width="12"/>
+  <path d="M306 684 Q332 676 356 690" fill="none" stroke="#24160D" stroke-width="12"/>
+  <!-- eyes looking at the viewer -->
+  <ellipse cx="252" cy="714" rx="18" ry="15" fill="#FFFFFF" stroke-width="4"/>
+  <ellipse cx="330" cy="714" rx="18" ry="15" fill="#FFFFFF" stroke-width="4"/>
+  <circle cx="254" cy="716" r="9" fill="#24160D" stroke="none"/><circle cx="328" cy="716" r="9" fill="#24160D" stroke="none"/>
+  <circle cx="257" cy="712" r="3" fill="#FFFFFF" stroke="none"/><circle cx="331" cy="712" r="3" fill="#FFFFFF" stroke="none"/>
+  <path d="M234 706 Q252 696 270 706 M312 706 Q330 696 348 706" fill="none" stroke-width="4"/>
   <!-- nose -->
-  <path d="M292 696 Q286 728 296 736 Q306 738 310 730" stroke="#8A5228" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <!-- moustache and smile -->
-  <path d="M248 752 Q270 738 294 748 Q318 738 340 752 Q330 764 312 760 Q300 756 294 758 Q286 756 274 760 Q256 764 248 752Z" fill="#2B1B12"/>
-  <path d="M266 772 Q294 792 324 772" stroke="#7A2E1A" stroke-width="5" fill="#FFFFFF" stroke-linecap="round"/>
-  <!-- cheek tint -->
-  <ellipse cx="240" cy="728" rx="14" ry="8" fill="#E0805A" opacity="0.35"/><ellipse cx="346" cy="728" rx="14" ry="8" fill="#E0805A" opacity="0.35"/>
+  <path d="M290 722 Q282 756 292 764 Q304 768 310 758" fill="none" stroke="#7A4524" stroke-width="5"/>
+  <!-- big grin under a curled moustache -->
+  <path d="M252 792 Q290 832 330 792 Q290 804 252 792Z" fill="#FFFFFF" stroke-width="4"/>
+  <path d="M258 794 Q290 818 324 794" fill="none" stroke-width="3"/>
+  <path d="M232 786 Q240 766 266 770 Q284 770 291 778 Q298 770 316 770 Q342 766 350 786 Q356 796 346 800 Q340 784 320 788 Q300 794 291 790 Q282 794 262 788 Q242 784 236 800 Q226 796 232 786Z" fill="#24160D" stroke="none"/>
+  <!-- cheeks -->
+  <ellipse cx="232" cy="766" rx="16" ry="9" fill="#E06A4A" opacity="0.3" stroke="none"/>
+  <ellipse cx="350" cy="766" rx="16" ry="9" fill="#E06A4A" opacity="0.3" stroke="none"/>
+
   <!-- Gandhi topi -->
-  <path d="M200 648 Q206 596 252 572 L338 566 Q380 590 382 648 Q290 628 200 648Z" fill="#FFFFFF" stroke="#AEB7C2" stroke-width="5"/>
-  <path d="M214 636 Q290 616 370 636" stroke="#D5DCE4" stroke-width="5" fill="none"/>
-  <path d="M252 572 Q292 600 338 566" stroke="#D5DCE4" stroke-width="4" fill="none"/>
+  <path d="M190 668 Q192 610 236 586 Q290 566 346 580 Q392 600 392 668 Q292 646 190 668Z" fill="#FFFFFF"/>
+  <path d="M190 668 Q192 610 236 586 Q226 620 228 660 Q206 662 190 668Z" fill="#DCE3EB" stroke="none"/>
+  <path d="M190 668 Q192 610 236 586 Q290 566 346 580 Q392 600 392 668 Q292 646 190 668Z" fill="none"/>
+  <path d="M236 586 Q292 616 346 580" fill="none" stroke="#B9C4D0" stroke-width="4"/>
+  <path d="M196 652 Q292 632 388 652" fill="none" stroke="#B9C4D0" stroke-width="4"/>
 </g>
 
 <!-- sack of soybean, front left -->
-<g filter="url(#soft)">
+<g filter="url(#soft)" transform="translate(0 1750) scale(0.8) translate(0 -1750)">
   <path d="M10 1520 Q0 1640 30 1750 L220 1750 Q250 1640 236 1520 Q130 1500 10 1520Z" fill="url(#sack)" stroke="#6E4A24" stroke-width="5"/>
   <path d="M10 1520 Q124 1470 236 1520 Q190 1555 124 1550 Q56 1555 10 1520Z" fill="#A87A44" stroke="#6E4A24" stroke-width="4"/>
   <g fill="url(#bean)" stroke="#B88A2A" stroke-width="2">
