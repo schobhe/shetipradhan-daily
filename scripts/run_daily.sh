@@ -3,7 +3,7 @@
 # fetch MSAMB prices -> update the price page -> make the reel (Ritu voice) -> automatic checks -> publish to
 # Instagram, YouTube and Facebook -> log in posted.txt.
 # PUBLISH=true publishes; anything else is a dry run (fetch, render and checks only, nothing committed or posted).
-# Secrets (env): SARVAM_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID
+# Secrets (env): DATA_GOV_IN_API_KEY (optional), SARVAM_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID
 set -uo pipefail
 cd "$(dirname "$0")/.."
 REPO=$(pwd); RUN=${RUN_DIR:-/tmp/run}; SKILL="$REPO/vendor/reelkit"; PLAYLIST=PLPxf0q8zHUU8
@@ -20,6 +20,8 @@ commit_push() {  # message, files...
 
 # A: prices
 python3 -I scripts/fetch_prices.py docs/prices.csv "$RUN/prices.csv" || fail "MSAMB price fetch failed"
+AGM="$RUN/agmarknet_daily.csv"  # data.gov.in backup copy; never blocks the reel
+timeout 600 python3 -I scripts/fetch_agmarknet.py history/agmarknet_daily.csv "$AGM" || { echo "agmarknet fetch failed (skipped)"; rm -f "$AGM"; }
 DIST="$RUN/district_prices.csv"
 python3 -I scripts/fetch_districts.py docs/district_prices.csv "$DIST" || { echo "district fetch failed (reel without districts)"; rm -f "$DIST"; }
 python3 -I - "$RUN/prices.csv" docs/prices.csv "$DAY" <<'EOF' || fail "price checks failed"
@@ -36,7 +38,8 @@ print('price checks ok, latest', latest)
 EOF
 if [ "${PUBLISH:-}" = "true" ]; then
   cp "$RUN/prices.csv" docs/prices.csv; [ -f "$DIST" ] && cp "$DIST" docs/district_prices.csv
-  commit_push "Prices $DAY" docs/prices.csv docs/district_prices.csv
+  [ -f "$AGM" ] && cp "$AGM" history/agmarknet_daily.csv
+  commit_push "Prices $DAY" docs/prices.csv docs/district_prices.csv $([ -f history/agmarknet_daily.csv ] && echo history/agmarknet_daily.csv)
 fi
 
 # B: reel
