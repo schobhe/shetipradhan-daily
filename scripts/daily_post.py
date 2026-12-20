@@ -351,96 +351,120 @@ subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-
                 os.path.join(OUT, 'video.mp4')], check=True)
 for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
 
-# ---------------- cover: "शेतीप्रधान बाजार वार्ता" news front page (Santy, 2026-12-18) ----------------
-# Red masthead (big logo, शेतीप्रधान / बाजार वार्ता, tilted yellow date stamp top right), yellow rule,
-# black body: one-line headline (shrinks to fit; 2 smaller lines only as a last resort), 4 crop cards,
-# red source strip. Same cover on Instagram, YouTube and Facebook.
-NEWS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'news')
+# ---------------- cover: "शेतीप्रधान बाजारभाव" (Santy, 2026-12-20; replaces the बाजार वार्ता front page) ----------------
+# Green banner (logo, शेतीप्रधान / बाजारभाव), saffron date ribbon with the market day, then a drawn scene
+# (assets/bazarbhav/scene.png: farmer with phone, soybean sack, onions, fields) with a red LIVE badge, a speech
+# bubble and a big phone showing onion and soybean: today's modal price, change and a 7-market-day graph.
+# Yellow bottom bar: विकण्यापूर्वी भाव नक्की तपासा! Same cover on Instagram, YouTube and Facebook.
+ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+NEWS_DIR = os.path.join(ASSET_DIR, 'news')
 PREF = {'onion': 'लासलगाव', 'soybean': 'लातूर', 'cotton': 'हिंगणघाट', 'tur': 'लातूर'}
-GENDER = {'onion': 'm', 'soybean': 'n', 'cotton': 'm', 'tur': 'f'}
-VERB = {('m', -1): 'घसरला', ('m', 1): 'वधारला', ('f', -1): 'घसरली', ('f', 1): 'वधारली', ('n', -1): 'घसरले', ('n', 1): 'वधारले'}
 WEEKDAYS = ['सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार']
-N_RED, N_YEL, N_BLK, N_CARD = (217, 4, 41), (255, 214, 10), (13, 13, 13), (28, 28, 28)
-N_UP, N_DN, N_EQ, N_SUB = (34, 197, 94), (255, 77, 77), (203, 213, 225), (187, 187, 187)
+B_GRN, B_GRN2, B_SAF, B_YEL = (10, 92, 46), (24, 130, 60), (255, 153, 20), (255, 210, 30)
+B_RED, B_INK, B_SUB = (222, 23, 40), (20, 28, 24), (110, 118, 112)
+B_UP, B_DN, B_EQ = (22, 163, 74), (220, 38, 38), (100, 116, 139)
 
-def news_cover(path):
-    im = Image.new('RGB', (W, H), N_BLK); d = ImageDraw.Draw(im)
-    # masthead
-    d.rectangle([0, 0, W, 346], fill=N_RED); d.rectangle([0, 346, W, 368], fill=N_YEL)
-    lg = LOGO.resize((240, 240), Image.LANCZOS)
-    ring = Image.new('RGBA', (252, 252), (0, 0, 0, 0)); ImageDraw.Draw(ring).ellipse([0, 0, 251, 251], fill=(255, 255, 255, 255))
-    im.paste(ring, (24, 54), ring); im.paste(lg, (30, 60), lg)
-    d.text((288, 62), 'शेतीप्रधान', font=F(86, True), fill=N_YEL)
-    d.text((288, 150), 'बाजार वार्ता', font=F(104, True), fill=WHITE)
-    # date stamp (market day), tilted, top right
-    y, m, dd = map(int, POST_DATE.split('-')); wd = WEEKDAYS[datetime.date(y, m, dd).weekday()]
-    st = Image.new('RGBA', (250, 236), (0, 0, 0, 0)); sd = ImageDraw.Draw(st)
-    sd.rounded_rectangle([3, 3, 246, 232], 18, fill=N_YEL, outline=(17, 17, 17), width=6)
-    for txt, fs, yy in ((wd, 40, 14), (dev(dd), 116, 46), (f'{MONTHS[m-1]} {dev(y)}', 38, 172)):
-        f = F(fs, True); sd.text(((250 - sd.textlength(txt, font=f)) / 2, yy), txt, font=f, fill=(17, 17, 17))
-    sh = Image.new('RGBA', st.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([3, 3, 246, 232], 18, fill=(0, 0, 0, 130))
-    st, sh = st.rotate(-8, expand=True, resample=Image.BICUBIC), sh.rotate(-8, expand=True, resample=Image.BICUBIC)
-    sx = W - st.width - 22; im.paste(sh, (sx + 8, 44 + 8), sh); im.paste(st, (sx, 44), st)
-    # one card per crop: preferred market if it reported, else the busiest
-    cards = []
-    for c in REP:
-        it = next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0])
-        cards.append((c['crop'], it))
-    # headline from the biggest fall and the biggest rise (|change| >= 0.5%)
-    moved = [(cr, it['pct']) for cr, it in cards if it['pct'] is not None and abs(it['pct']) >= 0.5]
-    fall = min((x for x in moved if x[1] < 0), key=lambda x: x[1], default=None)
-    rise = max((x for x in moved if x[1] > 0), key=lambda x: x[1], default=None)
-    segs = []   # (text, colour); ', ' marks the place where 2 lines may break
-    if fall: segs += [(CROPS[fall[0]][0] + ' ', WHITE), (VERB[(GENDER[fall[0]], -1)], N_DN)]
-    if fall and rise: segs += [(', ', WHITE)]
-    if rise: segs += [(CROPS[rise[0]][0] + ' ', WHITE), (VERB[(GENDER[rise[0]], 1)], N_UP)]
-    if not segs: segs = [('बाजारभाव ', WHITE), ('स्थिर', N_YEL)]
-    segs += [('!', WHITE)]
-    def width(sg, f): return sum(d.textlength(t, font=f) for t, _ in sg)
-    fs = 124
-    while fs > 84 and width(segs, F(fs, True)) > 980: fs -= 2
-    lines = [segs]
-    if width(segs, F(fs, True)) > 980:
-        fs = 96; k = next(i for i, (t, _) in enumerate(segs) if t == ', ')
-        lines = [segs[:k] + [(',', WHITE)], segs[k + 1:]]
-    hy = 368 + 46; lh = int(fs * 1.16)
-    for ln in lines:
-        x = 50
-        for t, col in ln: d.text((x, hy), t, font=F(fs, True), fill=col); x += d.textlength(t, font=F(fs, True))
-        hy += lh
-    # crop cards, spread evenly between the headline and the bottom strip
-    top, bot, ch = hy + 30, H - 120 - 30, 186
-    gap = (bot - top - ch * len(cards)) / (len(cards) + 1)
+def cover_cards():
+    """Onion and soybean (preferred market, else the busiest); other crops only if one of them is missing."""
+    by = {c['crop']: c for c in REP}
+    order = [k for k in ('onion', 'soybean') if k in by] + [k for k in by if k not in ('onion', 'soybean')]
+    out = []
+    for k in order[:2]:
+        c = by[k]; out.append((k, next((r for r in c['items'] if r['market'] == PREF.get(k)), c['items'][0])))
+    return out
+
+def price_graph(im, box, vals, col):
+    x0, y0, x1, y1 = box; d = ImageDraw.Draw(im, 'RGBA')
+    for i in range(4):   # faint guide lines
+        gy = y0 + (y1 - y0) * i / 3; d.line([(x0, gy), (x1, gy)], fill=(0, 0, 0, 22), width=2)
+    if len(vals) < 2: vals = vals * 2
+    lo, hi = min(vals), max(vals); pad = (hi - lo) * 0.15 or max(1, hi * 0.02); lo, hi = lo - pad, hi + pad
+    pts = [(x0 + i * (x1 - x0) / (len(vals) - 1), y1 - (v - lo) / (hi - lo) * (y1 - y0)) for i, v in enumerate(vals)]
+    fill = Image.new('RGBA', im.size, (0, 0, 0, 0)); fd = ImageDraw.Draw(fill)
+    fd.polygon(pts + [(x1, y1), (x0, y1)], fill=col + (255,))
+    grad = Image.new('L', im.size, 0); gd = ImageDraw.Draw(grad)
+    for yy in range(int(y0), int(y1) + 1): gd.line([(x0, yy), (x1, yy)], fill=int(90 * (1 - (yy - y0) / (y1 - y0 + 1))))
+    fill.putalpha(Image.composite(grad, Image.new('L', im.size, 0), fill.getchannel('A')))
+    im.alpha_composite(fill)
+    d = ImageDraw.Draw(im); d.line(pts, fill=col, width=8, joint='curve')
+    for px, py in pts[:-1]: d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=WHITE, outline=col, width=4)
+    lx, ly = pts[-1]; d.ellipse([lx - 14, ly - 14, lx + 14, ly + 14], fill=col, outline=WHITE, width=4)
+
+def bazarbhav_cover(path):
+    im = Image.open(os.path.join(ASSET_DIR, 'bazarbhav', 'scene.png')).convert('RGBA').resize((W, H))
+    d = ImageDraw.Draw(im)
+    # banner: gradient green, logo, title
+    for yy in range(300): d.line([(0, yy), (W, yy)], fill=mix(B_GRN2, B_GRN, yy / 300))
+    lg = LOGO.resize((224, 224), Image.LANCZOS)
+    d.ellipse([26, 26, 274, 274], fill=WHITE); im.alpha_composite(lg, (38, 38))
+    d.text((302, 30), 'शेतीप्रधान', font=F(92, True), fill=B_YEL)
+    d.text((302, 128), 'बाजारभाव', font=F(128, True), fill=WHITE)
+    # date ribbon: always the market day being reported (the daily run only posts when that is today)
+    y, m, dd = map(int, POST_DATE.split('-'))
+    dt = f'{WEEKDAYS[datetime.date(y, m, dd).weekday()]}, {dev(dd)} {MONTHS[m - 1]} {dev(y)}'
+    d.rectangle([0, 300, W, 396], fill=B_SAF); d.rectangle([0, 396, W, 404], fill=B_GRN)
+    f = F(62, True); d.text(((W - d.textlength(dt, font=f)) / 2, 306), dt, font=f, fill=WHITE, stroke_width=2, stroke_fill=(160, 70, 0))
+    # speech bubble, top left
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+    sd.rounded_rectangle([36, 438, 470, 534], 26, fill=(0, 0, 0, 70)); sd.rounded_rectangle([566, 444, 1050, 534], 45, fill=(0, 0, 0, 70))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8))); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([30, 430, 464, 526], 26, fill=WHITE)
+    d.polygon([(180, 524), (230, 524), (236, 566)], fill=WHITE)
+    d.ellipse([52, 448, 112, 508], outline=B_RED, width=7); d.line([(82, 478), (82, 458)], fill=B_INK, width=6); d.line([(82, 478), (98, 488)], fill=B_INK, width=6)
+    d.text((128, 438), 'भाव रोज अपडेट', font=F(56, True), fill=B_INK)
+    # LIVE badge: red text, red dot
+    d.rounded_rectangle([560, 436, 1044, 526], 45, fill=WHITE, outline=B_RED, width=6)
+    lf = F(80, True); lt = 'LIVE'; lw = d.textlength(lt, font=lf)
+    d.text((640, 414), lt, font=lf, fill=B_RED); d.ellipse([640 + lw + 26, 461, 640 + lw + 66, 501], fill=B_RED)
+    d.text((640 + lw + 90, 444), 'भाव', font=F(58, True), fill=B_INK)
+    # phone mock-up, right
+    px0, py0, px1, py1 = 548, 586, 1054, 1606
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([px0 + 10, py0 + 16, px1 + 10, py1 + 16], 64, fill=(0, 0, 0, 110))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14))); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([px0, py0, px1, py1], 64, fill=(22, 26, 34)); d.rounded_rectangle([px0 + 4, py0 + 4, px1 - 4, py1 - 4], 60, outline=(70, 78, 92), width=3)
+    sx0, sy0, sx1, sy1 = px0 + 18, py0 + 18, px1 - 18, py1 - 18
+    d.rounded_rectangle([sx0, sy0, sx1, sy1], 48, fill=(250, 252, 248))
+    d.rounded_rectangle([(sx0 + sx1) / 2 - 60, sy0 + 14, (sx0 + sx1) / 2 + 60, sy0 + 42], 14, fill=(22, 26, 34))
+    d.text((sx0 + 30, sy0 + 50), 'आजचे भाव', font=F(46, True), fill=B_INK)
+    d.rounded_rectangle([sx1 - 162, sy0 + 58, sx1 - 26, sy0 + 108], 25, fill=(254, 226, 226))
+    d.ellipse([sx1 - 148, sy0 + 74, sx1 - 128, sy0 + 94], fill=B_RED); d.text((sx1 - 118, sy0 + 58), 'LIVE', font=F(38, True), fill=B_RED)
+    cards = cover_cards(); top = sy0 + 130; chh = (sy1 - 20 - top) / max(1, len(cards))
     for i, (cr, it) in enumerate(cards):
-        cy = int(top + gap * (i + 1) + ch * i)
-        d.rounded_rectangle([50, cy, 1030, cy + ch], 18, fill=N_CARD); d.rounded_rectangle([50, cy, 66, cy + ch], 6, fill=N_YEL)
-        ic = os.path.join(NEWS_DIR, cr + '.png')
+        cy = int(top + i * chh)
+        if i: d.line([(sx0 + 26, cy - 8), (sx1 - 26, cy - 8)], fill=(220, 226, 220), width=3)
+        ic = os.path.join(NEWS_DIR, cr + '.png'); nx = sx0 + 28
         if os.path.exists(ic):
-            ii = Image.open(ic).convert('RGBA'); ii.thumbnail((96, 96)); im.paste(ii, (90 + (96 - ii.width) // 2, cy + (ch - ii.height) // 2), ii)
-        d.text((206, cy + 22), CROPS[cr][0], font=F(76, True), fill=WHITE)
-        d.text((206, cy + 112), it['market'], font=F(42), fill=N_SUB)
-        pr = '₹' + dev(inr(it['modal'])); pf = F(96, True)
-        d.text((1000 - d.textlength(pr, font=pf), cy + 6), pr, font=pf, fill=N_YEL)
+            ii = Image.open(ic).convert('RGBA'); ii.thumbnail((70, 70)); im.alpha_composite(ii, (sx0 + 26 + (70 - ii.width) // 2, cy + 14 + (70 - ii.height) // 2)); nx = sx0 + 110
+            d = ImageDraw.Draw(im)
+        d.text((nx, cy), CROPS[cr][0], font=F(60, True), fill=B_INK)
+        mk = it['market']; mf = F(34); d.text((sx1 - 28 - d.textlength(mk, font=mf), cy + 22), mk, font=mf, fill=B_SUB)
         p = it['pct']
-        if p is not None:
-            if abs(p) < 0.05: ctxt, col, up = 'स्थिर', N_EQ, None
-            else: ctxt, col, up = dev(f'{abs(p):g}%'), (N_UP if p > 0 else N_DN), p > 0
-            cf = F(48); tw = d.textlength(ctxt, font=cf); d.text((1000 - tw, cy + 126), ctxt, font=cf, fill=col)
-            if up is not None: tri(d, 1000 - tw - 44, cy + 142, up, col, 28)
-    # source strip
-    d.rectangle([0, H - 120, W, H], fill=N_RED)
-    d.text((50, H - 92), 'सरासरी भाव ₹/क्विंटल', font=F(46), fill=WHITE)
-    s2 = 'स्रोत: MSAMB'; d.text((W - 50 - d.textlength(s2, font=F(46)), H - 92), s2, font=F(46), fill=WHITE)
-    im.save(path, quality=92)
+        if p is None or abs(p) < 0.05: col, ctxt, up = B_EQ, 'स्थिर', None
+        else: col, ctxt, up = (B_UP if p > 0 else B_DN), dev(f'{abs(p):g}%'), p > 0
+        pr = '₹' + dev(inr(it['modal'])); pf = F(100, True)
+        while d.textlength(pr, font=pf) > sx1 - sx0 - 60: pf = F(pf.size - 4, True)
+        d.text((sx0 + 26, cy + 72), pr, font=pf, fill=col)
+        d.text((sx0 + 30, cy + 196), '/ क्विंटल', font=F(40, True), fill=B_INK)
+        cf = F(46, True); tw = d.textlength(ctxt, font=cf); d.text((sx1 - 28 - tw, cy + 190), ctxt, font=cf, fill=col)
+        if up is not None: tri(d, sx1 - 28 - tw - 46, cy + 208, up, col, 34)
+        price_graph(im, (sx0 + 34, cy + 268, sx1 - 40, cy + chh - 40), it['spark'], col); d = ImageDraw.Draw(im)
+    # bottom bar
+    d.rectangle([0, H - 172, W, H], fill=B_YEL); d.rectangle([0, H - 180, W, H - 172], fill=B_GRN)
+    f = F(72, True); t = 'विकण्यापूर्वी भाव नक्की तपासा!'
+    while d.textlength(t, font=f) > W - 80: f = F(f.size - 2, True)
+    d.text(((W - d.textlength(t, font=f)) / 2, H - 172), t, font=f, fill=B_GRN)
+    t2 = 'सरासरी भाव ₹/क्विंटल  •  स्रोत: MSAMB'; f2 = F(36)
+    d.text(((W - d.textlength(t2, font=f2)) / 2, H - 72), t2, font=f2, fill=B_INK)
+    im.convert('RGB').save(path, quality=92)
 
 try:
-    news_cover(os.path.join(OUT, 'cover.jpg'))
+    bazarbhav_cover(os.path.join(OUT, 'cover.jpg'))
 except Exception as e:   # never lose the day's reel over the cover: fall back to the old card cover
-    print('news cover failed, using the card cover:', e, file=sys.stderr)
+    print('bazarbhav cover failed, using the card cover:', e, file=sys.stderr)
     scene_crop(REP[0], 6.0)(5.0, 0.3).convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=92)
 
 # Open the reel on the cover itself (1 s hold), so Facebook, which takes its reel thumbnail from the start of the
-# video and cannot be given a cover through the API, shows the same बाजार वार्ता front page as Instagram and YouTube.
+# video and cannot be given a cover through the API, shows the same बाजारभाव cover as Instagram and YouTube.
 HOLD = 1.0
 try:
     v0, v1 = os.path.join(OUT, 'video_body.mp4'), os.path.join(OUT, 'video.mp4')
@@ -462,7 +486,7 @@ EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
 def line(r):
     ch = '' if r['pct'] is None or abs(r['pct']) < 0.05 else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
     return f"• {r['market']}: ₹{inr(r['modal'])}{ch}"
-parts = [f"🗓️ {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव", "📰 शेतीप्रधान बाजार वार्ता", ""]
+parts = [f"🗓️ {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव", "📈 शेतीप्रधान बाजारभाव", ""]
 for c in REP:
     name, _, msp, note = CROPS[c['crop']]
     parts.append(f"{EMO[c['crop']]} {name} (सरासरी भाव ₹/क्विंटल, {mrday(c['day'])}):")

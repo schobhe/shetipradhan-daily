@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<!-- शेतीप्रधान बाजारभाव cover: static scene (sky, fields, farmer, sack, onions). Original artwork.
+     Rendered once to scene.png (scripts/render_scene.js); scripts/daily_post.py draws banner, date, LIVE, phone and prices on top. -->
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5DB7EA"/><stop offset="0.7" stop-color="#BFE6F7"/><stop offset="1" stop-color="#FFE9B8"/>
+  </linearGradient>
+  <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E9B83C"/><stop offset="1" stop-color="#C7871E"/>
+  </linearGradient>
+  <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#FFF3A6"/><stop offset="0.6" stop-color="#FFCC2E"/><stop offset="1" stop-color="#FFB000"/>
+  </radialGradient>
+  <pattern id="check" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)">
+    <rect width="56" height="56" fill="#E8862B"/>
+    <rect x="0" y="0" width="22" height="56" fill="#9E2233" opacity="0.55"/>
+    <rect x="0" y="0" width="56" height="22" fill="#9E2233" opacity="0.55"/>
+    <rect x="34" y="0" width="5" height="56" fill="#FFF1D6" opacity="0.8"/>
+    <rect x="0" y="34" width="56" height="5" fill="#FFF1D6" opacity="0.8"/>
+  </pattern>
+  <linearGradient id="dhoti" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#E9EDF2"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE2EA"/>
+  </linearGradient>
+  <linearGradient id="sack" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#C79A62"/><stop offset="1" stop-color="#8E6436"/>
+  </linearGradient>
+  <radialGradient id="onion" cx="0.4" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#F2A0B8"/><stop offset="0.55" stop-color="#C2456E"/><stop offset="1" stop-color="#7E1F44"/>
+  </radialGradient>
+  <radialGradient id="bean" cx="0.35" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#FFF4C4"/><stop offset="1" stop-color="#E0B44E"/>
+  </radialGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.28"/></filter>
+</defs>
+
+<!-- sky -->
+<rect width="1080" height="1920" fill="url(#sky)"/>
+<g transform="translate(520 560) scale(0.7)">
+  <g fill="#FFC21A" opacity="0.9">
+    <path d="M-8 -95 L8 -95 L0 -130Z"/><path d="M-8 95 L8 95 L0 130Z" transform="rotate(0)"/>
+    <path d="M-8 -95 L8 -95 L0 -130Z" transform="rotate(45)"/><path d="M-8 -95 L8 -95 L0 -130Z" transform="rotate(90)"/>
+    <path d="M-8 -95 L8 -95 L0 -130Z" transform="rotate(135)"/><path d="M-8 -95 L8 -95 L0 -130Z" transform="rotate(225)"/>
+    <path d="M-8 -95 L8 -95 L0 -130Z" transform="rotate(270)"/><path d="M-8 -95 L8 -95 L0 -130Z" transform="rotate(315)"/>
+  </g>
+  <circle r="78" fill="url(#sun)"/>
+</g>
+<g fill="#FFFFFF" opacity="0.95">
+  <g transform="translate(120 640)"><ellipse cx="0" cy="0" rx="70" ry="26"/><ellipse cx="40" cy="-18" rx="46" ry="32"/><ellipse cx="-35" cy="-10" rx="36" ry="24"/></g>
+  <g transform="translate(900 1010)"><ellipse cx="0" cy="0" rx="90" ry="28"/><ellipse cx="-30" cy="-22" rx="50" ry="34"/><ellipse cx="40" cy="-14" rx="40" ry="24"/></g>
+</g>
+
+<!-- hills and trees on the horizon -->
+<path d="M0 1080 Q140 1010 300 1060 Q470 990 640 1055 Q820 1000 1080 1050 L1080 1130 L0 1130Z" fill="#7FB86A"/>
+<path d="M0 1100 Q200 1060 420 1100 Q700 1050 1080 1095 L1080 1140 L0 1140Z" fill="#4E9A48"/>
+<g fill="#2F7A35">
+  <circle cx="90" cy="1085" r="26"/><circle cx="118" cy="1092" r="20"/><circle cx="760" cy="1078" r="24"/><circle cx="786" cy="1086" r="18"/><circle cx="980" cy="1080" r="22"/>
+</g>
+
+<!-- golden field with furrows -->
+<rect y="1120" width="1080" height="800" fill="url(#field)"/>
+<g stroke="#B5761A" stroke-width="6" opacity="0.55" fill="none">
+  <path d="M540 1120 L-300 1920"/><path d="M540 1120 L-60 1920"/><path d="M540 1120 L180 1920"/><path d="M540 1120 L420 1920"/>
+  <path d="M540 1120 L660 1920"/><path d="M540 1120 L900 1920"/><path d="M540 1120 L1140 1920"/><path d="M540 1120 L1380 1920"/>
+</g>
+<g stroke="#F7D36B" stroke-width="4" opacity="0.7" stroke-linecap="round">
+  <path d="M30 1240 l-8 -40 M48 1250 l0 -44 M66 1240 l8 -40"/>
+  <path d="M1010 1260 l-8 -40 M1028 1270 l0 -44 M1046 1260 l8 -40"/>
+  <path d="M60 1420 l-10 -52 M82 1432 l0 -58 M104 1420 l10 -52"/>
+  <path d="M990 1640 l-10 -52 M1012 1652 l0 -58 M1034 1640 l10 -52"/>
+</g>
+
+<!-- ===== farmer ===== -->
+<g id="farmer" filter="url(#soft)">
+  <!-- legs / dhoti -->
+  <path d="M168 1180 Q150 1420 170 1680 L250 1700 Q268 1450 300 1300 Q330 1450 340 1700 L425 1690 Q445 1420 418 1180Z" fill="url(#dhoti)"/>
+  <g stroke="#C5CDD8" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M300 1210 Q296 1260 300 1300"/><path d="M210 1240 Q200 1450 212 1660"/><path d="M380 1240 Q392 1450 384 1660"/>
+    <path d="M240 1220 Q300 1250 360 1220"/>
+  </g>
+  <!-- ankles and chappals -->
+  <rect x="188" y="1690" width="44" height="34" rx="10" fill="#B9773F"/>
+  <rect x="356" y="1684" width="44" height="34" rx="10" fill="#B9773F"/>
+  <path d="M160 1718 Q210 1700 262 1718 L262 1738 L160 1738Z" fill="#5A3A1E"/>
+  <path d="M330 1712 Q380 1694 432 1712 L432 1732 L330 1732Z" fill="#5A3A1E"/>
+
+  <!-- kurta -->
+  <path d="M175 830 Q290 800 405 830 Q440 860 440 940 L432 1250 Q300 1275 160 1250 L150 940 Q150 860 175 830Z" fill="url(#check)"/>
+  <path d="M175 830 Q290 800 405 830 Q440 860 440 940 L432 1250 Q300 1275 160 1250 L150 940 Q150 860 175 830Z" fill="none" stroke="#7A2A12" stroke-width="5"/>
+  <!-- collar placket and buttons -->
+  <path d="M262 818 L292 900 L322 818" fill="#F3D9B0" stroke="#7A2A12" stroke-width="4"/>
+  <line x1="292" y1="900" x2="292" y2="1020" stroke="#7A2A12" stroke-width="4"/>
+  <circle cx="292" cy="935" r="5" fill="#FFF1D6"/><circle cx="292" cy="975" r="5" fill="#FFF1D6"/>
+  <!-- arms: sleeves rolled to the elbow, forearms up to the phone -->
+  <path d="M175 840 Q138 880 136 960 L140 1010 Q170 1024 196 1006 L198 930Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
+  <path d="M407 840 Q445 880 446 960 L442 1008 Q412 1022 388 1004 L386 930Z" fill="url(#check)" stroke="#7A2A12" stroke-width="5"/>
+  <rect x="134" y="996" width="66" height="22" rx="8" fill="#F3D9B0" stroke="#7A2A12" stroke-width="3"/>
+  <rect x="384" y="994" width="64" height="22" rx="8" fill="#F3D9B0" stroke="#7A2A12" stroke-width="3"/>
+  <path d="M146 1016 Q150 1060 210 1062 L300 1010 L290 980 L196 1018Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
+  <path d="M436 1014 Q430 1052 392 1050 L330 1000 L344 976 L392 1014Z" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
+  <!-- phone in hand -->
+  <g transform="rotate(-18 318 975)">
+    <rect x="282" y="920" width="72" height="122" rx="12" fill="#1E2430" stroke="#0B0E14" stroke-width="4"/>
+    <rect x="290" y="932" width="56" height="96" rx="6" fill="#7FD3FF"/>
+    <polyline points="294,1010 308,996 320,1004 338,980" fill="none" stroke="#18A957" stroke-width="5"/>
+  </g>
+  <!-- hands -->
+  <ellipse cx="294" cy="1004" rx="26" ry="20" fill="#C98552" stroke="#8A5228" stroke-width="4"/>
+  <ellipse cx="352" cy="990" rx="24" ry="19" fill="#C98552" stroke="#8A5228" stroke-width="4"/>
+  <path d="M340 976 q10 -8 20 -2" stroke="#8A5228" stroke-width="3" fill="none"/>
+
+  <!-- neck and head -->
+  <rect x="262" y="772" width="56" height="54" rx="12" fill="#B87443"/>
+  <ellipse cx="206" cy="700" rx="18" ry="26" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
+  <ellipse cx="374" cy="700" rx="18" ry="26" fill="#C27E4A" stroke="#8A5228" stroke-width="4"/>
+  <path d="M210 640 Q210 590 290 588 Q370 590 370 640 L372 720 Q368 800 290 808 Q212 800 208 720Z" fill="#C98552" stroke="#8A5228" stroke-width="5"/>
+  <!-- side hair, sideburns -->
+  <path d="M212 640 L212 700 Q222 690 224 660Z" fill="#2B1B12"/><path d="M368 640 L368 700 Q358 690 356 660Z" fill="#2B1B12"/>
+  <!-- brows -->
+  <path d="M236 668 Q256 654 278 664" stroke="#2B1B12" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M304 662 Q328 652 348 664" stroke="#2B1B12" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- eyes looking down at the phone -->
+  <ellipse cx="258" cy="690" rx="17" ry="12" fill="#FFFFFF" stroke="#2B1B12" stroke-width="3"/>
+  <ellipse cx="326" cy="690" rx="17" ry="12" fill="#FFFFFF" stroke="#2B1B12" stroke-width="3"/>
+  <circle cx="264" cy="694" r="7" fill="#2B1B12"/><circle cx="332" cy="694" r="7" fill="#2B1B12"/>
+  <circle cx="266" cy="692" r="2" fill="#FFFFFF"/><circle cx="334" cy="692" r="2" fill="#FFFFFF"/>
+  <!-- nose -->
+  <path d="M292 696 Q286 728 296 736 Q306 738 310 730" stroke="#8A5228" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- moustache and smile -->
+  <path d="M248 752 Q270 738 294 748 Q318 738 340 752 Q330 764 312 760 Q300 756 294 758 Q286 756 274 760 Q256 764 248 752Z" fill="#2B1B12"/>
+  <path d="M266 772 Q294 792 324 772" stroke="#7A2E1A" stroke-width="5" fill="#FFFFFF" stroke-linecap="round"/>
+  <!-- cheek tint -->
+  <ellipse cx="240" cy="728" rx="14" ry="8" fill="#E0805A" opacity="0.35"/><ellipse cx="346" cy="728" rx="14" ry="8" fill="#E0805A" opacity="0.35"/>
+  <!-- Gandhi topi -->
+  <path d="M200 648 Q206 596 252 572 L338 566 Q380 590 382 648 Q290 628 200 648Z" fill="#FFFFFF" stroke="#AEB7C2" stroke-width="5"/>
+  <path d="M214 636 Q290 616 370 636" stroke="#D5DCE4" stroke-width="5" fill="none"/>
+  <path d="M252 572 Q292 600 338 566" stroke="#D5DCE4" stroke-width="4" fill="none"/>
+</g>
+
+<!-- sack of soybean, front left -->
+<g filter="url(#soft)">
+  <path d="M10 1520 Q0 1640 30 1750 L220 1750 Q250 1640 236 1520 Q130 1500 10 1520Z" fill="url(#sack)" stroke="#6E4A24" stroke-width="5"/>
+  <path d="M10 1520 Q124 1470 236 1520 Q190 1555 124 1550 Q56 1555 10 1520Z" fill="#A87A44" stroke="#6E4A24" stroke-width="4"/>
+  <g fill="url(#bean)" stroke="#B88A2A" stroke-width="2">
+    <circle cx="60" cy="1510" r="14"/><circle cx="88" cy="1500" r="14"/><circle cx="118" cy="1494" r="14"/><circle cx="148" cy="1496" r="14"/>
+    <circle cx="178" cy="1504" r="14"/><circle cx="74" cy="1488" r="14"/><circle cx="104" cy="1478" r="14"/><circle cx="134" cy="1476" r="14"/>
+    <circle cx="162" cy="1484" r="14"/><circle cx="120" cy="1462" r="14"/><circle cx="200" cy="1514" r="13"/><circle cx="40" cy="1518" r="13"/>
+  </g>
+  <g stroke="#6E4A24" stroke-width="4" opacity="0.6"><path d="M70 1620 l60 0 M70 1640 l60 0 M70 1660 l60 0 M84 1606 l0 70 M100 1606 l0 70 M116 1606 l0 70"/></g>
+</g>
+
+<!-- pile of onions, front right of the farmer -->
+<g filter="url(#soft)">
+  <g transform="translate(830 1740)">
+    <g stroke="#6B1A3A" stroke-width="3">
+      <path d="M-40 0 Q-70 -10 -66 -40 Q-60 -64 -40 -70 Q-20 -64 -14 -40 Q-10 -10 -40 0Z" fill="url(#onion)"/>
+      <path d="M40 4 Q8 -6 12 -38 Q18 -62 40 -68 Q62 -62 68 -38 Q72 -6 40 4Z" fill="url(#onion)"/>
+      <path d="M0 -40 Q-32 -50 -28 -82 Q-22 -106 0 -112 Q22 -106 28 -82 Q32 -50 0 -40Z" fill="url(#onion)"/>
+      <path d="M-80 10 Q-110 0 -106 -28 Q-100 -50 -80 -56 Q-60 -50 -54 -28 Q-50 0 -80 10Z" fill="url(#onion)"/>
+    </g>
+    <g stroke="#7FA34A" stroke-width="4" stroke-linecap="round">
+      <path d="M-40 -70 l-4 -14"/><path d="M40 -68 l4 -14"/><path d="M0 -112 l0 -16"/><path d="M-80 -56 l-4 -12"/>
+    </g>
+    <g stroke="#FFD1DF" stroke-width="3" fill="none" opacity="0.7">
+      <path d="M-52 -42 Q-50 -18 -40 -6"/><path d="M28 -40 Q30 -16 40 -2"/><path d="M-12 -84 Q-10 -60 0 -46"/>
+    </g>
+  </g>
+</g>
+</svg>
