@@ -11,7 +11,12 @@ ap.add_argument('prices'); ap.add_argument('out'); ap.add_argument('skill')
 ap.add_argument('--report-date', default=None, help='last market day to report (default: today in India; the job runs in the evening)')
 ap.add_argument('--voice', default='ritu_mr_narration'); ap.add_argument('--no-voice', action='store_true')
 ap.add_argument('--districts', default=None, help='district_prices.csv from fetch_districts.py (optional)')
+ap.add_argument('--source', choices=['msamb', 'agmarknet'], default='msamb',
+                help='whose prices the file holds, for the source lines (agmarknet: from agmarknet_reel_prices.py)')
 A = ap.parse_args()
+SRC_LONG, SRC_SHORT, SRC_CAPTION = {
+    'msamb': ('महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', 'MSAMB', 'महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)'),
+    'agmarknet': ('ॲगमार्कनेट, भारत सरकार (data.gov.in)', 'Agmarknet', 'ॲगमार्कनेट, भारत सरकार (data.gov.in)')}[A.source]
 OUT, SKILL = A.out, A.skill
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(SKILL, 'scripts'))
@@ -227,8 +232,9 @@ def scene_crop(c, dur):
                 tag = f"{c['items'][0]['market']}: {dev(abs(diff))}% {'जास्त' if diff >= 0 else 'कमी'}"
                 tw = d.textlength(tag, font=F(36, True))
                 d.text((988 - tw, yb + 22), tag, font=F(36, True), fill=mix(UP if diff >= 0 else DOWN, BG, p))
-        d.text((60, 1600), 'बदल: मागील बाजार दिवसाच्या तुलनेत · रेषा: ७ दिवसांचा कल', font=F(28), fill=MUTED)
-        d.text((60, 1640), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
+        if any(r['pct'] is not None for r in c['items']):   # no earlier day to compare with: no change legend
+            d.text((60, 1600), 'बदल: मागील बाजार दिवसाच्या तुलनेत · रेषा: ७ दिवसांचा कल', font=F(28), fill=MUTED)
+        d.text((60, 1640), 'स्रोत: ' + SRC_LONG, font=F(28), fill=MUTED)
         return im
     return fr
 
@@ -439,7 +445,8 @@ def bazarbhav_cover(path):
         d.text((nx, cy), CROPS[cr][0], font=F(60, True), fill=B_INK)
         mk = it['market']; mf = F(34); d.text((sx1 - 28 - d.textlength(mk, font=mf), cy + 22), mk, font=mf, fill=B_SUB)
         p = it['pct']
-        if p is None or abs(p) < 0.05: col, ctxt, up = B_EQ, 'स्थिर', None
+        if p is None: col, ctxt, up = B_EQ, '', None
+        elif abs(p) < 0.05: col, ctxt, up = B_EQ, 'स्थिर', None
         else: col, ctxt, up = (B_UP if p > 0 else B_DN), dev(f'{abs(p):g}%'), p > 0
         pr = '₹' + dev(inr(it['modal'])); pf = F(100, True)
         while d.textlength(pr, font=pf) > sx1 - sx0 - 60: pf = F(pf.size - 4, True)
@@ -447,13 +454,13 @@ def bazarbhav_cover(path):
         d.text((sx0 + 30, cy + 196), '/ क्विंटल', font=F(40, True), fill=B_INK)
         cf = F(46, True); tw = d.textlength(ctxt, font=cf); d.text((sx1 - 28 - tw, cy + 190), ctxt, font=cf, fill=col)
         if up is not None: tri(d, sx1 - 28 - tw - 46, cy + 208, up, col, 34)
-        price_graph(im, (sx0 + 34, cy + 268, sx1 - 40, cy + chh - 40), it['spark'], col); d = ImageDraw.Draw(im)
+        if len(it['spark']) > 1: price_graph(im, (sx0 + 34, cy + 268, sx1 - 40, cy + chh - 40), it['spark'], col); d = ImageDraw.Draw(im)
     # bottom bar
     d.rectangle([0, H - 172, W, H], fill=B_YEL); d.rectangle([0, H - 180, W, H - 172], fill=B_GRN)
     f = F(72, True); t = 'विकण्यापूर्वी भाव नक्की तपासा!'
     while d.textlength(t, font=f) > W - 80: f = F(f.size - 2, True)
     d.text(((W - d.textlength(t, font=f)) / 2, H - 172), t, font=f, fill=B_GRN)
-    t2 = 'सरासरी भाव ₹/क्विंटल  •  स्रोत: MSAMB'; f2 = F(36)
+    t2 = 'सरासरी भाव ₹/क्विंटल  •  स्रोत: ' + SRC_SHORT; f2 = F(36)
     d.text(((W - d.textlength(t2, font=f2)) / 2, H - 72), t2, font=f2, fill=B_INK)
     im.convert('RGB').save(path, quality=92)
 
@@ -496,13 +503,13 @@ for c in REP:
         parts.append(f"हमीभाव ₹{inr(msp)}{' (' + note + ')' if note else ''}: {top['market']} {abs(diff)}% {'जास्त' if diff >= 0 else 'कमी'}")
     parts.append("")
 DIST_AT = len(parts)   # district lines go here; trimmed later if Instagram's 2,200 characters run out
-parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "",
+parts += (["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", ""] if any(r['pct'] is not None for c in REP for r in c['items']) else []) + [
           "⏰ बाजार समित्या भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे रात्री ८ वाजेपर्यंत आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.",
           "✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.", "",
           "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजच्या बाजारभावासाठी फॉलो करा @shetipradhan",
           ""]
 if VOICE: parts.append("आवाज: AI (Sarvam)")
-parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
+parts += ["स्रोत: " + SRC_CAPTION, ""]
 ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
 def dline(it):
     v = f" ({it['variety']})" if it['variety'] not in ('---', '----', '') else ''
@@ -536,12 +543,13 @@ yt = body_full.replace("फॉलो करा @shetipradhan", "चॅनेल 
 def title_pick():
     cards = [(c['crop'], next((i for i in c['items'] if i['market'] == PREF.get(c['crop'])), c['items'][0])) for c in REP]
     moved = [x for x in cards if x[1]['pct'] is not None and abs(x[1]['pct']) >= 0.5]
-    if not moved: return cards[0][0], cards[0][1], 'स्थिर'
+    if not moved: return cards[0][0], cards[0][1], None if all(it['pct'] is None for _, it in cards) else 'स्थिर'
     cr, it = max(moved, key=lambda x: abs(x[1]['pct']))
     return cr, it, 'वाढले' if it['pct'] > 0 else 'घसरले'
 _cr, _it, _word = title_pick()
-yt_title = (f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])}"
-            f" | आजचे बाजारभाव {mrday(POST_DATE)} #Shorts")
+yt_title = (f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])}" if _word else
+            f"{EMO[_cr]} {CROPS[_cr][0]} आजचा भाव: {_it['market']} ₹{inr(_it['modal'])}") + \
+           f" | आजचे बाजारभाव {mrday(POST_DATE)} #Shorts"
 json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
                crops={c['crop']: c['day'] for c in REP},
                instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
