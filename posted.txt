@@ -4,4 +4,4 @@
 2026-12-17 instagram=18143053574505290 facebook=104830917603869_1597714715721839 youtube=GTdLXbXV1cw via=api voice=true
 2026-12-18 instagram=published(19:03 IST, id not returned) facebook=104830917603869_1598742812285696 youtube=t3MpMG6OZWc via=windsor voice=true early=19:00
 2026-12-19 instagram=published(20:08 IST, id not returned) facebook=104830917603869_1599873605505950 youtube=eCdEuofAin0 via=api voice=true
-2026-12-21 instagram=18124345747955378 facebook=104830917603869_1601916695301641 youtube=pending voice=true early=19:00
+2026-12-21 instagram=18124345747955378 facebook=104830917603869_1601916695301641 youtube=gieyd0C7AGo via=windsor voice=true early=19:00
