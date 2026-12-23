@@ -426,11 +426,11 @@ def line(r):
     ch = '' if r['pct'] is None or abs(r['pct']) < 0.05 else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
     return f"• {r['market']}: ₹{inr(r['modal'])}{ch}"
 # Title on every platform (Santy, 2026-12-23): the day's biggest real price move, then the date, e.g.
-# "🧅 कांदा भाव घसरले! सोलापूर ₹1,300 | 23 डिसेंबर बाजारभाव". YouTube adds #Shorts; Instagram and Facebook captions
+# "🧅 कांदा भाव घसरले! सोलापूर ₹1,300 | 23 डिसेंबर 2026 बाजारभाव". YouTube adds #Shorts; Instagram and Facebook captions
 # open with it. Same crop and market as the thumbnail headline (headline_pick); "भाव स्थिर" if nothing moved 0.5%.
 _cr, _it = headline_pick(); _p = _it['pct'] or 0
 _word = 'स्थिर' if abs(_p) < 0.5 else 'वाढले' if _p > 0 else 'घसरले'
-TITLE = f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])} | {mrday(POST_DATE)} बाजारभाव"
+TITLE = f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])} | {mrdate(POST_DATE)} बाजारभाव"
 yt_title = TITLE + " #Shorts"
 parts = [TITLE, f"🗓️ {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर", ""]
 for c in REP:

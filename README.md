@@ -17,4 +17,4 @@ Data source: Maharashtra State Agricultural Marketing Board (MSAMB).
 - Price time = publish time. Fetch prices at the publish time and pass it as `--as-of HH:MM` (India time); the voice, closing screen and captions all use it.
 - The thumbnail picture stays the same every day; the script updates the date, a big board with the day's biggest price move, and the other crops' prices.
 - After the follow line, say what the page offers: daily bajarbhav, news analysis and other informative videos.
-- Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <date> बाजारभाव`. YouTube adds `#Shorts`; Instagram and Facebook captions open with it.
+- Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <day month year> बाजारभाव` (year included). YouTube adds `#Shorts`; Instagram and Facebook captions open with it.
