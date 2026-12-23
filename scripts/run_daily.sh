@@ -67,6 +67,8 @@ PJ="$RUN/out/post.json"; RC=0
 IG=$(python3 -I scripts/meta_publish.py instagram "$PJ" "$RAW.mp4" "$RAW.jpg") || RC=1; echo "instagram: $IG"
 YT=$(python3 -I scripts/yt_upload.py upload-post "$PJ" "$RUN/out/video.mp4" "$RUN/out/cover.jpg" "$PLAYLIST") || RC=1; echo "youtube: $YT"
 FB=$(python3 -I scripts/meta_publish.py facebook "$PJ" "$RAW.mp4") || RC=1; echo "facebook: $FB"
+FBV=$(python3 -I -c "import json,sys;print(json.loads(sys.argv[1] or '{}').get('id') or '')" "$FB")
+[ -n "$FBV" ] && { python3 -I scripts/meta_publish.py thumbnail "$FBV" "$RUN/out/cover.jpg" || echo "facebook thumbnail not set (reel is published)"; }
 id() { python3 -I -c "import json,sys;d=json.loads(sys.argv[1] or '{}');print(d.get('$2') or ('failed' if 'error' in d else 'none'))" "$1"; }
 echo "$DAY instagram=$(id "$IG" id) facebook=$(id "$FB" id) youtube=$(id "$YT" video_id) via=actions voice=true" >> posted.txt
 commit_push "Posted $DAY" posted.txt

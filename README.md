@@ -18,4 +18,5 @@ Data source: Maharashtra State Agricultural Marketing Board (MSAMB).
 - The thumbnail is the same news board as the opening: red when the price fell, green when it rose, amber when steady. `--cover photo` brings back the market-yard picture.
 - The headline is the biggest like-for-like move (same variety) among each crop's 3 busiest markets and its well-known market.
 - After the follow line, say what the page offers: daily bajarbhav, news analysis and other informative videos.
+- Facebook thumbnail: set automatically right after publishing with `meta_publish.py thumbnail VIDEO_ID COVER.jpg` (needs the Page token; Windsor has no thumbnail option).
 - Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <day month year> बाजारभाव` (year included). YouTube adds `#Shorts`; Instagram and Facebook captions open with it.
