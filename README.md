@@ -12,7 +12,7 @@ Daily onion & soybean mandi price reels for शेतीप्रधान | She
 Data source: Maharashtra State Agricultural Marketing Board (MSAMB).
 
 ## Rules for the daily reel (Santy, 23 Dec 2026)
-- No human clip in the reel: and no title screen: it opens straight on the first crop's prices.
+- The reel opens on the day's thumbnail for at least 2 seconds, with the voice saying the date over it, then goes straight to the first crop's prices. No other human clip and no title screen.
 - Published every day at 6 PM India time, without asking Santy first.
 - Price time = publish time. Fetch prices at the publish time and pass it as `--as-of HH:MM` (India time); the voice, closing screen and captions all use it.
 - The thumbnail picture stays the same every day; the script updates the date, a big board with the day's biggest price move, and the other crops' prices.

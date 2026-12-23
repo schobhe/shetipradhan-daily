@@ -164,8 +164,7 @@ def crop_line(c):
     return s
 def district_line(dr):
     return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {mrnum(it['modal'])}" for it in dr['items'][:4]) + " रुपये क्विंटल."
-# No title screen (Santy, 2026-12-23: the thumbnail already shows it): the date is spoken over the first crop card.
-LINES = [f"शेतीप्रधान बाजारभाव, {mrday_spoken(POST_DATE)}. " + crop_line(REP[0])] + [crop_line(c) for c in REP[1:]] + [district_line(dr) for dr in DREP] + \
+LINES = [f"शेतीप्रधान बाजारभाव, {mrday_spoken(POST_DATE)}."] + [crop_line(c) for c in REP] + [district_line(dr) for dr in DREP] + \
         ["सर्व बाजारांचे सविस्तर भाव खाली डिस्क्रिप्शनमध्ये दिले आहेत. "
          "बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे " + time_spoken(AS_H, AS_M) + " आलेले भाव आहेत, "
          "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
@@ -208,10 +207,9 @@ def spark(d, x, y, w, h, vals, col):
     pts = [(x + i * w / (len(vals) - 1), y + h - (v - lo) / rng * h) for i, v in enumerate(vals)]
     d.line(pts, fill=col, width=4, joint='curve'); d.ellipse([pts[-1][0] - 6, pts[-1][1] - 6, pts[-1][0] + 6, pts[-1][1] + 6], fill=col)
 
-def scene_crop(c, dur, opening=False):
+def scene_crop(c, dur):
     name, accent, msp, note = CROPS[c['crop']]
     def fr(t, prog):
-        if opening: t += 3.0   # first scene: all prices readable from frame 0 (platforms use it as a thumbnail)
         im, d = base(prog)
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), name, font=F(110, True), fill=mix(accent, BG, a))
@@ -312,59 +310,6 @@ def scene_outro(dur):
         return im
     return fr
 
-# scene durations: voice clip + breathing room, or fixed
-def dur_for(i, default):
-    return max(default, clips[i][1] + 0.7) if clips else default
-scenes = []
-for i, c in enumerate(REP): scenes.append(('crop', dur_for(i, 5.0), c))
-for i, dr in enumerate(DREP, len(REP)): scenes.append(('district', dur_for(i, 7.0), dr))
-scenes.append(('outro', dur_for(len(REP) + len(DREP), 3.0), None))
-
-frames = os.path.join(OUT, 'frames'); os.makedirs(frames, exist_ok=True)
-for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
-total = sum(s[1] for s in scenes); n = 0; t0 = 0.0; starts = []
-jobs = []
-for kind, dur, c in scenes:
-    starts.append(t0)
-    fn = scene_outro(dur) if kind == 'outro' else \
-         scene_district(c, dur) if kind == 'district' else scene_crop(c, dur, opening=not jobs)
-    for k in range(int(round(dur * FPS))): jobs.append((fn, k / FPS, (t0 + k / FPS) / total)); n += 1
-    t0 += dur
-def draw(i):
-    fn, t, prog = jobs[i]; fn(t, prog).save(os.path.join(frames, f'{i:05d}.png'), compress_level=1)
-import multiprocessing as mp
-with mp.get_context('fork').Pool(os.cpu_count()) as pool: pool.map(draw, range(n), chunksize=20)
-total = n / FPS
-
-# ---------------- audio ----------------
-import audio, numpy as np
-from scipy.io import wavfile
-moods = ['intro'] + ['groove'] * (len(REP) + len(DREP) - 1) + ['bright']
-mpath = os.path.join(OUT, 'music.wav')
-audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': moods}, mpath, bpm=96)
-mix_in = ['-i', mpath]
-if clips:
-    SR = 44100; vt = np.zeros(int(total * SR) + SR)
-    for (p, ln), st in zip(clips, starts):
-        tmp = p + '.44k.wav'
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', str(SR), '-ac', '1', tmp], check=True)
-        sr, x = wavfile.read(tmp); x = x.astype(np.float32) / 32768.0
-        j = int((st + 0.35) * SR); vt[j:j + len(x)] += x[:len(vt) - j]
-    vpath = os.path.join(OUT, 'voice.wav'); wavfile.write(vpath, SR, (np.clip(vt, -1, 1) * 32767).astype(np.int16))
-    mix_in += ['-i', vpath]
-    af = (f'[1:a]volume=0.35,afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2[m];'
-          f'[2:a]aformat=channel_layouts=stereo,volume=1.6[v];[v]asplit[v1][v2];'
-          f'[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];'
-          f'[md][v2]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
-else:
-    af = f'[1:a]afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2,loudnorm=I=-14:TP=-1.5[a]'
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(frames, '%05d.png'), *mix_in,
-                '-filter_complex', af, '-map', '0:v', '-map', '[a]',
-                '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
-                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
-                os.path.join(OUT, 'video.mp4')], check=True)
-for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
-
 # ---------------- cover: Santy's thumbnail with today's prices (2026-12-23) ----------------
 # assets/bazarbhav/thumb_base.png is his market-yard picture with the date left blank and the boards' area free, extended from 4:5 to 9:16.
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
@@ -418,7 +363,64 @@ except Exception as e:   # never lose the day's reel over the cover: fall back t
     print('bazarbhav cover failed, using the card cover:', e, file=sys.stderr)
     scene_crop(REP[0], 6.0)(5.0, 0.3).convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=92)
 
-# The reel no longer opens on the cover (Santy, 2026-12-23: no human clip in the reel); it starts on the first crop's prices.
+# The reel opens on the thumbnail for at least 2 s (Santy, 2026-12-23): Facebook makes its thumbnail from the video and
+# YouTube Shorts lets you pick a frame of it, so the picture has to be in the video. The voice says the date over it.
+def scene_cover(dur):
+    pic = Image.open(os.path.join(OUT, 'cover.jpg')).convert('RGB').resize((W, H))
+    return lambda t, prog: pic
+
+# scene durations: voice clip + breathing room, or fixed
+def dur_for(i, default):
+    return max(default, clips[i][1] + 0.7) if clips else default
+scenes = [('cover', max(2.0, clips[0][1] + 0.5) if clips else 2.0, None)]
+for i, c in enumerate(REP, 1): scenes.append(('crop', dur_for(i, 5.0), c))
+for i, dr in enumerate(DREP, len(REP) + 1): scenes.append(('district', dur_for(i, 7.0), dr))
+scenes.append(('outro', dur_for(len(REP) + len(DREP) + 1, 3.0), None))
+
+frames = os.path.join(OUT, 'frames'); os.makedirs(frames, exist_ok=True)
+for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
+total = sum(s[1] for s in scenes); n = 0; t0 = 0.0; starts = []
+jobs = []
+for kind, dur, c in scenes:
+    starts.append(t0)
+    fn = scene_cover(dur) if kind == 'cover' else scene_outro(dur) if kind == 'outro' else \
+         scene_district(c, dur) if kind == 'district' else scene_crop(c, dur)
+    for k in range(int(round(dur * FPS))): jobs.append((fn, k / FPS, (t0 + k / FPS) / total)); n += 1
+    t0 += dur
+def draw(i):
+    fn, t, prog = jobs[i]; fn(t, prog).save(os.path.join(frames, f'{i:05d}.png'), compress_level=1)
+import multiprocessing as mp
+with mp.get_context('fork').Pool(os.cpu_count()) as pool: pool.map(draw, range(n), chunksize=20)
+total = n / FPS
+
+# ---------------- audio ----------------
+import audio, numpy as np
+from scipy.io import wavfile
+moods = ['intro'] + ['groove'] * (len(REP) + len(DREP)) + ['bright']
+mpath = os.path.join(OUT, 'music.wav')
+audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': moods}, mpath, bpm=96)
+mix_in = ['-i', mpath]
+if clips:
+    SR = 44100; vt = np.zeros(int(total * SR) + SR)
+    for (p, ln), st in zip(clips, starts):
+        tmp = p + '.44k.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', str(SR), '-ac', '1', tmp], check=True)
+        sr, x = wavfile.read(tmp); x = x.astype(np.float32) / 32768.0
+        j = int((st + 0.35) * SR); vt[j:j + len(x)] += x[:len(vt) - j]
+    vpath = os.path.join(OUT, 'voice.wav'); wavfile.write(vpath, SR, (np.clip(vt, -1, 1) * 32767).astype(np.int16))
+    mix_in += ['-i', vpath]
+    af = (f'[1:a]volume=0.35,afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2[m];'
+          f'[2:a]aformat=channel_layouts=stereo,volume=1.6[v];[v]asplit[v1][v2];'
+          f'[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];'
+          f'[md][v2]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
+else:
+    af = f'[1:a]afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2,loudnorm=I=-14:TP=-1.5[a]'
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(frames, '%05d.png'), *mix_in,
+                '-filter_complex', af, '-map', '0:v', '-map', '[a]',
+                '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
+                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
+                os.path.join(OUT, 'video.mp4')], check=True)
+for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
 
 # ---------------- captions ----------------
 EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
