@@ -8,6 +8,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 REPO=$(pwd); RUN=${RUN_DIR:-/tmp/run}; SKILL="$REPO/vendor/reelkit"; PLAYLIST=PLPxf0q8zHUU8
 DAY=$(TZ=Asia/Kolkata date +%F)
+ASOF=$(TZ=Asia/Kolkata date +%H):$(printf %02d $((10#$(TZ=Asia/Kolkata date +%M) / 5 * 5)))  # price time said in the reel = publish time
 rm -rf "$RUN"; mkdir -p "$RUN"
 say() { echo "== $*"; }
 fail() { echo "FAILED: $*"; exit 1; }
@@ -45,13 +46,13 @@ fi
 # B: reel
 if [ "${PUBLISH:-}" = "true" ] && grep -q "^$DAY " posted.txt; then say "$DAY already posted; nothing to do"; exit 0; fi
 DARGS=(); [ -f "$DIST" ] && DARGS=(--districts "$DIST")
-python3 scripts/daily_post.py "$RUN/prices.csv" "$RUN/out" "$SKILL" --report-date "$DAY" "${DARGS[@]}" \
+python3 scripts/daily_post.py "$RUN/prices.csv" "$RUN/out" "$SKILL" --report-date "$DAY" --as-of "$ASOF" "${DARGS[@]}" \
   || fail "reel script failed"
 REPORTED=$(python3 -I -c "import json;print(json.load(open('$RUN/out/post.json'))['date'])")
 [ "$REPORTED" = "$DAY" ] || { say "no new market day today (latest $REPORTED); nothing to post"; exit 0; }
 if ! python3 -I scripts/checks.py "$RUN/out" "$DAY"; then
   say "first render failed checks; trying once more"
-  python3 scripts/daily_post.py "$RUN/prices.csv" "$RUN/out" "$SKILL" --report-date "$DAY" "${DARGS[@]}" || fail "reel script failed"
+  python3 scripts/daily_post.py "$RUN/prices.csv" "$RUN/out" "$SKILL" --report-date "$DAY" --as-of "$ASOF" "${DARGS[@]}" || fail "reel script failed"
   python3 -I scripts/checks.py "$RUN/out" "$DAY" || fail "reel failed automatic checks; not published"
 fi
 [ "${PUBLISH:-}" = "true" ] || { say "dry run: reel made and checked, not published"; exit 0; }
