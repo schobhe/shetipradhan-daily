@@ -12,9 +12,10 @@ Daily onion & soybean mandi price reels for शेतीप्रधान | She
 Data source: Maharashtra State Agricultural Marketing Board (MSAMB).
 
 ## Rules for the daily reel (Santy, 23 Dec 2026)
-- The reel opens on the day's thumbnail for at least 2 seconds, with the voice saying the date over it, then goes straight to the first crop's prices. No other human clip and no title screen.
+- No human clip and no title screen: the reel opens on the news board (`hook_board`) with the day's biggest price move, readable from frame 0, and the voice says that news first. The board is also the thumbnail and stays on screen for at least 4.5 seconds, so Facebook and YouTube Shorts can take their thumbnail from the video. That crop's prices come next.
 - Published every day at 6 PM India time, without asking Santy first.
 - Price time = publish time. Fetch prices at the publish time and pass it as `--as-of HH:MM` (India time); the voice, closing screen and captions all use it.
-- The thumbnail picture stays the same every day; the script updates the date, a big board with the day's biggest price move, and the other crops' prices.
+- The thumbnail is the same news board as the opening: red when the price fell, green when it rose, amber when steady. `--cover photo` brings back the market-yard picture.
+- The headline is the biggest like-for-like move (same variety) among each crop's 3 busiest markets and its well-known market.
 - After the follow line, say what the page offers: daily bajarbhav, news analysis and other informative videos.
 - Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <day month year> बाजारभाव` (year included). YouTube adds `#Shorts`; Instagram and Facebook captions open with it.

@@ -3,7 +3,7 @@
 #        [--voice VOICE_ID | --no-voice]
 # Voice: Sarvam bulbul:v4-flash through the skill's sarvam_tts.py (needs api.sarvam.ai and a key on the environment).
 # If the voice fails, the reel is made with music only and post.json says voice=false.
-import csv, sys, os, json, glob, subprocess, datetime, argparse, wave
+import csv, sys, os, math, json, glob, subprocess, datetime, argparse, wave
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ap = argparse.ArgumentParser()
@@ -12,6 +12,7 @@ ap.add_argument('--report-date', default=None, help='last market day to report (
 ap.add_argument('--voice', default='ritu_mr_narration'); ap.add_argument('--no-voice', action='store_true')
 ap.add_argument('--districts', default=None, help='district_prices.csv from fetch_districts.py (optional)')
 ap.add_argument('--as-of', default=None, help='HH:MM India time: the publish time; the reel says prices are in up to then (default: now)')
+ap.add_argument('--cover', choices=['news', 'photo'], default='news', help="news = the opening board; photo = Santy's market-yard picture")
 A = ap.parse_args()
 OUT, SKILL = A.out, A.skill
 os.makedirs(OUT, exist_ok=True)
@@ -76,12 +77,32 @@ def crop_report(crop):
         modal = int(cur['modal'])
         pct = round((modal - int(prev['modal'])) / int(prev['modal']) * 100, 1) if prev else None
         items.append(dict(market=m, variety=cur['variety'], modal=modal, arrival=int(cur['arrival'] or 0), pct=pct,
+                          same=bool(prev) and prev['variety'] == cur['variety'],
                           spark=[int(x['modal']) for x in h[-7:]]))
     items.sort(key=lambda r: -r['arrival'])
     return dict(crop=crop, day=day, items=items[:6])
 REP = [c for c in (crop_report(k) for k in CROPS) if c and c['items']]
 if not REP: sys.exit('no prices on or before ' + REPORT)
 POST_DATE = max(c['day'] for c in REP)
+
+PREF = {'onion': 'लासलगाव', 'soybean': 'लातूर', 'cotton': 'हिंगणघाट', 'tur': 'लातूर'}
+def headline_pick():
+    """(crop, item) with the biggest move today; also used for the title on every platform. Only crops reported on POST_DATE."""
+    # Candidates per crop: its 3 busiest markets + the well-known one, and only like-for-like changes (same variety as the
+    # market day before), so a tiny market or a change of variety never makes the headline.
+    today = [c for c in REP if c['day'] == POST_DATE]
+    cards = [(c['crop'], next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0])) for c in today]
+    moved = [(c['crop'], r) for c in today for i, r in enumerate(c['items'])
+             if (i < 3 or r['market'] == PREF.get(c['crop'])) and r['same'] and r['pct'] is not None and abs(r['pct']) >= 0.5]
+    return max(moved, key=lambda x: abs(x[1]['pct'])) if moved else cards[0]
+HOOK_CROP, HOOK = headline_pick()
+REP.sort(key=lambda c: c['crop'] != HOOK_CROP)   # the crop with the biggest move goes first (stable sort)
+HOOK_MOVED = HOOK['same'] and abs(HOOK['pct'] or 0) >= 0.5
+HOOK_UP = (HOOK['pct'] or 0) > 0
+def hook_words():   # e.g. ('कांदा', 'घसरला!')
+    name = CROPS[HOOK_CROP][0]
+    if not HOOK_MOVED: return name, 'भाव स्थिर'
+    return name, (('घसरला!', 'वाढला!') if HOOK_CROP in ('onion', 'cotton') else ('भाव घसरले!', 'भाव वाढले!'))[HOOK_UP]
 
 # District sections (Santy, 2026-12-18): Ahilyanagar and Pune, MSAMB district-wise view, all commodities.
 # One row per commodity (its busiest variety), priced per quintal, busiest first; the latest day up to the
@@ -164,7 +185,21 @@ def crop_line(c):
     return s
 def district_line(dr):
     return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {mrnum(it['modal'])}" for it in dr['items'][:4]) + " रुपये क्विंटल."
-LINES = [f"शेतीप्रधान बाजारभाव, {mrday_spoken(POST_DATE)}."] + [crop_line(c) for c in REP] + [district_line(dr) for dr in DREP] + \
+# The news comes first: 18-19 Dec opened on a "कांदा घसरला!" board and were skipped less (59-64% against 74-81%) and
+# reached about 10 times more people than the reels that opened on a logo or title. The date is spoken with the next card.
+def hook_line():
+    s = ' '.join(hook_words()) + ('' if HOOK_MOVED else '.') + f" {HOOK['market']} बाजारात आजचा भाव {mrnum(HOOK['modal'])} रुपये"
+    if HOOK_MOVED:
+        n = max(1, abs(round(HOOK['pct']))); s += f", {mrnum(n)} {'टक्क्याची' if n == 1 else 'टक्क्यांची'} {'वाढ' if HOOK_UP else 'घट'}"
+    return s + '.'
+def lead_line(c):   # the hook already gave one market's price: here the other markets, not the same number again
+    rest = [r for r in c['items'] if r['market'] != HOOK['market']][:2]
+    if not rest: return crop_line(c)
+    s = f"{CROPS[c['crop']][0]}: " + ', '.join(f"{r['market']} {mrnum(r['modal'])}" for r in rest) + ' रुपये.'
+    msp = CROPS[c['crop']][2]
+    if msp: s += f" हमीभावापेक्षा {'जास्त' if HOOK['modal'] >= msp else 'कमी'}."
+    return s
+LINES = [hook_line(), f"शेतीप्रधान बाजारभाव, {mrday_spoken(POST_DATE)}. " + lead_line(REP[0])] + [crop_line(c) for c in REP[1:]] + [district_line(dr) for dr in DREP] + \
         ["सर्व बाजारांचे सविस्तर भाव खाली डिस्क्रिप्शनमध्ये दिले आहेत. "
          "बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे " + time_spoken(AS_H, AS_M) + " आलेले भाव आहेत, "
          "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
@@ -206,6 +241,61 @@ def spark(d, x, y, w, h, vals, col):
     lo, hi = min(vals), max(vals); rng = (hi - lo) or 1
     pts = [(x + i * w / (len(vals) - 1), y + h - (v - lo) / rng * h) for i, v in enumerate(vals)]
     d.line(pts, fill=col, width=4, joint='curve'); d.ellipse([pts[-1][0] - 6, pts[-1][1] - 6, pts[-1][0] + 6, pts[-1][1] + 6], fill=col)
+
+HOOK_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'news')
+def icon(crop, box):
+    try: im = Image.open(os.path.join(HOOK_ICON, crop + '.png')).convert('RGBA')
+    except OSError: return None
+    k = box / max(im.size); return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+def fit(d, s, size, maxw):
+    while d.textlength(s, font=F(size, True)) > maxw: size -= 2
+    return F(size, True)
+def hook_board(t):
+    """News board: opening scene and (at t=9) the cover. Everything is readable from frame 0; t only adds movement."""
+    # red = fell, green = rose, amber = steady, so the cover changes with the news. Text stays out of Instagram's button areas.
+    main = ((0, 122, 52) if HOOK_UP else (196, 12, 32)) if HOOK_MOVED else (176, 104, 0)
+    lite = ((96, 236, 124) if HOOK_UP else (255, 92, 82)) if HOOK_MOVED else (255, 196, 70)
+    YEL, INK = (255, 214, 20), (12, 12, 14)
+    im = Image.new('RGB', (W, H), INK); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 400], fill=main); d.rectangle([0, 400, W, 412], fill=YEL)
+    lg = LOGO.resize((150, 150), Image.LANCZOS); im.paste(lg, (56, 226), lg)
+    d.text((228, 262), 'शेतीप्रधान', font=F(58, True), fill=YEL, anchor='lm'); d.text((228, 338), 'बाजारभाव', font=F(66, True), fill=WHITE, anchor='lm')
+    y, m, dd = map(int, POST_DATE.split('-'))
+    d.rounded_rectangle([724, 236, 1024, 368], 24, fill=YEL)
+    d.text((874, 280), dev(f'{dd} ') + MONTHS[m - 1], font=fit(d, dev(f'{dd} ') + MONTHS[m - 1], 58, 268), fill=INK, anchor='mm')
+    d.text((874, 336), dev(y), font=F(42, True), fill=INK, anchor='mm')
+    name, verb = hook_words()
+    f = fit(d, name + ' ' + verb, 190, 960)
+    d.text((56, 545), name, font=f, fill=WHITE, anchor='lm'); d.text((56 + d.textlength(name + ' ', font=f), 545), verb, font=f, fill=lite, anchor='lm')
+    pulse = 1 + 0.05 * max(0.0, 1 - abs((t % 1.6) - 0.3) / 0.3)      # the price beats gently
+    d.rounded_rectangle([40, 672, 1040, 1080], 40, fill=main, outline=YEL, width=6)
+    d.text((84, 730), HOOK['market'], font=fit(d, HOOK['market'], 68, 640), fill=WHITE, anchor='lm')
+    d.text((84, 905), '₹' + dev(inr(HOOK['modal'])), font=F(int(224 * pulse), True), fill=YEL, anchor='lm')
+    if HOOK_MOVED:
+        s = dev(f"{abs(HOOK['pct']):g}") + '%'; w = d.textlength(s, font=F(84, True))
+        d.rounded_rectangle([1000 - w - 122, 696, 1000, 804], 30, fill=WHITE); d.text((980, 750), s, font=F(84, True), fill=main, anchor='rm')
+        tri(d, 1000 - w - 98, 726 + round(7 * math.sin(t * 6)), HOOK_UP, main, 48)
+    if len(HOOK['spark']) > 1: d.text((84, 1034), 'मागील भाव ₹' + dev(inr(HOOK['spark'][-2])), font=F(46, True), fill=WHITE, anchor='lm')
+    ic = icon(HOOK_CROP, 190)
+    if ic: im.paste(ic, (900 - ic.width // 2, 945 - ic.height // 2), ic)
+    rest = [c for c in REP if c['crop'] != HOOK_CROP]
+    lit = int((t - 1.2) / 0.9) if t >= 1.2 else -1                    # a highlight runs down the other crops
+    for i, c in enumerate(rest):
+        r = next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0]); y0 = 1112 + i * 148; on = i == lit
+        d.rounded_rectangle([40, y0, 1040, y0 + 134], 26, fill=(62, 62, 68) if on else (36, 36, 40), outline=YEL if on else None, width=5)
+        ic = icon(c['crop'], 88)
+        if ic: im.paste(ic, (104 - ic.width // 2, y0 + 67 - ic.height // 2), ic)
+        d.text((172, y0 + 46), CROPS[c['crop']][0], font=F(58, True), fill=WHITE, anchor='lm')
+        d.text((172, y0 + 102), r['market'] + ('' if c['day'] == POST_DATE else ' · ' + dev(mrday(c['day']))), font=F(34), fill=(205, 205, 210), anchor='lm')
+        d.text((800, y0 + 68), '₹' + dev(inr(r['modal'])), font=F(80, True), fill=YEL, anchor='rm')
+        q = r['pct']
+        if q is None or abs(q) < 0.05: d.text((830, y0 + 68), '' if q is None else 'स्थिर', font=F(44, True), fill=MUTED, anchor='lm')
+        else:
+            col = UP if q > 0 else DOWN; tri(d, 828, y0 + 54, q > 0, col, 30); d.text((868, y0 + 68), dev(f'{abs(q):g}') + '%', font=F(46, True), fill=col, anchor='lm')
+    d.text((56, 1594), 'सरासरी भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='lm')
+    return im
+def scene_hook(dur):
+    return lambda t, prog: hook_board(t)
 
 def scene_crop(c, dur):
     name, accent, msp, note = CROPS[c['crop']]
@@ -310,15 +400,62 @@ def scene_outro(dur):
         return im
     return fr
 
+# scene durations: voice clip + breathing room, or fixed
+def dur_for(i, default):
+    return max(default, clips[i][1] + 0.7) if clips else default
+scenes = [('hook', dur_for(0, 4.5), None)]
+for i, c in enumerate(REP, 1): scenes.append(('crop', dur_for(i, 5.0), c))
+for i, dr in enumerate(DREP, len(REP) + 1): scenes.append(('district', dur_for(i, 7.0), dr))
+scenes.append(('outro', dur_for(len(REP) + len(DREP) + 1, 3.0), None))
+
+frames = os.path.join(OUT, 'frames'); os.makedirs(frames, exist_ok=True)
+for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
+total = sum(s[1] for s in scenes); n = 0; t0 = 0.0; starts = []
+jobs = []
+for kind, dur, c in scenes:
+    starts.append(t0)
+    fn = scene_hook(dur) if kind == 'hook' else scene_outro(dur) if kind == 'outro' else \
+         scene_district(c, dur) if kind == 'district' else scene_crop(c, dur)
+    for k in range(int(round(dur * FPS))): jobs.append((fn, k / FPS, (t0 + k / FPS) / total)); n += 1
+    t0 += dur
+def draw(i):
+    fn, t, prog = jobs[i]; fn(t, prog).save(os.path.join(frames, f'{i:05d}.png'), compress_level=1)
+import multiprocessing as mp
+with mp.get_context('fork').Pool(os.cpu_count()) as pool: pool.map(draw, range(n), chunksize=20)
+total = n / FPS
+
+# ---------------- audio ----------------
+import audio, numpy as np
+from scipy.io import wavfile
+moods = ['intro'] + ['groove'] * (len(REP) + len(DREP)) + ['bright']
+mpath = os.path.join(OUT, 'music.wav')
+audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': moods}, mpath, bpm=96)
+mix_in = ['-i', mpath]
+if clips:
+    SR = 44100; vt = np.zeros(int(total * SR) + SR)
+    for (p, ln), st in zip(clips, starts):
+        tmp = p + '.44k.wav'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', str(SR), '-ac', '1', tmp], check=True)
+        sr, x = wavfile.read(tmp); x = x.astype(np.float32) / 32768.0
+        j = int((st + 0.35) * SR); vt[j:j + len(x)] += x[:len(vt) - j]
+    vpath = os.path.join(OUT, 'voice.wav'); wavfile.write(vpath, SR, (np.clip(vt, -1, 1) * 32767).astype(np.int16))
+    mix_in += ['-i', vpath]
+    af = (f'[1:a]volume=0.35,afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2[m];'
+          f'[2:a]aformat=channel_layouts=stereo,volume=1.6[v];[v]asplit[v1][v2];'
+          f'[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];'
+          f'[md][v2]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
+else:
+    af = f'[1:a]afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2,loudnorm=I=-14:TP=-1.5[a]'
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(frames, '%05d.png'), *mix_in,
+                '-filter_complex', af, '-map', '0:v', '-map', '[a]',
+                '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
+                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
+                os.path.join(OUT, 'video.mp4')], check=True)
+for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
+
 # ---------------- cover: Santy's thumbnail with today's prices (2026-12-23) ----------------
 # assets/bazarbhav/thumb_base.png is his market-yard picture with the date left blank and the boards' area free, extended from 4:5 to 9:16.
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
-PREF = {'onion': 'लासलगाव', 'soybean': 'लातूर', 'cotton': 'हिंगणघाट', 'tur': 'लातूर'}
-def headline_pick():
-    """(crop, item) with the biggest move today; also used for the title on every platform. Only crops reported on POST_DATE."""
-    cards = [(c['crop'], next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0])) for c in REP if c['day'] == POST_DATE]
-    moved = [x for x in cards if x[1]['pct'] is not None and abs(x[1]['pct']) >= 0.5]
-    return max(moved, key=lambda x: abs(x[1]['pct'])) if moved else cards[0]
 # Thumbnail B (Santy, 2026-12-23): his picture + a big board with the day's biggest price move, the other crops below.
 # Red board = price fell, green = rose or steady. Every number is the real modal price, market and change.
 def bazarbhav_cover(path):
@@ -358,69 +495,13 @@ def bazarbhav_cover(path):
     im.save(path, quality=92)
 
 try:
-    bazarbhav_cover(os.path.join(OUT, 'cover.jpg'))
+    if A.cover == 'news': hook_board(9.0).save(os.path.join(OUT, 'cover.jpg'), quality=92)   # same board as the opening
+    else: bazarbhav_cover(os.path.join(OUT, 'cover.jpg'))
 except Exception as e:   # never lose the day's reel over the cover: fall back to the old card cover
     print('bazarbhav cover failed, using the card cover:', e, file=sys.stderr)
     scene_crop(REP[0], 6.0)(5.0, 0.3).convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=92)
 
-# The reel opens on the thumbnail for at least 2 s (Santy, 2026-12-23): Facebook makes its thumbnail from the video and
-# YouTube Shorts lets you pick a frame of it, so the picture has to be in the video. The voice says the date over it.
-def scene_cover(dur):
-    pic = Image.open(os.path.join(OUT, 'cover.jpg')).convert('RGB').resize((W, H))
-    return lambda t, prog: pic
-
-# scene durations: voice clip + breathing room, or fixed
-def dur_for(i, default):
-    return max(default, clips[i][1] + 0.7) if clips else default
-scenes = [('cover', max(2.0, clips[0][1] + 0.5) if clips else 2.0, None)]
-for i, c in enumerate(REP, 1): scenes.append(('crop', dur_for(i, 5.0), c))
-for i, dr in enumerate(DREP, len(REP) + 1): scenes.append(('district', dur_for(i, 7.0), dr))
-scenes.append(('outro', dur_for(len(REP) + len(DREP) + 1, 3.0), None))
-
-frames = os.path.join(OUT, 'frames'); os.makedirs(frames, exist_ok=True)
-for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
-total = sum(s[1] for s in scenes); n = 0; t0 = 0.0; starts = []
-jobs = []
-for kind, dur, c in scenes:
-    starts.append(t0)
-    fn = scene_cover(dur) if kind == 'cover' else scene_outro(dur) if kind == 'outro' else \
-         scene_district(c, dur) if kind == 'district' else scene_crop(c, dur)
-    for k in range(int(round(dur * FPS))): jobs.append((fn, k / FPS, (t0 + k / FPS) / total)); n += 1
-    t0 += dur
-def draw(i):
-    fn, t, prog = jobs[i]; fn(t, prog).save(os.path.join(frames, f'{i:05d}.png'), compress_level=1)
-import multiprocessing as mp
-with mp.get_context('fork').Pool(os.cpu_count()) as pool: pool.map(draw, range(n), chunksize=20)
-total = n / FPS
-
-# ---------------- audio ----------------
-import audio, numpy as np
-from scipy.io import wavfile
-moods = ['intro'] + ['groove'] * (len(REP) + len(DREP)) + ['bright']
-mpath = os.path.join(OUT, 'music.wav')
-audio.make_music({'starts': starts, 'total': total, 'body': total - 0.8, 'moods': moods}, mpath, bpm=96)
-mix_in = ['-i', mpath]
-if clips:
-    SR = 44100; vt = np.zeros(int(total * SR) + SR)
-    for (p, ln), st in zip(clips, starts):
-        tmp = p + '.44k.wav'
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-ar', str(SR), '-ac', '1', tmp], check=True)
-        sr, x = wavfile.read(tmp); x = x.astype(np.float32) / 32768.0
-        j = int((st + 0.35) * SR); vt[j:j + len(x)] += x[:len(vt) - j]
-    vpath = os.path.join(OUT, 'voice.wav'); wavfile.write(vpath, SR, (np.clip(vt, -1, 1) * 32767).astype(np.int16))
-    mix_in += ['-i', vpath]
-    af = (f'[1:a]volume=0.35,afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2[m];'
-          f'[2:a]aformat=channel_layouts=stereo,volume=1.6[v];[v]asplit[v1][v2];'
-          f'[m][v1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];'
-          f'[md][v2]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
-else:
-    af = f'[1:a]afade=t=in:d=0.5,afade=t=out:st={total-1.2:.2f}:d=1.2,loudnorm=I=-14:TP=-1.5[a]'
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(frames, '%05d.png'), *mix_in,
-                '-filter_complex', af, '-map', '0:v', '-map', '[a]',
-                '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
-                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart',
-                os.path.join(OUT, 'video.mp4')], check=True)
-for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
+# No human clip and no title screen (Santy, 2026-12-23): the reel opens on the news board with the day's biggest price move.
 
 # ---------------- captions ----------------
 EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
@@ -430,7 +511,7 @@ def line(r):
 # Title on every platform (Santy, 2026-12-23): the day's biggest real price move, then the date, e.g.
 # "🧅 कांदा भाव घसरले! सोलापूर ₹1,300 | 23 डिसेंबर 2026 बाजारभाव". YouTube adds #Shorts; Instagram and Facebook captions
 # open with it. Same crop and market as the thumbnail headline (headline_pick); "भाव स्थिर" if nothing moved 0.5%.
-_cr, _it = headline_pick(); _p = _it['pct'] or 0
+_cr, _it = headline_pick(); _p = (_it['pct'] or 0) if HOOK_MOVED else 0
 _word = 'स्थिर' if abs(_p) < 0.5 else 'वाढले' if _p > 0 else 'घसरले'
 TITLE = f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])} | {mrdate(POST_DATE)} बाजारभाव"
 yt_title = TITLE + " #Shorts"
