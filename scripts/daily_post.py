@@ -370,7 +370,7 @@ for f in glob.glob(os.path.join(frames, '*.png')): os.remove(f)
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
 PREF = {'onion': 'लासलगाव', 'soybean': 'लातूर', 'cotton': 'हिंगणघाट', 'tur': 'लातूर'}
 def headline_pick():
-    """(crop, item) with the biggest move today; same rule as the YouTube title. Only crops reported on POST_DATE."""
+    """(crop, item) with the biggest move today; also used for the title on every platform. Only crops reported on POST_DATE."""
     cards = [(c['crop'], next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0])) for c in REP if c['day'] == POST_DATE]
     moved = [x for x in cards if x[1]['pct'] is not None and abs(x[1]['pct']) >= 0.5]
     return max(moved, key=lambda x: abs(x[1]['pct'])) if moved else cards[0]
@@ -425,7 +425,14 @@ EMO = {'onion': '🧅', 'soybean': '🫘', 'cotton': '☁️', 'tur': '🌾'}
 def line(r):
     ch = '' if r['pct'] is None or abs(r['pct']) < 0.05 else (f" (▲{abs(r['pct']):g}%)" if r['pct'] > 0 else f" (▼{abs(r['pct']):g}%)")
     return f"• {r['market']}: ₹{inr(r['modal'])}{ch}"
-parts = [f"🗓️ {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर बाजारभाव", "📈 शेतीप्रधान बाजारभाव", ""]
+# Title on every platform (Santy, 2026-12-23): the day's biggest real price move, then the date, e.g.
+# "🧅 कांदा भाव घसरले! सोलापूर ₹1,300 | 23 डिसेंबर बाजारभाव". YouTube adds #Shorts; Instagram and Facebook captions
+# open with it. Same crop and market as the thumbnail headline (headline_pick); "भाव स्थिर" if nothing moved 0.5%.
+_cr, _it = headline_pick(); _p = _it['pct'] or 0
+_word = 'स्थिर' if abs(_p) < 0.5 else 'वाढले' if _p > 0 else 'घसरले'
+TITLE = f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])} | {mrday(POST_DATE)} बाजारभाव"
+yt_title = TITLE + " #Shorts"
+parts = [TITLE, f"🗓️ {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर", ""]
 for c in REP:
     name, _, msp, note = CROPS[c['crop']]
     parts.append(f"{EMO[c['crop']]} {name} (सरासरी भाव ₹/क्विंटल, {mrday(c['day'])}):")
@@ -468,22 +475,9 @@ while len(ig) > 2200 and DN > 0: DN -= 1; body, ig = build(DN)
 body_full, _ = build(10)   # YouTube and Facebook have room for every district line
 fb = body_full.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + LINKS_SOCIAL + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
 yt = body_full.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + LINKS_YT + ig_tags
-# YouTube title (Santy's choice, 2026-12-19): a hook from the day's biggest real price move, so viewers read it at a
-# glance, e.g. "🧅 कांदा भाव घसरले! लासलगाव ₹1,950 | आजचे बाजारभाव 19 डिसेंबर #Shorts". The emoji follows the crop.
-# Each crop is read at its well-known market (PREF) when that market reported, else its busiest market; the crop
-# that moved most (|change| >= 0.5%) leads. If nothing moved that much, the first crop leads with "भाव स्थिर".
-def title_pick():
-    cards = [(c['crop'], next((i for i in c['items'] if i['market'] == PREF.get(c['crop'])), c['items'][0])) for c in REP]
-    moved = [x for x in cards if x[1]['pct'] is not None and abs(x[1]['pct']) >= 0.5]
-    if not moved: return cards[0][0], cards[0][1], 'स्थिर'
-    cr, it = max(moved, key=lambda x: abs(x[1]['pct']))
-    return cr, it, 'वाढले' if it['pct'] > 0 else 'घसरले'
-_cr, _it, _word = title_pick()
-yt_title = (f"{EMO[_cr]} {CROPS[_cr][0]} भाव {_word}! {_it['market']} ₹{inr(_it['modal'])}"
-            f" | आजचे बाजारभाव {mrday(POST_DATE)} #Shorts")
 json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
                crops={c['crop']: c['day'] for c in REP},
-               instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
+               title=TITLE, instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
                yt_tags=["शेतीप्रधान","बाजारभाव","कांदा भाव","सोयाबीन भाव","कापूस भाव","तूर भाव","onion price today","soybean price today","cotton price today","mandi bhav"]
                        + (["अहिल्यानगर बाजारभाव", "पुणे बाजारभाव"] if DREP else []),
                districts={dr['district']: dr['day'] for dr in DREP},
