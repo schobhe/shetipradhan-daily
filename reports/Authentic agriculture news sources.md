@@ -101,6 +101,51 @@ Added at your request. Every source named on that list is covered here. "Core" a
 
 Fisheries and livestock news together appears in PIB on only a handful of days a month.
 
+## Funding agencies: a weekly segment, not daily news
+
+Added at your request. Funding agencies rarely have farm news every day, but their money pays for several schemes Maharashtra farmers use. **Check them once a week and run a "कृषी निधी" (farm funding) item when there is real news.** Everything here was seen in search only; no agency site was opened.
+
+**Projects running in Maharashtra: follow these first**
+
+| Project | Funder | What was found |
+|---|---|---|
+| [PoCRA Phase II (पोकरा)](https://www.worldbank.org/en/news/press-release/2025/11/25/india-world-bank-approves-two-projects-to-improve-learning-outcomes-and-increase-farmers-incomes-using-digital-solutions) | World Bank | Approved November 2025; $490 million, 21 districts. Subsidy payments are being reported by [Agrowon](https://agrowon.esakal.com/agro-special/1615-farmers-receive-rs-474-crore-subsidy-under-pocra-scheme-aak11). State portal: mahapocra.gov.in |
+| SMART (farmer companies) | World Bank | Running since 2020. Closing date not confirmed. State portal: smart-mh.org |
+| [MAGNET (fruit and vegetables)](https://www.adb.org/projects/53264-001/main) | ADB | $100 million loan; $56.78 million paid out by 28 July 2026 |
+| [Farm solar power](https://mercomindia.com/adb-approves-460-million-loan-for-agricultural-solarization-in-maharashtra) | ADB | $460 million approved October 2025, for daytime irrigation power |
+| [Nav Tejaswini (rural women)](https://www.ifad.org/en/w/projects/2000002980) | IFAD | Listed to run until March 2027; [progress report June 2026](https://www.ifad.org/en/w/corporate-documents/projects-programmes/india-2000002980-nav-tejaswini-supervision-report-june-2026) |
+
+**Indian funding bodies**
+
+| Source | Use it for | Check |
+|---|---|---|
+| [NABARD](https://www.nabard.org/news.aspx) | Rural credit, farmer companies, surveys | Weekly; items dated 2, 5 and 7 December seen |
+| [RBI notifications](https://website.rbi.org.in/web/rbi/financial-inclusion-and-development/notifications?delta=20) | Farm loan and Kisan Credit Card rules | Weekly; [new KCC directions dated 19 June 2026](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13525) |
+| [NCDC](https://ncdc.in/) | Loans to co-operatives and sugar mills | Monthly; news mostly comes through the press |
+| Agriculture Infrastructure Fund | Storage and processing loans | Follow through PIB; [Rs 1.04 lakh crore sanctioned](https://knnindia.co.in/news/newsdetails/sectors/agri-food/centre-clears-rs-104-lakh-crore-under-agriculture-infrastructure-fund-since-fy21) reported 7 December |
+| SFAC | Farmer companies | Follow through PIB; nothing current found |
+
+**International funding bodies**
+
+| Source | Recent example | Check |
+|---|---|---|
+| [ADB news](https://www.adb.org/news) | [$200 million to AU Bank, with $50 million for farm solar](https://www.adb.org/news/adb-signs-200-million-loan-au-small-finance-bank-advance-solar-energy-farmers-and-financial), 15 December | Weekly |
+| [World Bank India](https://www.worldbank.org/ext/en/country/india) | [Water investment programme](https://www.worldbank.org/en/news/press-release/2026/12/09/world-bank-group-and-partners-mobilize-investments-expand-water-security-and-jobs), 9 December; no farm-only India release found for November or December | Weekly |
+| [AIIB news](https://www.aiib.org/en/news-events/media-center/news/2026.html) | [$200 million to NABARD](https://renewablewatch.in/news/nabard-and-aiib-sign-200-million-loan-agreement-12906509), reported 11 December; mainly clean energy | Weekly; has an [RSS page](https://www.aiib.org/en/rss/index.html) |
+| [IFAD news](https://www.ifad.org/en/news) | [$45.78 million for Mizoram](https://www.ifad.org/en/w/news/india-and-ifad-sign-us-46-million-agreement-to-boost-climate-resilient-farming-in-mizoram), April | Monthly |
+| [JICA India (Japan)](https://www.jica.go.jp/english/overseas/india/information/press/2025/1579720_59609.html) | Punjab horticulture loan, March | Monthly |
+| [IFC](https://www.ifc.org/en/pressroom) | Farm-technology investments | Monthly |
+| [Gates Foundation grants](https://www.gatesfoundation.org/about/committed-grants) | [Grant to ICAR](https://www.gatesfoundation.org/about/committed-grants/2026/06/inv-094596), 2026 | Monthly |
+| [Green Climate Fund](https://www.greenclimate.fund/countries/India) | [Crop-insurance project now listed as lapsed](https://www.greenclimate.fund/portfolio/projects/sap065) | Every 3 months |
+| [KfW (Germany)](https://www.kfw-entwicklungsbank.de/Global-commitment/Asia/India/Project-information-Agroecology/) | Natural farming; no 2026 news found | Every 3 months |
+
+New Development Bank (BRICS), GEF and the Adaptation Fund gave no current Indian farm news. No current farm loan from AFD (France) was found either.
+
+**Three rules for funding stories**
+1. **Say which stage it is:** proposed, approved, signed, paid out, or received by farmers. The lapsed insurance project shows that "approved" does not mean money arrived.
+2. **Say who gets the money.** Most loans go to a government or bank, not to farmers directly.
+3. **Never tell viewers to apply** unless the state portal or an official order gives the eligibility and last date. Loan and subsidy news is a favourite of fake-scheme pages.
+
 ## Several official-looking sources will mislead you
 
 | Avoid | Why |
