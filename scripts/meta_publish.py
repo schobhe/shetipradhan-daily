@@ -1,77 +1,85 @@
 # Publish the daily reel to Instagram and the Facebook Page with Meta's Graph API (no Windsor, no Claude).
 # Credentials from environment variables (GitHub Actions secrets), never stored in the repo:
-#   META_PAGE_TOKEN  long-lived Page access token of the Shetipradhan Facebook Page (the Instagram account is linked to it)
-#   FB_PAGE_ID       Facebook Page id (104830917603869)
-#   IG_USER_ID       Instagram professional account id (17841449673004189)
+#   META_PAGE_TOKEN  (or a network secret for graph.facebook.com, see below) long-lived Page access token of the Shetipradhan Facebook Page (the Instagram account is linked to it)
+#   FB_PAGE_ID       optional, Facebook Page id (default: Shetipradhan)
+#   IG_USER_ID       optional, Instagram account id (default: Shetipradhan)
 #   GRAPH_VERSION    optional, e.g. v23.0
-# usage: python3 meta_publish.py instagram POST.json VIDEO_URL COVER_URL
+# usage: python3 meta_publish.py check                                        -> can the key post to Facebook and Instagram?
+#        python3 meta_publish.py instagram POST.json VIDEO_URL COVER_URL
+#        python3 meta_publish.py instagram-test POST.json VIDEO_URL COVER_URL -> the same, stops before publishing
 #        python3 meta_publish.py facebook  POST.json VIDEO_URL
-#        python3 meta_publish.py thumbnail VIDEO_ID COVER.jpg     -> sets the picture as the Facebook video's thumbnail
-#   thumbnail also works without META_PAGE_TOKEN when the token is saved as a network secret for graph.facebook.com
-#   (the proxy then puts the real token in the Authorization header).
-# Prints JSON {"id": ...} on success or {"error": ...} (exit 1).
+#        python3 meta_publish.py thumbnail VIDEO_ID COVER.jpg                 -> sets the picture as the Facebook video's thumbnail
+# Everything also works without META_PAGE_TOKEN when the token is saved as a network secret for graph.facebook.com
+# (the proxy then puts the real token in the Authorization header), so only that one host is used.
+# Prints JSON {"id": ...} on success or {"error": ..., "published": "no"|"unknown"} (exit 1).
+# "unknown" = the reply to the publish call was lost: look at the profile before posting again, never retry blindly.
 import os, sys, json, time, uuid, urllib.request, urllib.parse, urllib.error
 
 VER = os.environ.get("GRAPH_VERSION", "v23.0")
 G = os.environ.get("GRAPH_URL", "https://graph.facebook.com") + f"/{VER}"   # GRAPH_URL is for tests only
 
-def die(msg):
-    print(json.dumps({"error": msg}, ensure_ascii=False)); sys.exit(1)
+PAGE = os.environ.get("FB_PAGE_ID") or "104830917603869"
+IG = os.environ.get("IG_USER_ID") or "17841449673004189"
 
-def env(k):
-    v = os.environ.get(k)
-    if not v: die(f"missing environment variable {k}")
-    return v
+def die(msg, published="no"):
+    print(json.dumps({"error": msg, "published": published}, ensure_ascii=False)); sys.exit(1)
 
-def req(method, url, params=None, headers=None, timeout=120):
+def auth():
+    return {"Authorization": "Bearer " + (os.environ.get("META_PAGE_TOKEN") or "from-network-secret")}
+
+def req(method, url, params=None, headers=None, timeout=120, publishes=False):
     data = urllib.parse.urlencode(params).encode() if (params and method == "POST") else None
     if params and method == "GET": url += "?" + urllib.parse.urlencode(params)
-    r = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    r = urllib.request.Request(url, data=data, method=method, headers=headers or auth())
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
             return json.load(resp)
     except urllib.error.HTTPError as e:
-        die(f"HTTP {e.code} on {url.split('?')[0]}: {e.read().decode(errors='replace')[:400]}")
+        die(f"HTTP {e.code} on {url.split('?')[0]}: {e.read().decode(errors='replace')[:400]}",
+            "unknown" if publishes and e.code >= 500 else "no")
+    except (OSError, ValueError) as e:        # no connection, timeout or an unreadable reply
+        die(f"no usable reply from {url.split('?')[0]}: {e}", "unknown" if publishes else "no")
 
-def instagram(pj, video_url, cover_url):
-    tok, ig = env("META_PAGE_TOKEN"), env("IG_USER_ID")
-    c = req("POST", f"{G}/{ig}/media", dict(media_type="REELS", video_url=video_url, cover_url=cover_url,
-                                             caption=pj["instagram"], share_to_feed="true", access_token=tok))
+def check():
+    me = req("GET", f"{G}/me", dict(fields="id,name"))
+    if me.get("id") != PAGE: die(f"the key belongs to {me.get('name')}, not to the Shetipradhan Page")
+    ig = req("GET", f"{G}/{PAGE}", dict(fields="instagram_business_account")).get("instagram_business_account") or {}
+    if ig.get("id") != IG: die("the key has no access to the Shetipradhan Instagram account (old Facebook-only key?)")
+    req("GET", f"{G}/{IG}/content_publishing_limit", dict(fields="quota_usage"))
+    return {"facebook": "ok", "instagram": "ok"}
+
+def instagram(pj, video_url, cover_url, publish=True):
+    c = req("POST", f"{G}/{IG}/media", dict(media_type="REELS", video_url=video_url, cover_url=cover_url,
+                                             caption=pj["instagram"], share_to_feed="true",
+                                             is_ai_generated="true" if pj.get("voice", True) else "false"))
     cid = c["id"]
-    for _ in range(60):                       # up to ~10 minutes for Instagram to fetch and process the video
-        s = req("GET", f"{G}/{cid}", dict(fields="status_code,status", access_token=tok))
+    for _ in range(54):                       # up to ~9 minutes for Instagram to fetch and process the video
+        s = req("GET", f"{G}/{cid}", dict(fields="status_code,status"))
         if s.get("status_code") == "FINISHED": break
         if s.get("status_code") in ("ERROR", "EXPIRED"): die(f"Instagram processing failed: {s}")
-        time.sleep(10)
+        time.sleep(float(os.environ.get("GRAPH_WAIT", "10")))
     else:
         die("Instagram processing timed out")
-    p = req("POST", f"{G}/{ig}/media_publish", dict(creation_id=cid, access_token=tok))
-    return {"id": p["id"]}
+    if not publish: return {"test": "accepted by Instagram, nothing published"}
+    p = req("POST", f"{G}/{IG}/media_publish", dict(creation_id=cid), publishes=True)
+    print(json.dumps({"id": p["id"], "link": link(p["id"])})); sys.exit(0)
 
-def facebook(pj, video_url):
-    tok, page = env("META_PAGE_TOKEN"), env("FB_PAGE_ID")
-    if float(pj.get("duration", 0)) <= 89:    # Reel (Facebook reels allow 3-90 s)
-        s = req("POST", f"{G}/{page}/video_reels", dict(upload_phase="start", access_token=tok))
-        vid = s["video_id"]
-        up = urllib.request.Request(f"https://rupload.facebook.com/video-upload/{VER}/{vid}", data=b"", method="POST",
-                                    headers={"Authorization": "OAuth " + tok, "file_url": video_url})
-        try:
-            with urllib.request.urlopen(up, timeout=300) as r: json.load(r)
-        except urllib.error.HTTPError as e:
-            die(f"Facebook reel upload failed: HTTP {e.code} {e.read().decode(errors='replace')[:300]}")
-        f = req("POST", f"{G}/{page}/video_reels", dict(upload_phase="finish", video_id=vid, video_state="PUBLISHED",
-                                                        description=pj["facebook"], access_token=tok))
-        if not f.get("success", True): die(f"Facebook reel finish failed: {f}")
-        return {"id": vid, "kind": "reel"}
-    v = req("POST", f"{G}/{page}/videos", dict(file_url=video_url, title=pj["facebook"].splitlines()[0][:255],
-                                               description=pj["facebook"], access_token=tok), timeout=600)
-    return {"id": v.get("id"), "kind": "video"}
+def link(mid):                                # the post is already up here: a failed look-up must not look like a failed post
+    try:
+        q = urllib.request.Request(f"{G}/{mid}?fields=permalink", headers=auth())
+        with urllib.request.urlopen(q, timeout=60) as r: return json.load(r).get("permalink")
+    except (OSError, ValueError): return None
+
+def facebook(pj, video_url):                  # one call for every length; Facebook shows vertical videos as reels
+    v = req("POST", f"{G}/{PAGE}/videos", dict(file_url=video_url, title=(pj.get("title") or pj["facebook"].splitlines()[0])[:255],
+                                               description=pj["facebook"], published="true"), timeout=500, publishes=True)
+    if not v.get("id"): die(f"Facebook gave no video id: {v}", "unknown")
+    return {"id": v["id"], "link": f"https://www.facebook.com/reel/{v['id']}/"}
 
 def thumbnail(video_id, image, tries=6, wait=20):
     if not video_id.isdigit(): die(f"need the numeric Facebook video id, got {video_id}")
     img = open(image, "rb").read()
     if img[:2] != b"\xff\xd8" or len(img) > 10_000_000: die("the thumbnail must be a JPEG of at most 10 MB")
-    auth = {"Authorization": "Bearer " + os.environ.get("META_PAGE_TOKEN", "from-network-secret")}
     b = uuid.uuid4().hex
     body = (f'--{b}\r\nContent-Disposition: form-data; name="is_preferred"\r\n\r\ntrue\r\n'
             f'--{b}\r\nContent-Disposition: form-data; name="source"; filename="cover.jpg"\r\nContent-Type: image/jpeg\r\n\r\n').encode() \
@@ -80,11 +88,11 @@ def thumbnail(video_id, image, tries=6, wait=20):
     for i in range(tries):                    # a new reel can still be processing: try again for about 2 minutes
         if i: time.sleep(wait)
         r = urllib.request.Request(f"{G}/{video_id}/thumbnails", data=body, method="POST",
-                                   headers={**auth, "Content-Type": f"multipart/form-data; boundary={b}"})
+                                   headers={**auth(), "Content-Type": f"multipart/form-data; boundary={b}"})
         try:
             with urllib.request.urlopen(r, timeout=120) as resp: res = json.load(resp)
             if res.get("success") is False: err = str(res); continue
-            t = req("GET", f"{G}/{video_id}/thumbnails", dict(fields="id,is_preferred"), auth).get("data", [])
+            t = req("GET", f"{G}/{video_id}/thumbnails", dict(fields="id,is_preferred")).get("data", [])
             return {"id": video_id, "thumbnail": "set", "preferred": any(x.get("is_preferred") for x in t)}
         except urllib.error.HTTPError as e:
             err = f"HTTP {e.code} {e.read().decode(errors='replace')[:300]}"
@@ -97,7 +105,11 @@ def thumbnail(video_id, image, tries=6, wait=20):
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "thumbnail":
         print(json.dumps(thumbnail(sys.argv[2], sys.argv[3]))); sys.exit(0)
-    if len(sys.argv) < 4: die("usage: meta_publish.py instagram|facebook POST.json VIDEO_URL [COVER_URL]")
+    if sys.argv[1:] == ["check"]:
+        print(json.dumps(check())); sys.exit(0)
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if {"instagram": 5, "instagram-test": 5, "facebook": 4}.get(cmd) != len(sys.argv):
+        die("usage: meta_publish.py check | instagram[-test] POST.json VIDEO_URL COVER_URL | facebook POST.json VIDEO_URL | thumbnail VIDEO_ID COVER.jpg")
     pj = json.load(open(sys.argv[2], encoding="utf-8"))
-    out = instagram(pj, sys.argv[3], sys.argv[4]) if sys.argv[1] == "instagram" else facebook(pj, sys.argv[3])
+    out = facebook(pj, sys.argv[3]) if cmd == "facebook" else instagram(pj, sys.argv[3], sys.argv[4], cmd == "instagram")
     print(json.dumps(out, ensure_ascii=False))

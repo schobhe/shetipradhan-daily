@@ -11,6 +11,15 @@ Daily onion & soybean mandi price reels for शेतीप्रधान | She
 
 Data source: Maharashtra State Agricultural Marketing Board (MSAMB).
 
+## Publishing rule for every video made here (Santy, 24 Dec 2026)
+Daily reels, explainers and any other video use the same steps. Windsor is only the backup.
+1. Commit the video and cover, and use raw.githubusercontent.com links pinned to that commit.
+2. `python3 -I scripts/meta_publish.py check`. If it fails, use Windsor for Instagram and Facebook and say why.
+3. `meta_publish.py instagram POST.json VIDEO_URL COVER_URL`, then `meta_publish.py facebook POST.json VIDEO_URL`, then `meta_publish.py thumbnail VIDEO_ID COVER.jpg`. POST.json needs `instagram`, `facebook`, `title` and `voice` (true = AI voice, which turns on Instagram's AI label).
+4. An error with `"published": "no"`: nothing went out, so Windsor may post it once. `"published": "unknown"`, or a run cut off part-way: never post again before checking the profile.
+5. YouTube: `yt_upload.py`.
+6. The Meta key is a network secret for graph.facebook.com in the cloud environment. Never look for it, print it or commit it.
+
 ## Rules for the daily reel (Santy, 23 Dec 2026)
 - No human clip and no title screen: the reel opens on the news board (`hook_board`) with the day's biggest price move, readable from frame 0, and the voice says that news first. The board is also the thumbnail and stays on screen for at least 4.5 seconds, so Facebook and YouTube Shorts can take their thumbnail from the video. That crop's prices come next.
 - Published every day at 6 PM India time, without asking Santy first.
