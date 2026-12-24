@@ -4,6 +4,35 @@
 
 *Checked 24 December 2026. The rankings come from fresh checks. The ChatGPT list is compared separately below.*
 
+## Live test: 11 of 15 sites opened
+
+Tested 24 December 2026, after these sites were allowed. **Where this table differs from a status given elsewhere in this report, this table is the newer one.** A site opening here does not guarantee it will open from another system.
+
+| Site | Result |
+|---|---|
+| PIB national | **Works.** 68 releases today, about 5 on farming, water or drought; full text readable |
+| PIB Mumbai | **Works in Marathi** with [this link](https://www.pib.gov.in/allRel.aspx?reg=1&lang=9). 8 releases today, none on farming |
+| PIB feed | Opens, but gives 20 titles in Hindi even when English is requested |
+| MPKV Rahuri | **Works.** Marathi farmer advice up to 23 December |
+| ICAR | **Works.** Article list and text readable; dates not seen in the page text |
+| FAO | **Feed works.** Newest item 22 December |
+| ADB | **Works.** Newest item 24 December |
+| AIIB | **Feed works.** Newest item 18 December |
+| RBI | **Feed works.** Mostly money-market notices, so farm items need filtering |
+| World Bank | Pages open, but no dated news list was readable |
+| State GR portal | Opens, but the newest order on the first page was 10 December, and search needs a CAPTCHA. Check by hand |
+| IMD | Site opens, but **the bulletin link gave a 19 December issue, five days old**. Do not use it until a current link is found |
+| Mahasamvad | **Blocks automated visitors.** Check by hand on the phone |
+| IFAD | **Blocks automated visitors.** Check by hand |
+| Agriculture Ministry | Refused (error 403). Follow through PIB |
+| NABARD | Did not respond in two tries. Follow through PIB, or check by hand |
+
+(IMD's two addresses count as two sites, and the PIB rows as one.)
+
+**Example from today:** [175 days of guaranteed work in drought-hit areas](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2354713&reg=3&lang=1), up from 125, for five states including Maharashtra. PIB, 24 December, 4:46 PM.
+
+**What this changes:** PIB and MPKV can be collected automatically. Mahasamvad, the main state source, needs a daily look by a person. The blocks should be respected, not worked around.
+
 ## Alternate days suit all three editions
 
 | Edition | Start with | Daily possible? |
