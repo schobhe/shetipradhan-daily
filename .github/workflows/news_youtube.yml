@@ -1,0 +1,26 @@
+# News reel (शेतीप्रधान कृषी बातम्या) to YouTube with the repository's own YouTube key.
+# Runs only on a push to this branch. "check" signs in and uploads nothing.
+name: News reel to YouTube
+
+on:
+  push:
+    branches: ["claude/awesome-hamilton-g46w3z"]
+    paths: [".github/workflows/news_youtube.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which keys are filled in (yes or no only)
+        run: for k in YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do [ -n "${!k}" ] && echo "$k yes" || echo "$k no"; done
+      - name: Sign in to YouTube (no upload)
+        run: python3 scripts/yt_upload.py check
