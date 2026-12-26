@@ -8,6 +8,8 @@
 #   python3 yt_upload.py check                      -> verifies the credentials, prints the channel title
 #   python3 yt_upload.py upload META.json           -> uploads; prints JSON {"video_id": ..., "playlist": ..., "thumbnail": ...}
 #   python3 yt_upload.py upload-post POST.json VIDEO [THUMB] [PLAYLIST_ID]   -> same, from daily_post.py's post.json
+#   python3 yt_upload.py thumbnail VIDEO_ID IMAGE   -> (re)sets a thumbnail, with the vertical Shorts version; prints JSON
+#   Uploading can take up to ~5 minutes more than before, while it waits for YouTube to process a Short: allow 600 s.
 # META.json keys: video (local path or https URL), title, description, tags[], category_id ("27"),
 #   privacy_status ("public"), made_for_kids (false), playlist_id (optional), thumbnail (optional path or URL)
 import os, sys, json, time, mimetypes, tempfile, urllib.request, urllib.parse, urllib.error
@@ -81,14 +83,33 @@ def upload(meta):
         except urllib.error.HTTPError as e:
             out["playlist"] = f"failed: HTTP {e.code} {e.read().decode(errors='replace')[:200]}"
     if meta.get("thumbnail"):
-        try:
-            tp = local_file(meta["thumbnail"], ".jpg")
-            with open(tp, "rb") as f: img = f.read()
-            call("POST", UPLOAD + "/thumbnails/set?videoId=" + vid, tok, img, {"Content-Type": mimetypes.guess_type(tp)[0] or "image/jpeg"})
-            out["thumbnail"] = "set"
-        except urllib.error.HTTPError as e:
-            out["thumbnail"] = f"failed: HTTP {e.code} {e.read().decode(errors='replace')[:200]}"
+        out["thumbnail"] = set_thumbnail(tok, vid, meta["thumbnail"])
     print(json.dumps(out, ensure_ascii=False))
+
+def set_thumbnail(tok, vid, src, wait=240):
+    """Set the thumbnail; for a Short, make sure YouTube also has its vertical version.
+    A thumbnail set while the video is still processing gets only the landscape sizes, and the Shorts feed and the
+    channel's Shorts tab then show no thumbnail (seen 24-26 Dec 2026). So wait for processing (up to `wait` s),
+    and if the vertical size (shortsAspectRatio) is missing, set the same picture again."""
+    try:
+        tp = local_file(src, ".jpg")
+        with open(tp, "rb") as f: img = f.read()
+        ctype = mimetypes.guess_type(tp)[0] or "image/jpeg"
+        def put(): return call("POST", UPLOAD + "/thumbnails/set?videoId=" + vid, tok, img, {"Content-Type": ctype})["items"][0]
+        sizes = put()
+        if "shortsAspectRatio" in sizes: return "set (vertical)"
+        t0 = time.time(); status = ""
+        while time.time() - t0 < wait:
+            v = call("GET", API + "/videos?part=processingDetails,fileDetails&id=" + vid, tok)["items"][0]
+            status = v.get("processingDetails", {}).get("processingStatus", "")
+            if status in ("succeeded", "failed", "terminated"): break
+            time.sleep(15)
+        s = (v.get("fileDetails", {}).get("videoStreams") or [{}])[0]
+        if s and s.get("widthPixels", 1) >= s.get("heightPixels", 0): return "set"   # not vertical: not a Short
+        sizes = put()
+        return "set (vertical)" if "shortsAspectRatio" in sizes else f"set, but no vertical version yet (processing: {status or 'unknown'}); run: yt_upload.py thumbnail {vid} IMAGE"
+    except urllib.error.HTTPError as e:
+        return f"failed: HTTP {e.code} {e.read().decode(errors='replace')[:200]}"
 
 if __name__ == "__main__":
     if len(sys.argv) < 2: die("usage: yt_upload.py check | upload META.json")
@@ -106,5 +127,7 @@ if __name__ == "__main__":
         upload(dict(video=sys.argv[3], title=pj["yt_title"], description=pj["yt_description"], tags=pj.get("yt_tags", []),
                     category_id="27", privacy_status="public", made_for_kids=False,
                     thumbnail=sys.argv[4] if len(sys.argv) > 4 else None, playlist_id=sys.argv[5] if len(sys.argv) > 5 else None))
+    elif sys.argv[1] == "thumbnail":    # thumbnail VIDEO_ID IMAGE
+        print(json.dumps({"video_id": sys.argv[2], "thumbnail": set_thumbnail(access_token(), sys.argv[2], sys.argv[3])}, ensure_ascii=False))
     else:
         die("unknown command " + sys.argv[1])
