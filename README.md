@@ -26,6 +26,6 @@ Daily reels, explainers and any other video use the same steps. Windsor is only 
 - Price time = publish time. Fetch prices at the publish time and pass it as `--as-of HH:MM` (India time); the voice, closing screen and captions all use it.
 - The thumbnail is the same news board as the opening: red when the price fell, green when it rose, amber when steady. `--cover photo` brings back the market-yard picture.
 - The headline is the biggest like-for-like move (same variety) among each crop's 3 busiest markets and its well-known market.
-- After the follow line, say what the page offers: daily bajarbhav, news, and technical videos on water resources engineering and natural resource management (every video ends this way; Santy, 27 Dec 2026).
+- After the follow line, say what the page offers: daily bajarbhav, news, and technical videos on water resources engineering and natural resource management (every video ends this way; Santy, 27 Dec 2026). Say and write "जल अभियांत्रिकी", not "जलसंपदा अभियांत्रिकी".
 - Facebook thumbnail: set automatically right after publishing with `meta_publish.py thumbnail VIDEO_ID COVER.jpg` (needs the Page token; Windsor has no thumbnail option).
 - Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <day month year> बाजारभाव` (year included). YouTube adds `#Shorts`; Instagram and Facebook captions open with it.
