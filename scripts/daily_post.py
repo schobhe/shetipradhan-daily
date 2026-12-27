@@ -204,7 +204,7 @@ LINES = [hook_line(), f"शेतीप्रधान बाजारभाव,
          "बाजार समित्या आपले भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे " + time_spoken(AS_H, AS_M) + " आलेले भाव आहेत, "
          "काही बाजारांचे भाव त्यानंतर येतात. म्हणून माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा. "
          "शेतीप्रधानला फॉलो करायला विसरू नका! "
-         "इथे तुम्हाला रोजचे बाजारभाव, बातम्यांचे विश्लेषण आणि इतर माहितीपूर्ण व्हिडिओ पाहायला मिळतील."]
+         "इथे तुम्हाला रोजचे बाजारभाव, बातम्या, आणि जलसंपदा अभियांत्रिकी, व नैसर्गिक संसाधन व्यवस्थापनाचे तांत्रिक व्हिडिओ पाहायला मिळतील."]
 clips = []
 VOICE = False
 if not A.no_voice:
@@ -212,7 +212,7 @@ if not A.no_voice:
         from sarvam_tts import synth
         vdir = os.path.join(OUT, 'voice'); os.makedirs(vdir, exist_ok=True)
         for i, line in enumerate(LINES):
-            p = os.path.join(vdir, f'{i}.wav'); open(p, 'wb').write(synth(line, A.voice, pace=1.08))
+            p = os.path.join(vdir, f'{i}.wav'); open(p, 'wb').write(synth(line.replace('अभियांत्रिकी', 'अभियान्त्रिकी'), A.voice, pace=1.08))
             w = wave.open(p); clips.append((p, w.getnframes() / w.getframerate())); w.close()
         VOICE = True
     except Exception as e:
@@ -393,8 +393,8 @@ def scene_outro(dur):
         ctext(d, 960, 'तुमच्या बाजारात भाव किती? कमेंट करा', F(44), mix(MUTED, BG, a))
         b = ease((t - 0.5) / 0.5)
         ctext(d, 1090, 'फॉलो करा @shetipradhan', F(66, True), mix(GOLD, BG, b))
-        for j, s in enumerate(('रोजचे बाजारभाव', 'बातम्यांचे विश्लेषण', 'इतर माहितीपूर्ण व्हिडिओ')):   # Santy, 2026-12-23
-            q = ease((t - 0.8 - j * 0.25) / 0.4); fw = d.textlength(s, font=F(50, True)); yy = 1200 + j * 84
+        for j, s in enumerate(('रोजचे बाजारभाव', 'शेतीच्या बातम्या', 'जलसंपदा अभियांत्रिकी', 'नैसर्गिक संसाधन व्यवस्थापन')):   # Santy, 2026-12-27
+            q = ease((t - 0.8 - j * 0.25) / 0.4); fw = d.textlength(s, font=F(50, True)); yy = 1190 + j * 80
             d.ellipse([(W - fw) / 2 - 44, yy + 32, (W - fw) / 2 - 24, yy + 52], fill=mix(GOLD, BG, q))
             ctext(d, yy, s, F(50, True), mix(WHITE, BG, q))
         return im
@@ -528,7 +528,7 @@ DIST_AT = len(parts)   # district lines go here; trimmed later if Instagram's 2,
 parts += ["(कंसात: मागील बाजार दिवसाच्या तुलनेत बदल)", "",
           "⏰ बाजार समित्या भाव दिवसभरात टप्प्याटप्प्याने पाठवतात. हे " + time_text(AS_H, AS_M) + " आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.",
           "✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.", "",
-          "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजचे बाजारभाव, बातम्यांचे विश्लेषण आणि इतर माहितीपूर्ण व्हिडिओंसाठी फॉलो करा @shetipradhan",
+          "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजचे बाजारभाव, बातम्या आणि जलसंपदा अभियांत्रिकी व नैसर्गिक संसाधन व्यवस्थापनाच्या तांत्रिक व्हिडिओंसाठी फॉलो करा @shetipradhan",
           ""]
 if VOICE: parts.append("आवाज: AI (Sarvam)")
 parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
