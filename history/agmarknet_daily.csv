@@ -1219,3 +1219,184 @@ date,crop,district,market,variety,grade,min,max,modal
 2026-12-28,tur,Yavatmal,APMC Pusad,Other,FAQ,8700,9100,8855
 2026-12-28,tur,Yavatmal,APMC Vani,Other,FAQ,8500,9230,8900
 2026-12-28,tur,Yavatmal,"Shekari Krushi Khajgi Bazar, Arni, Dist Yavatmal",Other,Local,7400,9245,9000
+2026-12-29,cotton,Akola,APMC Akola,Desi,Local,9550,9550,9550
+2026-12-29,cotton,Akola,Akola(Borgaon Manju),Desi,Local,9300,9754,9550
+2026-12-29,cotton,Amarawati,APMC Amarawati,Other,Local,9250,9450,9350
+2026-12-29,cotton,Beed,APMC Kille Dharur,Other,FAQ,9621,9656,9621
+2026-12-29,cotton,Buldhana,APMC Deoulgaon Raja,Desi,Local,9400,9680,9550
+2026-12-29,cotton,Hingoli,APMC Hingoli,Other,Local,9100,9300,9200
+2026-12-29,cotton,Nagpur,APMC Katol,Desi,Local,9000,9250,9150
+2026-12-29,cotton,Nagpur,APMC Mandhal,Desi,Local,9200,9325,9250
+2026-12-29,cotton,Nagpur,APMC Umared,Desi,Local,9300,9400,9350
+2026-12-29,cotton,Nanded,Naigaon(Kuntur),Varalaxmi,FAQ,9000,9200,9100
+2026-12-29,cotton,Parbhani,APMC Manwat,Desi,Local,9620,9850,9740
+2026-12-29,cotton,Wardha,APMC Pulgaon,Other,FAQ,8800,9600,9350
+2026-12-29,cotton,Wardha,APMC Wardha,Other,FAQ,9100,9550,9350
+2026-12-29,cotton,Wardha,Sindi (Selu),Other,FAQ,9100,9585,9300
+2026-12-29,cotton,Washim,APMC Karanja,Other,Local,9300,9305,9300
+2026-12-29,cotton,Yavatmal,APMC Ghatanji,LRA,FAQ,9200,9400,9350
+2026-12-29,cotton,Yavatmal,APMC Ralegaon,Other,Local,9100,9480,9375
+2026-12-29,onion,Ahilyanagar,APMC Karjat,Local,Local,300,2100,1500
+2026-12-29,onion,Ahilyanagar,APMC Newasa,Red,Local,800,1820,1500
+2026-12-29,onion,Ahilyanagar,APMC Rahata,Other,Local,300,2500,1800
+2026-12-29,onion,Akola,APMC Akola,Other,Local,800,2000,1400
+2026-12-29,onion,Amarawati,Amrawati(Frui & Veg. Market),Red,Local,1500,3500,2500
+2026-12-29,onion,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,Local,700,2400,1550
+2026-12-29,onion,Dhule,APMC Dhule,Red,Local,500,1960,1380
+2026-12-29,onion,Jalgaon,APMC Bhusaval,Red,Local,1000,1500,1200
+2026-12-29,onion,Kolhapur,APMC Kolhapur,Other,Local,700,3100,2300
+2026-12-29,onion,Kolhapur,APMC Vadgaonpeth,Local,Local,1000,4500,2000
+2026-12-29,onion,Nagpur,APMC Nagpur,Red,Local,2000,3000,2750
+2026-12-29,onion,Nagpur,APMC Nagpur,White,Local,1500,2500,2250
+2026-12-29,onion,Nashik,APMC Devala,Red,Local,700,2130,1880
+2026-12-29,onion,Nashik,APMC Manmad,Red,Local,900,2018,1800
+2026-12-29,onion,Nashik,APMC Nampur,Red,Local,450,2125,1700
+2026-12-29,onion,Nashik,APMC Pimpalgaon Baswant,Pole,Local,600,2360,1870
+2026-12-29,onion,Nashik,APMC Satana,Red,Local,200,2065,1755
+2026-12-29,onion,Nashik,APMC Sinner,Red,Local,500,2075,1950
+2026-12-29,onion,Nashik,Lasalgaon(Niphad),Red,Local,800,1925,1825
+2026-12-29,onion,Nashik,Lasalgaon(Vinchur),Red,Local,700,2070,1900
+2026-12-29,onion,Nashik,Pimpalgaon Baswant(Saykheda),Red,Local,1200,1856,1760
+2026-12-29,onion,Pune,APMC Khed,Fursungi,Local,800,2500,1500
+2026-12-29,onion,Pune,Khed(Chakan),Other,Local,1000,2000,1400
+2026-12-29,onion,Pune,Pune(Moshi),Local,Local,700,2000,1350
+2026-12-29,onion,Pune,Pune(Pimpri),Local,Local,1800,2200,2000
+2026-12-29,onion,Sangli,"Sangli(Phale, Bhajipala Market)",Local,Local,700,2500,1600
+2026-12-29,onion,Satara,APMC Karad,Halva,Local,1000,4000,4000
+2026-12-29,onion,Satara,APMC Satara,Other,Local,1000,2600,1800
+2026-12-29,onion,Satara,APMC Vai,Local,Local,1500,3000,2450
+2026-12-29,onion,Solapur,APMC Solapur,Red,Local,200,3500,1850
+2026-12-29,soybean,Ahilyanagar,APMC Jamkhed,Yellow,FAQ,6600,7400,7000
+2026-12-29,soybean,Ahilyanagar,APMC Rahata,Other,Local,7300,7300,7300
+2026-12-29,soybean,Ahilyanagar,APMC Shevgaon,Yellow,FAQ,7100,7100,7100
+2026-12-29,soybean,Akola,APMC Akola,Yellow,FAQ,6450,7455,7395
+2026-12-29,soybean,Akola,APMC Murtizapur,Yellow,FAQ,7000,7450,7225
+2026-12-29,soybean,Akola,APMC Telhara,Yellow,FAQ,7000,7370,7250
+2026-12-29,soybean,Amarawati,APMC Amarawati,Other,Local,7150,7400,7275
+2026-12-29,soybean,Amarawati,APMC Daryapur,Yellow,FAQ,5750,7600,7350
+2026-12-29,soybean,Beed,APMC Gevrai,Yellow,FAQ,7351,7600,7475
+2026-12-29,soybean,Beed,APMC Kille Dharur,Yellow,FAQ,7400,7400,7400
+2026-12-29,soybean,Buldhana,APMC Chikali,Yellow,FAQ,6750,7700,7225
+2026-12-29,soybean,Buldhana,APMC Deoulgaon Raja,Yellow,FAQ,6500,7300,7250
+2026-12-29,soybean,Buldhana,APMC Mehekar,Other,Local,7000,7520,7350
+2026-12-29,soybean,Chandrapur,APMC  Rajura,Yellow,FAQ,7285,7285,7285
+2026-12-29,soybean,Chandrapur,APMC Chandrapur,Other,Local,7000,7280,7150
+2026-12-29,soybean,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,Local,7000,7250,7125
+2026-12-29,soybean,Chattrapati Sambhajinagar,APMC Paithan,Yellow,FAQ,7060,7060,7060
+2026-12-29,soybean,Chattrapati Sambhajinagar,APMC Sillod,Other,Local,7200,7200,7200
+2026-12-29,soybean,Dharashiv,APMC Bhoom,Yellow,FAQ,7000,7000,7000
+2026-12-29,soybean,Dharashiv,APMC Murum,Yellow,FAQ,6601,7360,7196
+2026-12-29,soybean,Dharashiv,APMC Tuljapur,Other,Local,7000,7550,7500
+2026-12-29,soybean,Dharashiv,APMC Umarga,Yellow,FAQ,7301,7450,7350
+2026-12-29,soybean,Hingoli,APMC Hingoli,Other,Local,7100,7500,7300
+2026-12-29,soybean,Hingoli,APMC Sengoan,Yellow,FAQ,7120,7500,7350
+2026-12-29,soybean,Hingoli,Hingoli(Kanegoan Naka),Yellow,FAQ,7200,7500,7350
+2026-12-29,soybean,Jalgaon,APMC Jalgaon,Other,Local,6900,7200,7100
+2026-12-29,soybean,Jalna,APMC Jalana,Yellow,FAQ,6600,7600,7400
+2026-12-29,soybean,Latur,APMC  Latur,Yellow,FAQ,7400,7661,7560
+2026-12-29,soybean,Latur,APMC Ahmedpur,Yellow,FAQ,7300,7576,7501
+2026-12-29,soybean,Latur,APMC Aurad Shahajani,Yellow,FAQ,7480,7600,7540
+2026-12-29,soybean,Latur,APMC Ausa,Yellow,FAQ,7001,7611,7532
+2026-12-29,soybean,Latur,APMC Chakur,Yellow,FAQ,7250,7428,7350
+2026-12-29,soybean,Latur,APMC Udgir,Other,Local,7555,7563,7559
+2026-12-29,soybean,Nagpur,APMC Katol,Yellow,FAQ,6450,7545,7050
+2026-12-29,soybean,Nagpur,APMC Nagpur,Other,Local,6500,7351,7138
+2026-12-29,soybean,Nagpur,APMC Umared,Yellow,FAQ,7000,7430,7220
+2026-12-29,soybean,Nanded,APMC Bhokar,Yellow,FAQ,7000,7525,7262
+2026-12-29,soybean,Nanded,APMC Naigaon,Yellow,FAQ,7200,7450,7300
+2026-12-29,soybean,Nanded,Naigaon(Kuntur),Yellow,FAQ,7000,7400,7200
+2026-12-29,soybean,Nashik,APMC Malegaon,Yellow,FAQ,6990,7240,7055
+2026-12-29,soybean,Nashik,APMC Nandgaon,Yellow,FAQ,6999,7378,7350
+2026-12-29,soybean,Nashik,Lasalgaon(Niphad),Other,Local,5000,7491,7450
+2026-12-29,soybean,Parbhani,APMC Jintur,Yellow,FAQ,7300,7575,7400
+2026-12-29,soybean,Parbhani,APMC Palam,Yellow,FAQ,7500,7500,7500
+2026-12-29,soybean,Pune,APMC Baramati,Yellow,FAQ,6000,7271,7200
+2026-12-29,soybean,Pune,APMC Shirur,Other,Local,7200,7400,7400
+2026-12-29,soybean,Sangli,APMC Tasgaon,Yellow,FAQ,6800,7200,7000
+2026-12-29,soybean,Solapur,APMC Barshi,Other,Local,7400,7500,7450
+2026-12-29,soybean,Solapur,APMC Solapur,Other,Local,6885,7530,7010
+2026-12-29,soybean,Wardha,APMC Ashti,Yellow,FAQ,7380,7380,7380
+2026-12-29,soybean,Wardha,APMC Pulgaon,Yellow,FAQ,7205,7435,7350
+2026-12-29,soybean,Wardha,APMC Wardha,Yellow,FAQ,7300,7515,7450
+2026-12-29,soybean,Wardha,Ashti(Karanja),Yellow,FAQ,7100,7360,7200
+2026-12-29,soybean,Washim,APMC Karanja,Other,Local,6955,7450,7270
+2026-12-29,soybean,Washim,APMC Malegaon(Washim),Other,Local,6800,7500,7350
+2026-12-29,soybean,Washim,APMC Risod,Other,Local,7010,7440,7220
+2026-12-29,soybean,Washim,"Krushna Krishi Bazar, Washim",Other,Local,6500,7500,7228
+2026-12-29,soybean,Yavatmal,APMC Babhulgaon,Yellow,FAQ,7001,7395,7201
+2026-12-29,soybean,Yavatmal,APMC Digras,Yellow,FAQ,7360,7530,7465
+2026-12-29,soybean,Yavatmal,APMC Ghatanji,Yellow,FAQ,7000,7330,7250
+2026-12-29,soybean,Yavatmal,APMC Kalamb,Yellow,FAQ,7000,7300,7150
+2026-12-29,soybean,Yavatmal,APMC Ner Parasopant,Yellow,FAQ,6900,7680,6960
+2026-12-29,soybean,Yavatmal,APMC Pusad,Other,Local,7050,7395,7290
+2026-12-29,soybean,Yavatmal,APMC Umarkhed,Yellow,FAQ,7000,7200,7100
+2026-12-29,soybean,Yavatmal,APMC Vani,Yellow,FAQ,7225,7395,7300
+2026-12-29,soybean,Yavatmal,APMC Yavatmal,Yellow,FAQ,6300,7465,6882
+2026-12-29,soybean,Yavatmal,KISAN MARKET YARD,Other,Local,7300,7480,7415
+2026-12-29,soybean,Yavatmal,"Mahesh Krushi Utpanna Bazar, Digras, Dist Yeotmal",Other,Local,7000,7300,7158
+2026-12-29,soybean,Yavatmal,"Shekari Krushi Khajgi Bazar, Arni, Dist Yavatmal",Yellow,Local,5100,7415,7200
+2026-12-29,soybean,Yavatmal,Umarked(Danki),Yellow,FAQ,7000,7200,7100
+2026-12-29,tur,Ahilyanagar,APMC Jamkhed,Other,FAQ,9000,9700,9350
+2026-12-29,tur,Ahilyanagar,APMC Karjat,Other,FAQ,9000,9800,9500
+2026-12-29,tur,Ahilyanagar,APMC Shevgaon,Other,FAQ,9100,9300,9100
+2026-12-29,tur,Ahilyanagar,Karjat(Rashin),Other,FAQ,9000,9800,9500
+2026-12-29,tur,Ahilyanagar,Shevgaon(Bodhegaon),Other,FAQ,9000,9500,9000
+2026-12-29,tur,Akola,APMC Akola,Other,FAQ,8500,10045,9300
+2026-12-29,tur,Akola,APMC Murtizapur,Other,FAQ,9000,9355,9180
+2026-12-29,tur,Akola,APMC Telhara,Other,FAQ,8600,8900,8750
+2026-12-29,tur,Amarawati,APMC Achalpur,Other,FAQ,8500,9700,9100
+2026-12-29,tur,Amarawati,APMC Amarawati,Other,FAQ,9300,9825,9562
+2026-12-29,tur,Amarawati,APMC Daryapur,Other,FAQ,8500,9440,9150
+2026-12-29,tur,Beed,APMC Gevrai,Other,FAQ,9000,9730,9365
+2026-12-29,tur,Buldhana,APMC Chikali,Other,FAQ,8700,9800,9250
+2026-12-29,tur,Buldhana,APMC Deoulgaon Raja,Other,FAQ,9100,9100,9100
+2026-12-29,tur,Buldhana,APMC Mehekar,Other,FAQ,8800,9300,9200
+2026-12-29,tur,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,FAQ,8500,9700,9100
+2026-12-29,tur,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,Non-FAQ,7000,8351,7676
+2026-12-29,tur,Chattrapati Sambhajinagar,APMC Paithan,Other,FAQ,8850,9390,9250
+2026-12-29,tur,Dharashiv,APMC Bhoom,Other,FAQ,9000,9000,9000
+2026-12-29,tur,Dharashiv,APMC Murum,Other,FAQ,8500,9766,9217
+2026-12-29,tur,Dharashiv,APMC Paranda,Other,FAQ,9600,9800,9700
+2026-12-29,tur,Dharashiv,APMC Tuljapur,Other,FAQ,9000,9500,9400
+2026-12-29,tur,Dharashiv,APMC Umarga,Other,FAQ,9470,9550,9500
+2026-12-29,tur,Dhule,APMC Dhule,Other,FAQ,8455,8775,8601
+2026-12-29,tur,Hingoli,APMC Hingoli,Other,FAQ,9100,10000,9550
+2026-12-29,tur,Hingoli,APMC Sengoan,Other,FAQ,9100,9500,9350
+2026-12-29,tur,Jalgaon,APMC Jalgaon,Other,FAQ,9300,9400,9300
+2026-12-29,tur,Jalgaon,APMC Jalgaon,Other,Non-FAQ,8000,8000,8000
+2026-12-29,tur,Jalna,APMC Jalana,Other,FAQ,9500,9728,9500
+2026-12-29,tur,Jalna,APMC Jalana,Other,Non-FAQ,7000,7000,7000
+2026-12-29,tur,Latur,APMC  Latur,Other,FAQ,9380,10134,9900
+2026-12-29,tur,Latur,APMC Ahmedpur,Other,FAQ,8450,9765,9107
+2026-12-29,tur,Latur,APMC Aurad Shahajani,Other,FAQ,9160,9661,9420
+2026-12-29,tur,Latur,APMC Ausa,Other,FAQ,9350,9701,9560
+2026-12-29,tur,Latur,APMC Chakur,Other,FAQ,9100,9400,9290
+2026-12-29,tur,Latur,APMC Udgir,Other,FAQ,9511,10221,9866
+2026-12-29,tur,Nagpur,APMC Katol,Other,FAQ,8450,9251,9050
+2026-12-29,tur,Nagpur,APMC Nagpur,Other,FAQ,8450,9365,9136
+2026-12-29,tur,Nagpur,APMC Nagpur,Other,Non-FAQ,8300,8449,8411
+2026-12-29,tur,Nanded,APMC Bhokar,Other,FAQ,8500,9000,8812
+2026-12-29,tur,Nashik,APMC Devala,Other,FAQ,8450,9205,8700
+2026-12-29,tur,Nashik,APMC Malegaon,Other,Non-FAQ,2250,8448,8445
+2026-12-29,tur,Nashik,APMC Nandgaon,Other,FAQ,8750,9295,9050
+2026-12-29,tur,Parbhani,APMC Jintur,Other,FAQ,9335,9335,9335
+2026-12-29,tur,Pune,APMC Shirur,Other,FAQ,9300,9300,9300
+2026-12-29,tur,Solapur,APMC Barshi,Other,FAQ,9800,9800,9800
+2026-12-29,tur,Solapur,APMC Dudhani,Other,FAQ,8500,9840,9231
+2026-12-29,tur,Solapur,APMC Dudhani,Other,Non-FAQ,8400,8400,8400
+2026-12-29,tur,Solapur,APMC Solapur,Other,FAQ,8600,9655,9000
+2026-12-29,tur,Solapur,Barshi(Vairag),Other,FAQ,8500,9751,8500
+2026-12-29,tur,Wardha,APMC Ashti,Other,FAQ,9280,9280,9280
+2026-12-29,tur,Wardha,APMC Wardha,Other,FAQ,8880,9250,9050
+2026-12-29,tur,Washim,APMC Karanja,Other,FAQ,8500,9855,9305
+2026-12-29,tur,Washim,APMC Risod,Other,FAQ,8765,9425,9100
+2026-12-29,tur,Washim,"Krushna Krishi Bazar, Washim",Other,Local,8500,10000,8700
+2026-12-29,tur,Yavatmal,APMC Digras,Other,FAQ,8970,9500,9385
+2026-12-29,tur,Yavatmal,APMC Ghatanji,Other,FAQ,8450,9500,9150
+2026-12-29,tur,Yavatmal,APMC Kalamb,Other,FAQ,8900,9200,9100
+2026-12-29,tur,Yavatmal,APMC Ner Parasopant,Other,FAQ,8600,8995,8660
+2026-12-29,tur,Yavatmal,APMC Vani,Other,Non-FAQ,7035,8400,8300
+2026-12-29,tur,Yavatmal,APMC Yavatmal,Other,FAQ,9400,9400,9400
+2026-12-29,tur,Yavatmal,KISAN MARKET YARD,Other,Local,8500,8995,8852
+2026-12-29,tur,Yavatmal,"Mahesh Krushi Utpanna Bazar, Digras, Dist Yeotmal",Other,Local,7900,9400,8859
+2026-12-29,tur,Yavatmal,"Shekari Krushi Khajgi Bazar, Arni, Dist Yavatmal",Other,Local,6901,9350,9100
