@@ -7,5 +7,7 @@ def g(u):
     except Exception as e: return "ERR "+str(e)
 g("/ApmcDetail/APMCPriceInformation")
 j=g("/Scripts/Utility/ArrivalPriceInfo.js")
-import sys
-print(len(j)); print(re.sub(r"[ \t]+"," ",j)[:15000])
+k=j.find("drpArrival", j.find("DataGridBind") if "DataGridBind" in j else 0)
+for m in re.finditer(r'url: *"(/ApmcDetail/[^"]+)"',j): print("U",re.sub(r"\s+"," ",j[max(0,m.start()-260):m.end()+160])) if "drp" in j[max(0,m.start()-500):m.start()] and ("Code" in j[m.start():m.end()+160]) else None
+A=json.loads(g("/ApmcDetail/GetApmcForArrivalPriceInfo")); print("N",len(A)); print("KEYS",A[0])
+print("LIST"," ; ".join(f"{a['ApmcCode']}={a['ApmcNameM']}" for a in A))
