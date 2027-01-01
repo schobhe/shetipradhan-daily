@@ -31,8 +31,8 @@ NAMES = {'जावळा-बाजार': 'जवळा बाजार', 'अ
          'मुंबई - कांदा बटाटा मार्केट': 'मुंबई कांदा बटाटा', 'अमरावती- फळ आणि भाजीपाला': 'अमरावती भाजीपाला', 'सांगली -फळे भाजीपाला': 'सांगली भाजीपाला'}   # MSAMB spelling -> usual spelling
 def short_market(m, code):   # sub-market first, its bajar samiti in brackets: 'जुन्नर -ओतूर' -> 'ओतूर (जुन्नर)'
     if m in NAMES: return NAMES[m]
-    p = [x.strip() for x in m.split('-') if x.strip()]
-    if len(p) > 1: return f"{' '.join(p[1:]).strip('() ')} ({p[0]})"
+    p = [x.strip() for x in m.replace('पिंपळगाव(ब)', 'पिंपळगाव').split('-') if x.strip()]
+    if len(p) > 1: return f"{' '.join(p[1:]).strip('() ')} ({NAMES.get(p[0], p[0])})"
     return p[0] + (' उपबाजार' if len(code) > 3 else '')
 _MR = ('शून्य एक दोन तीन चार पाच सहा सात आठ नऊ दहा अकरा बारा तेरा चौदा पंधरा सोळा सतरा अठरा एकोणीस वीस '
        'एकवीस बावीस तेवीस चोवीस पंचवीस सव्वीस सत्तावीस अठ्ठावीस एकोणतीस तीस एकतीस बत्तीस तेहेतीस चौतीस पस्तीस '

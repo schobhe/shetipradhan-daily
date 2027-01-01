@@ -52,7 +52,7 @@ for (com, code, var), h in hist.items():
 if left: print('left out, looks like wrong entries:', '; '.join(left), file=sys.stderr)
 by = collections.defaultdict(list)
 for (com, code), x in best.items(): by[com].append(x)
-ROWS = 8
+ROWS = 7
 def pick(xs):   # the busiest markets, but at most 3 from one district, so that every part of the region is seen
     xs = sorted(xs, key=lambda x: -x['arrival']); out, n = [], collections.Counter()
     for x in xs:
@@ -64,7 +64,7 @@ fresh = collections.defaultdict(list)
 for (com, code), x in best.items():
     if com in FRESH: fresh[code].append((com, x))
 fc = max(fresh, key=lambda c: (min(len(fresh[c]), 9), sum(x['arrival'] for _, x in fresh[c])), default=None)
-FR = sorted(fresh[fc], key=lambda y: (y[0] not in ('संत्री', 'मोसंबी'), -y[1]['arrival']))[:9] if fc and len(fresh[fc]) >= 5 else []
+FR = sorted(fresh[fc], key=lambda y: (y[0] not in ('संत्री', 'मोसंबी'), -y[1]['arrival']))[:8] if fc and len(fresh[fc]) >= 5 else []
 SHOWN = {x['code'] for s in SC for x in s['rows']} | ({fc} if FR else set())
 # headline: the biggest move among the 3 busiest markets of the region's 3 main crops (jowar, wheat and the like move with the grade sold)
 cand = [(s['crop'], x) for s in SC if s['crop'] in CROPS[:3] for x in s['rows'][:3] if x['pct'] is not None and abs(x['pct']) >= 0.5]
@@ -121,55 +121,65 @@ def board(t):
     d.text((56, 1616), 'प्रत्येक बाजाराचा स्वतःचा भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(34, True), fill=(205, 205, 210), anchor='lm')
     return im
 H_ = L.H
-def page(prog):   # every screen: region name in a full-width band of the region's colour (Santy, 1 Jan 2027), date in the header
-    im, d = base(prog, day)
-    d.rounded_rectangle([40, 322, 1040, 426], 26, fill=COLOR, outline=YEL, width=4); s = NAME + ' बाजारभाव'
-    d.text((540, 373), s, font=fit(d, s, 80, 930), fill=WHITE, anchor='mm'); return im, d
-def head(d, im, t, title, ic, sub):
-    a = ease(t / 0.45); f = fit(d, title, 78, 760); d.text((60, 476), title, font=f, fill=mix(GOLD, BG, a), anchor='lm'); d.text((60, 549), sub, font=F(32), fill=MUTED, anchor='lm')
-    i = icon(ic, 126) if ic else None
-    if i: im.paste(i, (890, 436), i)
-def foot(d):
-    x = 60
-    for s, c in (('हिरवा = वाढ', UP), ('लाल = घट', DOWN), ('राखाडी = स्थिर', MUTED)):
-        d.rounded_rectangle([x, 1611, x + 34, 1619], 4, fill=c); d.text((x + 46, 1614), s, font=F(28, True), fill=c, anchor='lm'); x += 46 + d.textlength(s, font=F(28, True)) + 36
-    d.text((60, 1656), 'बदल: त्याच बाजाराच्या मागील दिवसाशी · स्रोत: MSAMB', font=F(28), fill=MUTED, anchor='lm')
+# Bright screens (1 Jan 2027): white ground, region colour on top, large dark text, so prices can be read on a small phone in sunlight.
+GOOD, BAD, FLAT, TXT, SOFT, LINE = (10, 128, 58), (200, 20, 40), (92, 104, 98), (16, 30, 22), (70, 86, 76), (214, 224, 217)
+tone = lambda a, b: GOOD if b > a else BAD if b < a else FLAT
+def page(prog):   # every screen: date and region name large on top (Santy, 1 Jan 2027)
+    im = Image.new('RGB', (W, H_), (255, 255, 255)); d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 452], fill=COLOR)
+    d.rounded_rectangle([60, 176, 1020, 183], 3, fill=mix(WHITE, COLOR, .35)); d.rounded_rectangle([60, 176, 60 + int(960 * prog), 183], 3, fill=YEL)
+    im.paste(LOGO_S, (56, 196), LOGO_S); d.text((196, 234), 'शेतीप्रधान', font=F(52, True), fill=YEL, anchor='lm'); d.text((196, 290), 'बाजारभाव', font=F(44, True), fill=WHITE, anchor='lm')
+    ds = dev(mrdate(day)); d.rounded_rectangle([472, 204, 1024, 318], 24, fill=YEL); d.text((748, 261), ds, font=fit(d, ds, 80, 512), fill=INK, anchor='mm')
+    d.text((540, 384), NAME, font=fit(d, NAME, 104, 960), fill=WHITE, anchor='mm'); return im, d
+def line(d, x, y, w, h, v):
+    if len(v) < 2: return
+    lo, g = min(v), (max(v) - min(v)) or 1; p = [(x + i * w / (len(v) - 1), y + h - (q - lo) / g * h) for i, q in enumerate(v)]
+    for k in range(1, len(p)):
+        c = tone(v[k - 1], v[k]); d.line([p[k - 1], p[k]], fill=c, width=7)
+        for a, b in (p[k - 1], p[k]): d.ellipse([a - 3.5, b - 3.5, a + 3.5, b + 3.5], fill=c)
+    a, b = p[-1]; c = tone(v[-2], v[-1]); d.ellipse([a - 10, b - 10, a + 10, b + 10], fill=c)
+def shrink(d, t, size, maxw, lo=24):
+    while size > lo and d.textlength(t, font=F(size)) > maxw: size -= 1
+    return F(size)
 def rows_scene(title, ic, sub, rows, msp=None, top=None):
     def fr(t, prog):
-        im, d = page(prog); head(d, im, t, title, ic, sub)
-        area = 1016 - (88 if msp else 0); rh = min(126, area // len(rows)); y = 570
-        for i, (a, b, x, pi) in enumerate(rows):
-            p = ease((t - 0.25 - i * 0.14) / 0.4)
+        im, d = page(prog); a = ease(t / .4); f = fit(d, title, 96, 560 if ic else 860); d.text((56, 524), title, font=f, fill=mix(TXT, WHITE, a), anchor='lm')
+        x0 = 56 + d.textlength(title, font=f) + 26; i = icon(ic, 128) if ic else None
+        if i: im.paste(i, (900, 458), i)
+        if ic: d.text((x0, 532), sub, font=shrink(d, sub, 36, 880 - x0), fill=SOFT, anchor='lm')
+        area = 990 - (92 if msp else 0); rh = min(142, area // len(rows)); y = 592
+        for k, (m, b, x, pi) in enumerate(rows):
+            p = ease((t - .2 - k * .12) / .35)
             if p > 0:
-                la = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(la); m = rh // 2
-                ld.rounded_rectangle([0, 4, 960, rh - 4], 22, fill=(255, 255, 255, 26)); ld.rounded_rectangle([0, 4, 12, rh - 4], 5, fill=move_col(x['spark'][-2], x['spark'][-1]) if len(x['spark']) > 1 else MUTED)
-                tx = 34
+                la = Image.new('RGB', (1000, rh), (255, 255, 255)); ld = ImageDraw.Draw(la); ld.rectangle([0, 0, 1000, 2], fill=LINE); c = rh // 2 + 1; tx = 16
                 if pi:
-                    pc = icon(pi, rh - 30); tx = rh + 20
-                    if pc: ld.rounded_rectangle([24, 10, rh, rh - 10], 18, fill=(240, 246, 236, 255)); la.alpha_composite(pc, (27, 15))
-                ld.text((tx, m - 20), a, font=fit(ld, a, 50, 470 - tx), fill=WHITE, anchor='lm'); ld.text((tx, m + 32), b, font=(lambda z: F(z))(next(z for z in range(29, 19, -1) if ld.textlength(b, font=F(z)) < 474 - tx or z == 20)), fill=MUTED, anchor='lm')
-                spark(ld, 482, m - 24, 100, 46, x['spark']); ld.text((800, m), '₹' + dev(inr(x['modal'])), font=F(60, True), fill=GOLD, anchor='rm'); change(ld, 826, m, x['pct'], 36)
-                la.putalpha(la.getchannel('A').point(lambda q: int(q * p))); im.paste(la, (60 + int(80 * (1 - p)), y), la)
+                    z = rh - 12; pc = icon(pi, z); tx = z + 18
+                    if pc: la.paste(pc, (4, 7), pc)
+                ld.text((tx, c - 19), m, font=fit(ld, m, 58, 430 - tx), fill=TXT, anchor='lm'); ld.text((tx, c + 36), b, font=shrink(ld, b, 32, 446 - tx), fill=SOFT, anchor='lm')
+                line(ld, 456, c - 24, 92, 48, x['spark']); ld.text((792, c), '₹' + dev(inr(x['modal'])), font=F(66, True), fill=TXT, anchor='rm'); q = x['pct']
+                if q is not None:
+                    col = FLAT if abs(q) < .05 else GOOD if q > 0 else BAD; ld.rounded_rectangle([812, c - 36, 996, c + 36], 16, fill=col)
+                    if abs(q) < .05: ld.text((904, c), 'स्थिर', font=F(40, True), fill=WHITE, anchor='mm')
+                    else: u = dev(f'{abs(q):g}') + '%'; w = ld.textlength(u, font=F(40, True)); tri(ld, 904 - (w + 36) / 2, c - 13, q > 0, WHITE, 26); ld.text((904 + (w + 36) / 2, c), u, font=F(40, True), fill=WHITE, anchor='rm')
+                im.paste(la, (40 + int(90 * (1 - p)), y), la.convert('L').point(lambda _: int(255 * p)))
             y += rh
         if msp:
-            n = sum(x['modal'] >= msp for _, _, x, _ in rows); d.rounded_rectangle([60, y + 8, 1020, y + 82], 22, fill=mix(WHITE, BG, 0.12))
-            d.text((90, y + 46), 'हमीभाव ₹' + dev(inr(msp)) + (' (मध्यम धागा)' if msp == 8267 else ''), font=F(36, True), fill=WHITE, anchor='lm')
-            s = f"{dev(n)} पैकी" if 0 else (f"{dev(len(rows))} पैकी {dev(n)} बाजार हमीभावाच्या वर"); d.text((992, y + 46), s, font=fit(d, s, 34, 480), fill=UP if n * 2 >= len(rows) else DOWN, anchor='rm')
-        foot(d); return im
+            n = sum(x['modal'] >= msp for _, _, x, _ in rows); d.rounded_rectangle([40, y + 8, 1040, y + 84], 20, fill=(232, 241, 234)); d.text((64, y + 47), 'हमीभाव ₹' + dev(inr(msp)) + (' (मध्यम धागा)' if msp == 8267 else ''), font=F(38, True), fill=TXT, anchor='lm')
+            z = f"{dev(len(rows))} पैकी {dev(n)} बाजार हमीभावाच्या वर"; d.text((1016, y + 47), z, font=fit(d, z, 36, 500), fill=GOOD if n * 2 >= len(rows) else BAD, anchor='rm')
+        d.text((56, 1632), 'हिरवा = वाढ, लाल = घट (त्याच बाजाराच्या मागील दिवसाशी). ₹/क्विंटल. स्रोत: MSAMB', font=F(28), fill=SOFT, anchor='lm'); return im
     return fr
 def outro(t, prog):
-    im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4)
-    ctext(d, 480, 'हे भाव ' + time_text(AS_H, AS_M), F(52, True), mix(GOLD, BG, a)); ctext(d, 546, 'बाजार समित्यांनी पाठवलेले', F(52, True), mix(GOLD, BG, a)); ctext(d, 622, 'काही बाजारांचे भाव त्यानंतर येतात', F(40), mix(MUTED, BG, a))
-    ctext(d, 740, 'माल विकण्यापूर्वी आपल्या बाजार', F(58, True), mix(WHITE, BG, a)); ctext(d, 814, 'समितीत आजचा भाव नक्की तपासा', F(58, True), mix(WHITE, BG, a))
-    ctext(d, 950, 'तुमच्या बाजारात भाव किती?', F(64, True), mix(WHITE, BG, b)); ctext(d, 1030, 'कमेंट करा', F(64, True), mix(WHITE, BG, b)); ctext(d, 1160, 'फॉलो करा @shetipradhan', F(66, True), mix(GOLD, BG, b))
-    for j, s in enumerate(('रोजचे बाजारभाव', 'शेतीच्या बातम्या', 'जल अभियांत्रिकी', 'नैसर्गिक संसाधन व्यवस्थापन')): ctext(d, 1262 + j * 70, s, F(44), mix(WHITE, BG, b))
+    im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4); T = lambda y, z, size, c, q: ctext(d, y, z, F(size, True), mix(c, WHITE, q))
+    T(510, 'माल विकण्यापूर्वी आपल्या बाजार', 62, TXT, a); T(590, 'समितीत आजचा भाव नक्की तपासा', 62, TXT, a); T(710, 'हे भाव ' + time_text(AS_H, AS_M) + ' आलेले आहेत.', 42, SOFT, a); T(766, 'काही बाजारांचे भाव त्यानंतर येतात.', 42, SOFT, a)
+    d.rounded_rectangle([60, 880, 1020, 1100], 36, fill=mix((232, 241, 234), WHITE, b)); T(900, 'तुमच्या बाजारात भाव किती?', 68, TXT, b); T(988, 'कमेंट करा', 68, GOOD, b)
+    d.rounded_rectangle([110, 1160, 970, 1284], 40, fill=mix(YEL, WHITE, b)); T(1172, 'फॉलो करा @shetipradhan', 66, INK, b)
+    for k, z in enumerate(('रोजचे बाजारभाव', 'शेतीच्या बातम्या', 'जल अभियांत्रिकी', 'नैसर्गिक संसाधन व्यवस्थापन')): T(1320 + k * 66, z, 44, SOFT, b)
     return im
 dur = lambda i, lo: max(lo, clips[i][1] + 0.7) if clips else lo
 sc = [(lambda t, p: board(t), dur(0, 4.5))]
 for i, s in enumerate(SC, 1):
-    rs = [(x['market'], ' · '.join(([] if x['district'] == x['market'] else [x['district'].replace('छत्रपती संभाजीनगर', 'छ. संभाजीनगर')]) + ([x['variety'][:14]] if x['variety'] and x['variety'] != 'लोकल' else []) + [f"₹{dev(inr(x['lo']))}–{dev(inr(x['hi']))}"]), x, None) for x in s['rows']]
-    sc.append((rows_scene(nm(s['crop']), s['crop'], f"₹/क्विंटल · {dev(s['all'])} पैकी {dev(len(rs))} मोठे बाजार" if s['all'] > len(rs) else f"₹/क्विंटल · {dev(len(rs))} बाजार", rs, MSP.get(s['crop'])), dur(i, 6.0)))
-if FR: sc.append((rows_scene(FR[0][1]['market'], None, 'बाजार समिती · भाज्या व फळे · ₹/क्विंटल', [(nm(c) if '(' not in c else 'हिरवी मिरची', f"₹{dev(inr(x['lo']))} ते {dev(inr(x['hi']))}", x, c) for c, x in FR]), dur(len(SC) + 1, 6.0)))
+    rs = [(x['market'], ', '.join(([] if x['district'] == x['market'] else [x['district'].replace('छत्रपती संभाजीनगर', 'छ. संभाजीनगर')]) + ([x['variety']] if x['variety'] and x['variety'] != 'लोकल' and len(x['variety']) < 8 else []) + [f"₹{dev(inr(x['lo']))}–{dev(inr(x['hi']))}"]), x, None) for x in s['rows']]
+    sc.append((rows_scene(nm(s['crop']), s['crop'], f"{dev(s['all'])} पैकी {dev(len(rs))} मोठे बाजार" if s['all'] > len(rs) else f"{dev(len(rs))} बाजार", rs, MSP.get(s['crop'])), dur(i, 6.0)))
+if FR: sc.append((rows_scene(FR[0][1]['market'] + ': भाज्या व फळे', None, '', [(nm(c) if '(' not in c else 'हिरवी मिरची', f"₹{dev(inr(x['lo']))} ते {dev(inr(x['hi']))}", x, c) for c, x in FR]), dur(len(SC) + 1, 6.0)))
 sc.append((outro, dur(len(sc), 4.0)))
 fd = os.path.join(OUT, 'frames'); os.makedirs(fd, exist_ok=True)
 for f in glob.glob(fd + '/*'): os.remove(f)
