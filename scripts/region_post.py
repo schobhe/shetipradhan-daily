@@ -17,7 +17,7 @@ REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover col
 # one female voice per region (Santy, 1 Jan 2027), always the same one, so viewers know their region by ear; Sarvam bulbul:v4-flash, Marathi
 VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'nashik': 'mrunal_mr_narration', 'pune': 'ritu_mr_narration', 'konkan': 'ishita_mr_conversational'}
 # regions that are really posted every day; only these are named to viewers. Add a region here on the day it starts.
-LIVE = ['marathwada', 'vidarbha']
+LIVE = ['nashik', 'pune', 'konkan', 'marathwada', 'vidarbha']
 # Viewers are told to remember their region's colour (Santy, 1 Jan 2027), so never change these. Each has an easy Marathi name and is clearly
 # different from the others; red, green and grey stay free for the prices and yellow for the date.
 HUE = {'marathwada': 'केशरी', 'vidarbha': 'निळा', 'nashik': 'गुलाबी', 'pune': 'जांभळा', 'konkan': 'मोरपंखी'}
