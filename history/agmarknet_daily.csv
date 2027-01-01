@@ -1756,3 +1756,148 @@ date,crop,district,market,variety,grade,min,max,modal
 2026-12-31,tur,Yavatmal,APMC Vani,Other,FAQ,9000,9300,9150
 2026-12-31,tur,Yavatmal,APMC Yavatmal,Other,FAQ,8500,9370,8935
 2026-12-31,tur,Yavatmal,"Mahesh Krushi Utpanna Bazar, Digras, Dist Yeotmal",Other,Local,7900,9300,8940
+2027-01-01,cotton,Akola,APMC Akola,Desi,Local,9550,9550,9550
+2027-01-01,cotton,Akola,Akola(Borgaon Manju),Desi,Local,9300,9650,9550
+2027-01-01,cotton,Beed,APMC Kille Dharur,Other,FAQ,9504,9556,9504
+2027-01-01,cotton,Hingoli,APMC Hingoli,Other,Local,9315,9500,9407
+2027-01-01,cotton,Nanded,Naigaon(Kuntur),Varalaxmi,FAQ,8900,9200,9100
+2027-01-01,cotton,Nandurbar,APMC Navapur,Other,Local,9000,9100,9009
+2027-01-01,onion,Ahilyanagar,APMC Parner,Red,Local,800,2800,2100
+2027-01-01,onion,Ahilyanagar,APMC Rahata,Other,Local,1000,2600,2000
+2027-01-01,onion,Ahilyanagar,APMC Sangamner,Red,Local,500,2651,1575
+2027-01-01,onion,Ahilyanagar,Karjat(Rashin),Local,Local,500,2200,1500
+2027-01-01,onion,Amarawati,Amrawati(Frui & Veg. Market),Red,Local,800,2400,1600
+2027-01-01,onion,Chandrapur,Chandrapur(Ganjwad),Other,Local,2000,2500,2200
+2027-01-01,onion,Chattrapati Sambhajinagar,APMC Gangapur,Red,Local,601,2327,1800
+2027-01-01,onion,Jalgaon,APMC Bhusaval,Red,Local,1000,1500,1200
+2027-01-01,onion,Kolhapur,APMC Kolhapur,Other,Local,700,3600,2300
+2027-01-01,onion,Mumbai,Mumbai-Onion & Potato Market,Other,Local,1200,2200,1700
+2027-01-01,onion,Nagpur,APMC Kamthi,Local,Local,2000,2500,2350
+2027-01-01,onion,Nashik,APMC Chandwad,Red,Local,250,2270,2030
+2027-01-01,onion,Nashik,APMC Devala,Red,Local,650,2130,1925
+2027-01-01,onion,Nashik,APMC Kalvan,Red,Local,1200,2190,1600
+2027-01-01,onion,Nashik,APMC Manmad,Red,Local,700,2050,1900
+2027-01-01,onion,Nashik,APMC Nampur,Red,Local,700,2300,1900
+2027-01-01,onion,Nashik,APMC Nandgaon,Red,Local,300,2001,1850
+2027-01-01,onion,Nashik,APMC Pimpalgaon Baswant,Pole,Local,700,2370,1880
+2027-01-01,onion,Nashik,APMC Satana,Red,Local,530,2235,1890
+2027-01-01,onion,Nashik,APMC Sinner,Red,Local,500,2145,2000
+2027-01-01,onion,Nashik,APMC Yeola,Red,Local,681,2170,1950
+2027-01-01,onion,Nashik,Lasalgaon(Niphad),Red,Local,800,2100,1970
+2027-01-01,onion,Nashik,Lasalgaon(Vinchur),Red,Local,900,2141,2025
+2027-01-01,onion,Nashik,Pimpalgaon Baswant(Saykheda),Red,Local,1271,2001,1940
+2027-01-01,onion,Pune,APMC Khed,Fursungi,Local,1000,2000,1500
+2027-01-01,onion,Pune,Khed(Chakan),Other,Local,1800,2400,2000
+2027-01-01,onion,Pune,Pune(Khadiki),Local,Local,1200,3000,2100
+2027-01-01,onion,Pune,Pune(Moshi),Local,Local,1000,2200,1600
+2027-01-01,onion,Pune,Pune(Pimpri),Local,Local,800,2200,1500
+2027-01-01,onion,Sangli,"Sangli(Phale, Bhajipala Market)",Local,Local,800,2800,1800
+2027-01-01,onion,Solapur,APMC Akluj,Other,Local,400,3100,2500
+2027-01-01,onion,Solapur,APMC Mangal Wedha,Local,Local,500,3100,2300
+2027-01-01,soybean,Ahilyanagar,APMC Jamkhed,Yellow,FAQ,6800,7500,7150
+2027-01-01,soybean,Ahilyanagar,APMC Rahata,Other,Local,7400,7500,7450
+2027-01-01,soybean,Akola,APMC Murtizapur,Yellow,FAQ,7000,7700,7350
+2027-01-01,soybean,Amarawati,APMC Amarawati,Other,Local,7150,7500,7325
+2027-01-01,soybean,Amarawati,APMC Dhamngaon-Railway,Yellow,FAQ,7200,7580,7560
+2027-01-01,soybean,Amarawati,APMC Varud,Yellow,FAQ,7150,7350,7223
+2027-01-01,soybean,Beed,APMC Ambejogai,Yellow,FAQ,7125,7620,7550
+2027-01-01,soybean,Beed,APMC Gevrai,Yellow,FAQ,7500,7850,7675
+2027-01-01,soybean,Beed,APMC Kille Dharur,Yellow,FAQ,7100,7650,7600
+2027-01-01,soybean,Buldhana,APMC Buldhana,Yellow,FAQ,7000,7400,7200
+2027-01-01,soybean,Buldhana,APMC Mehekar,Other,Local,7000,7765,7550
+2027-01-01,soybean,Buldhana,APMC Sindkhed Raja,Yellow,FAQ,6900,7500,7200
+2027-01-01,soybean,Buldhana,Jalgaon Jamod(Aasalgaon),Yellow,FAQ,7000,7400,7200
+2027-01-01,soybean,Chandrapur,APMC  Rajura,Yellow,FAQ,7585,7605,7595
+2027-01-01,soybean,Chandrapur,APMC Varora,Yellow,FAQ,7100,7100,7100
+2027-01-01,soybean,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,Local,7500,7500,7500
+2027-01-01,soybean,Chattrapati Sambhajinagar,APMC Gangapur,Yellow,FAQ,7150,7400,7314
+2027-01-01,soybean,Chattrapati Sambhajinagar,APMC Sillod,Other,Local,7200,7200,7200
+2027-01-01,soybean,Dharashiv,APMC Murum,Yellow,FAQ,6600,7520,7288
+2027-01-01,soybean,Dharashiv,APMC Tuljapur,Other,Local,7500,7650,7600
+2027-01-01,soybean,Hingoli,APMC Hingoli,Other,Local,6995,7550,7272
+2027-01-01,soybean,Hingoli,APMC Jawala-Bajar,Other,Local,7400,7600,7500
+2027-01-01,soybean,Hingoli,APMC Sengoan,Yellow,FAQ,7400,7700,7500
+2027-01-01,soybean,Jalgaon,APMC Jalgaon,Other,Local,6700,7325,7100
+2027-01-01,soybean,Jalgaon,APMC Pachora,Other,Local,7140,7495,7311
+2027-01-01,soybean,Jalna,APMC Mantha,Yellow,FAQ,7000,7500,7400
+2027-01-01,soybean,Latur,Latur(Murud),Yellow,FAQ,7500,7610,7550
+2027-01-01,soybean,Nagpur,APMC Katol,Yellow,FAQ,7560,7781,7600
+2027-01-01,soybean,Nagpur,APMC Nagpur,Other,Local,7250,7600,7512
+2027-01-01,soybean,Nagpur,APMC Savner,Yellow,FAQ,7200,7350,7300
+2027-01-01,soybean,Nanded,APMC Bhokar,Yellow,FAQ,7000,7600,7300
+2027-01-01,soybean,Nanded,APMC Dharmabad,Yellow,FAQ,7550,7700,7650
+2027-01-01,soybean,Nanded,APMC Loha,Other,Local,7501,7800,7761
+2027-01-01,soybean,Nanded,APMC Mukhed,Yellow,FAQ,7600,7825,7700
+2027-01-01,soybean,Nanded,APMC Naigaon,Yellow,FAQ,7400,7600,7500
+2027-01-01,soybean,Nanded,Naigaon(Kuntur),Yellow,FAQ,6700,7650,7300
+2027-01-01,soybean,Nandurbar,APMC Navapur,Other,Local,7200,7200,7200
+2027-01-01,soybean,Nashik,APMC Nandgaon,Yellow,FAQ,7444,7460,7444
+2027-01-01,soybean,Nashik,Lasalgaon(Niphad),Other,Local,7000,7826,7700
+2027-01-01,soybean,Parbhani,APMC Manwat,Yellow,FAQ,7629,7691,7650
+2027-01-01,soybean,Pune,APMC Shirur,Other,Local,6900,7100,7050
+2027-01-01,soybean,Sangli,APMC Tasgaon,Yellow,FAQ,7200,7400,7300
+2027-01-01,soybean,Solapur,APMC Solapur,Other,Local,7000,7700,7600
+2027-01-01,soybean,Wardha,APMC Ashti,Yellow,FAQ,7630,7630,7630
+2027-01-01,soybean,Wardha,APMC Hinganghat,Yellow,FAQ,6700,7700,7100
+2027-01-01,soybean,Wardha,APMC Pulgaon,Yellow,FAQ,7385,7735,7550
+2027-01-01,soybean,Wardha,Ashti(Karanja),Yellow,FAQ,7400,7650,7500
+2027-01-01,soybean,Washim,AGRICALTUR PRODUCE MARKET COMMITEE SUB YARD ANSING,Yellow,FAQ,7650,7800,7700
+2027-01-01,soybean,Washim,APMC Karanja,Other,Local,7100,7670,7400
+2027-01-01,soybean,Washim,APMC Mangrulpeer,Yellow,FAQ,6800,7840,7225
+2027-01-01,soybean,Washim,APMC Manora,Other,Local,7250,7701,7475
+2027-01-01,soybean,Washim,Agriculture Produce Market Committee Washim,Yellow,FAQ,7200,7800,7500
+2027-01-01,soybean,Yavatmal,APMC Babhulgaon,Yellow,FAQ,7201,7670,7451
+2027-01-01,soybean,Yavatmal,APMC Ghatanji,Yellow,FAQ,7000,7655,7450
+2027-01-01,soybean,Yavatmal,APMC Vani,Yellow,FAQ,7200,7600,7500
+2027-01-01,soybean,Yavatmal,APMC Yavatmal,Yellow,FAQ,6600,7655,7127
+2027-01-01,tur,Ahilyanagar,APMC Shevgaon,Other,FAQ,8800,9300,9300
+2027-01-01,tur,Ahilyanagar,Karjat(Rashin),Other,FAQ,9000,9500,9200
+2027-01-01,tur,Ahilyanagar,Shevgaon(Bodhegaon),Other,FAQ,9200,9300,9200
+2027-01-01,tur,Akola,APMC Murtizapur,Other,FAQ,9200,9750,9475
+2027-01-01,tur,Amarawati,APMC Amarawati,Other,FAQ,9350,9700,9525
+2027-01-01,tur,Amarawati,APMC Varud,Other,FAQ,8500,9200,8779
+2027-01-01,tur,Amarawati,APMC Varud,Other,Non-FAQ,8000,8425,8375
+2027-01-01,tur,Amarawati,Varud(Rajura Bazar),Other,FAQ,8700,9095,8990
+2027-01-01,tur,Amarawati,Varud(Rajura Bazar),Other,Non-FAQ,6500,8195,7710
+2027-01-01,tur,Beed,APMC Gevrai,Other,FAQ,8450,9879,9139
+2027-01-01,tur,Buldhana,APMC Buldhana,Other,FAQ,8500,9200,8850
+2027-01-01,tur,Buldhana,APMC Mehekar,Other,FAQ,8500,9165,9000
+2027-01-01,tur,Buldhana,Jalgaon Jamod(Aasalgaon),Other,FAQ,9000,9400,9200
+2027-01-01,tur,Chandrapur,APMC Chandrapur,Other,FAQ,8580,8695,8580
+2027-01-01,tur,Chattrapati Sambhajinagar,APMC Chattrapati Sambhajinagar,Other,FAQ,8450,9569,9000
+2027-01-01,tur,Chattrapati Sambhajinagar,APMC Gangapur,Other,FAQ,8900,8900,8900
+2027-01-01,tur,Chattrapati Sambhajinagar,APMC Gangapur,Other,Non-FAQ,8200,8200,8200
+2027-01-01,tur,Chattrapati Sambhajinagar,APMC Paithan,Other,FAQ,8900,9400,9201
+2027-01-01,tur,Chattrapati Sambhajinagar,APMC Sillod,Other,FAQ,9200,9400,9300
+2027-01-01,tur,Dharashiv,APMC Murum,Other,FAQ,8601,9771,9409
+2027-01-01,tur,Dharashiv,APMC Paranda,Other,FAQ,9500,9700,9650
+2027-01-01,tur,Dharashiv,APMC Tuljapur,Other,FAQ,9000,9500,9400
+2027-01-01,tur,Hingoli,APMC Sengoan,Other,FAQ,9100,9500,9300
+2027-01-01,tur,Jalgaon,APMC Jalgaon,Other,FAQ,8500,9315,9200
+2027-01-01,tur,Jalgaon,APMC Pachora,Other,FAQ,8450,9300,9000
+2027-01-01,tur,Jalgaon,APMC Pachora,Other,Non-FAQ,8000,8425,8211
+2027-01-01,tur,Jalgaon,APMC Parola,Other,Non-FAQ,7900,8240,7950
+2027-01-01,tur,Jalgaon,Jalgaon(Masawat),Other,FAQ,8600,9100,8750
+2027-01-01,tur,Jalna,APMC Mantha,Other,FAQ,9000,9500,9400
+2027-01-01,tur,Nagpur,APMC Katol,Other,FAQ,8450,9450,8750
+2027-01-01,tur,Nagpur,APMC Nagpur,Other,FAQ,8500,9751,9438
+2027-01-01,tur,Nagpur,APMC Savner,Other,FAQ,8450,9000,8600
+2027-01-01,tur,Nagpur,APMC Savner,Other,Non-FAQ,7400,8400,8000
+2027-01-01,tur,Nanded,APMC Dharmabad,Other,FAQ,9100,9460,9380
+2027-01-01,tur,Nanded,APMC Loha,Other,FAQ,9420,9691,9600
+2027-01-01,tur,Nanded,APMC Mukhed,Other,FAQ,9300,9500,9400
+2027-01-01,tur,Nashik,APMC Devala,Other,FAQ,8450,8880,8600
+2027-01-01,tur,Nashik,APMC Nandgaon,Other,FAQ,8450,9201,9150
+2027-01-01,tur,Nashik,Lasalgaon(Niphad),Other,FAQ,8976,8976,8976
+2027-01-01,tur,Parbhani,APMC Manwat,Other,FAQ,9000,9500,9400
+2027-01-01,tur,Solapur,APMC Solapur,Other,FAQ,8800,9400,9005
+2027-01-01,tur,Wardha,APMC Ashti,Other,FAQ,8730,8730,8730
+2027-01-01,tur,Wardha,APMC Hinganghat,Other,FAQ,9300,9810,9500
+2027-01-01,tur,Wardha,Sindi (Selu),Other,FAQ,8450,8955,8650
+2027-01-01,tur,Washim,APMC Karanja,Other,FAQ,9300,9705,9300
+2027-01-01,tur,Washim,APMC Mangrulpeer,Other,FAQ,8450,9200,8825
+2027-01-01,tur,Washim,APMC Manora,Other,FAQ,8600,9800,9200
+2027-01-01,tur,Washim,Agriculture Produce Market Committee Washim,Other,FAQ,8800,9600,9300
+2027-01-01,tur,Yavatmal,APMC Ghatanji,Other,FAQ,8450,9200,9150
+2027-01-01,tur,Yavatmal,APMC Vani,Other,FAQ,8500,9200,8850
+2027-01-01,tur,Yavatmal,APMC Yavatmal,Other,FAQ,8500,9620,9060
