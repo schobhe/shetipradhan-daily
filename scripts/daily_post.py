@@ -76,7 +76,7 @@ def crop_report(crop):
         prev = h[-2] if len(h) > 1 else None
         modal = int(cur['modal'])
         pct = round((modal - int(prev['modal'])) / int(prev['modal']) * 100, 1) if prev else None
-        items.append(dict(market=m, variety=cur['variety'], modal=modal, arrival=int(cur['arrival'] or 0), pct=pct,
+        items.append(dict(market=m, variety=cur['variety'], modal=modal, lo=int(cur['min'] or modal), hi=int(cur['max'] or modal), arrival=int(cur['arrival'] or 0), pct=pct,
                           same=bool(prev) and prev['variety'] == cur['variety'],
                           spark=[int(x['modal']) for x in h[-7:]]))
     items.sort(key=lambda r: -r['arrival'])
@@ -104,36 +104,49 @@ def hook_words():   # e.g. ('कांदा', 'घसरला!')
     if not HOOK_MOVED: return name, 'भाव स्थिर'
     return name, (('घसरला!', 'वाढला!') if HOOK_CROP in ('onion', 'cotton') else ('भाव घसरले!', 'भाव वाढले!'))[HOOK_UP]
 
-# District sections (Santy, 2026-12-18): Ahilyanagar and Pune, MSAMB district-wise view, all commodities.
-# One row per commodity (its busiest variety), priced per quintal, busiest first; the latest day up to the
-# report day with at least 5 such rows. A district with no data is left out; no file means no district scenes.
+# District sections (Santy, 2026-12-18; per market since 2027-01-01): Ahilyanagar and Pune. Never a district average: every price is
+# one bajar samiti's own, and its change and trend compare that market with itself (same variety and unit).
 DIST_ORDER = ['अहिल्यानगर', 'पुणे']
 DIST_ACCENT = {'अहिल्यानगर': (120, 200, 255), 'पुणे': (255, 170, 90)}
+def short_market(m, code):   # sub-market first, its bajar samiti in brackets: 'जुन्नर -ओतूर' -> 'ओतूर (जुन्नर)'
+    p = [x.strip() for x in m.replace('(अहमहदनगर)', '').replace('(', '').replace(')', '').split('-') if x.strip()]
+    if len(p) > 1: return f"{' '.join(p[1:])} ({p[0]})"
+    return p[0] + (' उपबाजार' if len(code) > 3 else '')   # two Kopargaon yards share one name: the 5-digit code is the sub-market
 def district_reports():
     if not A.districts or not os.path.exists(A.districts): return []
     try:
         drs = [r for r in csv.DictReader(open(A.districts, encoding='utf-8'))
-               if r['unit'] == 'क्विंटल' and r['modal'] and r['date'] <= REPORT and int(r['modal']) > 0]
+               if r['market'] and r['unit'] == 'क्विंटल' and r['modal'] and r['date'] <= REPORT and int(r['modal']) > 0]
     except Exception as e:
         print('district data unreadable, skipped:', e, file=sys.stderr); return []
     out = []
     for dist in DIST_ORDER:
         rs = [r for r in drs if r['district'] == dist]
-        by_date = {}
-        for r in rs: by_date.setdefault(r['date'], []).append(r)
+        by_date, hist = {}, {}
+        for r in sorted(rs, key=lambda r: r['date']):
+            by_date.setdefault(r['date'], []).append(r); hist.setdefault((r['code'], r['commodity'], r['variety']), []).append(r)
         days = [d for d in sorted(by_date) if len(by_date[d]) >= 5]
         if not days: continue
-        day = days[-1]; prev_day = days[-2] if len(days) > 1 else None
-        prev = {(r['commodity'], r['variety']): int(r['modal']) for r in by_date.get(prev_day, [])}
-        best = {}
-        for r in by_date[day]:
-            if r['commodity'] not in best or int(r['arrival'] or 0) > int(best[r['commodity']]['arrival'] or 0): best[r['commodity']] = r
-        items = []
-        for r in sorted(best.values(), key=lambda r: -int(r['arrival'] or 0))[:10]:
-            m = int(r['modal']); pm = prev.get((r['commodity'], r['variety']))
-            items.append(dict(name=r['commodity'], variety=r['variety'], modal=m, arrival=int(r['arrival'] or 0),
-                              pct=round((m - pm) / pm * 100, 1) if pm else None))
-        out.append(dict(district=dist, day=day, items=items))
+        day = days[-1]; best = {}
+        for r in by_date[day]:   # one row per market and commodity: its busiest variety that day
+            k = (r['commodity'], r['code'])
+            if k not in best or int(r['arrival'] or 0) > int(best[k]['arrival'] or 0): best[k] = r
+        crops = {}
+        for (com, code), r in best.items():
+            h = [int(x['modal']) for x in hist[(code, com, r['variety'])] if x['date'] <= day]
+            m = h[-1]; pct = round((m - h[-2]) / h[-2] * 100, 1) if len(h) > 1 else None
+            lo, hi = int(r['min'] or m), int(r['max'] or m)
+            # typing mistakes at the source (beetroot 1,800 -> 150): left out when the price is outside its own low-high range, or less than
+            # 40% or more than 2.5 times that market's own middle price of the days before
+            past = sorted(h[-7:-1]); mid = past[len(past) // 2] if past else m
+            if not lo <= m <= hi or not 0.4 <= m / mid <= 2.5:
+                print(f"left out, looks like a wrong entry: {r['market']} {com} {m} ({pct}%)", file=sys.stderr); continue
+            crops.setdefault(com, []).append(dict(market=short_market(r['market'], r['code']), variety=r['variety'], modal=m, lo=lo, hi=hi,
+                                                  arrival=int(r['arrival'] or 0), pct=pct, spark=h[-7:]))
+        items = [dict(name=com, markets=sorted(ms, key=lambda x: -x['arrival'])) for com, ms in crops.items()]
+        # crops sold in the most markets first (at most 5 count), then the busiest: that is where prices can be compared
+        items.sort(key=lambda c: (-min(5, len(c['markets'])), -sum(x['arrival'] for x in c['markets'])))
+        if items: out.append(dict(district=dist, day=day, items=items))
     return out
 DREP = district_reports()
 
@@ -184,7 +197,8 @@ def crop_line(c):
     if msp: s += f" हमीभावापेक्षा {'जास्त' if top['modal'] >= msp else 'कमी'}."
     return s
 def district_line(dr):
-    return f"{dr['district']} जिल्हा: " + ", ".join(f"{it['name']} {mrnum(it['modal'])}" for it in dr['items'][:4]) + " रुपये क्विंटल."
+    parts = [f"{c['name'].split(' (')[0]}: " + ', '.join(f"{x['market'].split(' (')[0]} {mrnum(x['modal'])}" for x in c['markets'][:n]) for c, n in zip(dr['items'], (3, 2))]
+    return f"{dr['district']} जिल्हा. " + ' रुपये. '.join(parts) + ' रुपये.'
 # The news comes first: 18-19 Dec opened on a "कांदा घसरला!" board and were skipped less (59-64% against 74-81%) and
 # reached about 10 times more people than the reels that opened on a logo or title. The date is spoken with the next card.
 def hook_line():
@@ -307,7 +321,7 @@ def hook_board(t):
         if q is None or abs(q) < 0.05: d.text((830, y0 + 63), '' if q is None else 'स्थिर', font=F(44, True), fill=MUTED, anchor='lm')
         else:
             col = UP if q > 0 else DOWN; tri(d, 828, y0 + 49, q > 0, col, 30); d.text((868, y0 + 63), dev(f'{abs(q):g}') + '%', font=F(46, True), fill=col, anchor='lm')
-    d.text((56, 1616), 'सरासरी भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='lm')
+    d.text((56, 1616), 'सर्वसाधारण भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='lm')
     return im
 def scene_hook(dur):
     return lambda t, prog: hook_board(t)
@@ -318,7 +332,7 @@ def scene_crop(c, dur):
         im, d = base(prog, c['day'])
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), name, font=F(110, True), fill=mix(accent, BG, a))
-        d.text((60, 474), 'सरासरी भाव ₹/क्विंटल', font=F(38), fill=MUTED)
+        d.text((60, 474), 'सर्वसाधारण भाव ₹/क्विंटल', font=F(38), fill=MUTED)
         ic = icon(c['crop'], 200)
         if ic: im.paste(ic, (806, 334), ic)
         y0, rh = 560, 150
@@ -331,8 +345,10 @@ def scene_crop(c, dur):
             ld.rounded_rectangle([0, 8, 12, rh - 8], 5, fill=move_col(r['spark'][-2], r['spark'][-1]) if len(r['spark']) > 1 else MUTED)
             ld.text((34, 20), r['market'], font=F(54, True), fill=WHITE)
             v = r['variety'] if r['variety'] != '---' else ''
-            if v: ld.text((34, 88), v[:22], font=F(30), fill=MUTED)
-            spark(ld, 400, 42, 120, 62, r['spark'])
+            rg = f"₹{dev(inr(r['lo']))} ते {dev(inr(r['hi']))}"; vt = (v[:22] + ' · ' + rg) if v else rg
+            if ld.textlength(vt, font=F(30)) > 500: vt = rg
+            ld.text((34, 90), vt, font=F(30), fill=MUTED)
+            spark(ld, 410, 24, 120, 56, r['spark'])
             price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(64, True))
             ld.text((790 - pw, 32), price, font=F(64, True), fill=GOLD)
             if r['pct'] is None or abs(r['pct']) < 0.05:
@@ -365,34 +381,45 @@ def scene_crop(c, dur):
 
 def scene_district(dr, dur):
     accent = DIST_ACCENT.get(dr['district'], GOLD)
+    rows, left = [], 12.0     # a crop heading, then its markets: each price is that bajar samiti's own
+    for c in dr['items']:
+        ms = c['markets'][:4 if not rows else 3]
+        if len(ms) < 2 and rows: continue
+        if left < 0.9 + len(ms): ms = ms[:int(left - 0.9)]
+        if len(ms) < 2 and rows: break
+        rows.append(('crop', c, len(c['markets']))); rows += [('market', x, None) for x in ms]; left -= 0.9 + len(ms)
     def fr(t, prog):
         im, d = base(prog, dr['day'])
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), dr['district'], font=F(100, True), fill=mix(accent, BG, a))
         nw = d.textlength(dr['district'], font=F(100, True))
         d.text((60 + nw + 24, 380 - 40 * (1 - a)), 'जिल्हा', font=F(56, True), fill=mix(WHITE, BG, a))
-        d.text((60, 474), 'जिल्ह्याचा सरासरी भाव ₹/क्विंटल', font=F(38), fill=MUTED)
-        y0, rh = 556, 102
-        stagger = min(0.16, (dur * 0.45) / max(1, len(dr['items'])))
-        for i, r in enumerate(dr['items']):
-            p = ease((t - 0.3 - i * stagger) / 0.4)
-            if p <= 0: continue
-            layer = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
-            ld.rounded_rectangle([0, 6, 960, rh - 6], 22, fill=(255, 255, 255, 26))
-            ld.rounded_rectangle([0, 6, 10, rh - 6], 5, fill=accent + (255,))
-            ic = icon(r['name'], 80)
-            if ic: ld.rounded_rectangle([24, 8, 112, rh - 8], 18, fill=(240, 246, 236, 255)); layer.alpha_composite(ic, (28, 11))
-            ld.text((130, 18), r['name'], font=F(48, True), fill=WHITE)
-            v = r['variety'] if r['variety'] not in ('---', '----', '') else ''
-            if v: ld.text((130 + ld.textlength(r['name'], font=F(48, True)) + 16, 34), v[:16], font=F(28), fill=MUTED)
-            # no day-on-day change here: the district figure mixes whichever markets reported that day,
-            # so a change would compare different sets of markets
-            price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(56, True))
-            ld.text((930 - pw, 16), price, font=F(56, True), fill=GOLD)
-            layer.putalpha(layer.getchannel('A').point(lambda q: int(q * p)))
-            im.paste(layer, (60 + int(80 * (1 - p)), y0 + i * rh), layer)
-        d.text((60, 1600), 'जिल्ह्यातील बाजार समित्यांचा मिळून सरासरी भाव (आवकेनुसार)', font=F(28), fill=MUTED)
-        d.text((60, 1640), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB), जिल्हा निहाय', font=F(28), fill=MUTED)
+        d.text((60, 474), 'प्रत्येक बाजार समितीचा स्वतःचा भाव ₹/क्विंटल', font=F(38), fill=MUTED)
+        y = 544; stagger = min(0.14, (dur * 0.45) / max(1, len(rows)))
+        for i, (kind, r, n) in enumerate(rows):
+            rh = 78 if kind == 'crop' else 86; p = ease((t - 0.3 - i * stagger) / 0.4)
+            if p > 0:
+                layer = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
+                if kind == 'crop':
+                    ic = icon(r['name'], 64)
+                    if ic: ld.rounded_rectangle([0, 8, 70, 76], 16, fill=(240, 246, 236, 255)); layer.alpha_composite(ic, (3, 10))
+                    ld.text((86, 40), r['name'], font=F(50, True), fill=accent, anchor='lm')
+                    ld.text((950, 42), dev(n) + ' बाजार', font=F(32), fill=MUTED, anchor='rm')
+                else:
+                    ld.rounded_rectangle([0, 4, 960, rh - 4], 20, fill=(255, 255, 255, 26))
+                    ld.rounded_rectangle([0, 4, 10, rh - 4], 5, fill=move_col(r['spark'][-2], r['spark'][-1]) if len(r['spark']) > 1 else MUTED)
+                    ld.text((30, 43), r['market'], font=fit(ld, r['market'], 44, 400), fill=WHITE, anchor='lm')
+                    spark(ld, 450, 20, 110, 46, r['spark'])
+                    ld.text((790, 44), '₹' + dev(inr(r['modal'])), font=F(54, True), fill=GOLD, anchor='rm')
+                    q = r['pct']
+                    if q is None or abs(q) < 0.05: ld.text((818, 44), '—' if q is None else '०%', font=F(36), fill=MUTED, anchor='lm')
+                    else:
+                        col = UP if q > 0 else DOWN; tri(ld, 812, 33, q > 0, col, 22); ld.text((842, 44), dev(f'{abs(q):g}') + '%', font=F(36, True), fill=col, anchor='lm')
+                layer.putalpha(layer.getchannel('A').point(lambda q: int(q * p)))
+                im.paste(layer, (60 + int(80 * (1 - p)), y), layer)
+            y += rh
+        d.text((60, 1606), 'बदल: त्याच बाजाराच्या मागील बाजार दिवसाशी तुलना', font=F(28), fill=MUTED)
+        d.text((60, 1642), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB), बाजार समिती निहाय', font=F(28), fill=MUTED)
         return im
     return fr
 
@@ -511,7 +538,7 @@ def bazarbhav_cover(path):
         else: put(x1 - 18, 1518, 'स्थिर' if q is not None else '', 36, WHITE, 'rm')
         put(xm, 1580, '₹' + dev(inr(r['modal'])), 98, YEL, 'mm', bw - 44)
         put(xm, 1653, r['market'] + ('' if c['day'] == POST_DATE else f" · {dev(mrday(c['day']))}"), 32, SOFT, 'mm', bw - 30)
-    s = 'सरासरी भाव ₹/क्विंटल · ' + time_text(AS_H, AS_M).replace(' वाजेपर्यंत', ' पर्यंत'); w = d.textlength(s, font=F(38, True))
+    s = 'सर्वसाधारण भाव ₹/क्विंटल · ' + time_text(AS_H, AS_M).replace(' वाजेपर्यंत', ' पर्यंत'); w = d.textlength(s, font=F(38, True))
     d.rounded_rectangle([540 - w / 2 - 26, 1690, 540 + w / 2 + 26, 1748], 29, fill=YEL); d.text((540, 1720), s, font=F(38, True), fill=INK, anchor='mm')
     im.save(path, quality=92)
 
@@ -539,7 +566,7 @@ yt_title = TITLE + " #Shorts"
 parts = [TITLE, f"🗓️ {mrdate(POST_DATE)} | कांदा, सोयाबीन, कापूस, तूर", ""]
 for c in REP:
     name, _, msp, note = CROPS[c['crop']]
-    parts.append(f"{EMO[c['crop']]} {name} (सरासरी भाव ₹/क्विंटल, {mrday(c['day'])}):")
+    parts.append(f"{EMO[c['crop']]} {name} (सर्वसाधारण भाव ₹/क्विंटल, {mrday(c['day'])}):")
     parts += [line(r) for r in c['items']]
     if msp:
         top = c['items'][0]; diff = round((top['modal'] - msp) / msp * 100)
@@ -553,15 +580,15 @@ parts += ["(कंसात: मागील बाजार दिवसाच�
           ""]
 parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
 ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
-def dline(it):
-    v = f" ({it['variety']})" if it['variety'] not in ('---', '----', '') else ''
-    return f"• {it['name']}{v}: ₹{inr(it['modal'])}"
+def dline(c):   # one crop, every market on its own
+    return f"• {c['name']}: " + ', '.join(f"{x['market']} ₹{inr(x['modal'])}" for x in c['markets'][:6])
 def district_parts(n):
     out = []
     for dr in DREP:
-        out.append(f"📍 {dr['district']} जिल्हा (सरासरी भाव ₹/क्विंटल, {mrday(dr['day'])}):")
-        out += [dline(it) for it in dr['items'][:n]]; out.append("")
-    return out
+        its = [c for c in dr['items'] if len(c['markets']) > 1][:n] or dr['items'][:n]
+        out.append(f"📍 {dr['district']} जिल्हा, बाजार समिती निहाय भाव (₹/क्विंटल, {mrday(dr['day'])}):")
+        out += [dline(c) for c in its]; out.append("")
+    return out if n else []
 # Standard Shetipradhan link block (Santy, 2026-12-18): short links; on YouTube these exact forms show as chips.
 # Never www., fb.com or the numeric Facebook id; nothing stuck right after a link.
 LINKS_YT = ("🔔 चॅनेल सबस्क्राइब करा: youtube.com/@shetipradhanofficial\n"
