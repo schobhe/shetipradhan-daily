@@ -251,11 +251,17 @@ def spark(d, x, y, w, h, vals):
         for px, py in (pts[i - 1], pts[i]): d.ellipse([px - 3, py - 3, px + 3, py + 3], fill=col)   # round joins
     d.ellipse([pts[-1][0] - 9, pts[-1][1] - 9, pts[-1][0] + 9, pts[-1][1] + 9], fill=col)
 
-HOOK_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'news')
-def icon(crop, box):
-    try: im = Image.open(os.path.join(HOOK_ICON, crop + '.png')).convert('RGBA')
-    except OSError: return None
-    k = box / max(im.size); return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+# Every item shows its own picture (Santy, 2027-01-01): assets/icons, made by make_icons.py; map.json = MSAMB name -> file.
+ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'icons')
+try: ICON_OF = json.load(open(os.path.join(ICONS, 'map.json'), encoding='utf-8'))
+except (OSError, ValueError): ICON_OF = {}
+_ic = {}
+def icon(key, box):   # key: crop id (onion, tur...) or the commodity's MSAMB name; None when there is no picture
+    k = (key, box)
+    if k not in _ic:
+        try: _ic[k] = Image.open(os.path.join(ICONS, ICON_OF.get(key, key) + '.png')).convert('RGBA').resize((box, box), Image.LANCZOS)
+        except OSError: _ic[k] = None
+    return _ic[k]
 def fit(d, s, size, maxw):
     while d.textlength(s, font=F(size, True)) > maxw: size -= 2
     return F(size, True)
@@ -285,14 +291,14 @@ def hook_board(t):
         d.rounded_rectangle([1000 - w - 122, 782, 1000, 890], 30, fill=WHITE); d.text((980, 836), s, font=F(84, True), fill=main, anchor='rm')
         tri(d, 1000 - w - 98, 812 + round(7 * math.sin(t * 6)), HOOK_UP, main, 48)
     if len(HOOK['spark']) > 1: d.text((84, 1106), 'मागील भाव ₹' + dev(inr(HOOK['spark'][-2])), font=F(46, True), fill=WHITE, anchor='lm')
-    ic = icon(HOOK_CROP, 190)
+    ic = icon(HOOK_CROP, 220)
     if ic: im.paste(ic, (900 - ic.width // 2, 1020 - ic.height // 2), ic)
     rest = [c for c in REP if c['crop'] != HOOK_CROP]
     lit = int((t - 1.2) / 0.9) if t >= 1.2 else -1                    # a highlight runs down the other crops
     for i, c in enumerate(rest):
         r = next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0]); y0 = 1172 + i * 136; on = i == lit
         d.rounded_rectangle([40, y0, 1040, y0 + 124], 26, fill=(62, 62, 68) if on else (36, 36, 40), outline=YEL if on else None, width=5)
-        ic = icon(c['crop'], 88)
+        ic = icon(c['crop'], 104)
         if ic: im.paste(ic, (104 - ic.width // 2, y0 + 62 - ic.height // 2), ic)
         d.text((172, y0 + 42), CROPS[c['crop']][0], font=F(58, True), fill=WHITE, anchor='lm')
         d.text((172, y0 + 96), r['market'] + ('' if c['day'] == POST_DATE else ' · ' + dev(mrday(c['day']))), font=F(34), fill=(205, 205, 210), anchor='lm')
@@ -313,6 +319,8 @@ def scene_crop(c, dur):
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), name, font=F(110, True), fill=mix(accent, BG, a))
         d.text((60, 474), 'सरासरी भाव ₹/क्विंटल', font=F(38), fill=MUTED)
+        ic = icon(c['crop'], 200)
+        if ic: im.paste(ic, (806, 334), ic)
         y0, rh = 560, 150
         stagger = min(0.22, (dur * 0.45) / max(1, len(c['items'])))
         for i, r in enumerate(c['items']):
@@ -372,9 +380,11 @@ def scene_district(dr, dur):
             layer = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
             ld.rounded_rectangle([0, 6, 960, rh - 6], 22, fill=(255, 255, 255, 26))
             ld.rounded_rectangle([0, 6, 10, rh - 6], 5, fill=accent + (255,))
-            ld.text((34, 18), r['name'], font=F(48, True), fill=WHITE)
+            ic = icon(r['name'], 80)
+            if ic: ld.rounded_rectangle([24, 8, 112, rh - 8], 18, fill=(240, 246, 236, 255)); layer.alpha_composite(ic, (28, 11))
+            ld.text((130, 18), r['name'], font=F(48, True), fill=WHITE)
             v = r['variety'] if r['variety'] not in ('---', '----', '') else ''
-            if v: ld.text((34 + ld.textlength(r['name'], font=F(48, True)) + 16, 34), v[:16], font=F(28), fill=MUTED)
+            if v: ld.text((130 + ld.textlength(r['name'], font=F(48, True)) + 16, 34), v[:16], font=F(28), fill=MUTED)
             # no day-on-day change here: the district figure mixes whichever markets reported that day,
             # so a change would compare different sets of markets
             price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(56, True))
