@@ -46,7 +46,7 @@ td.big{font-weight:800;font-size:18px}
 footer{color:var(--mut);font-size:14px;padding:26px 0 40px;border-top:1px solid var(--line);margin-top:26px}
 footer a{color:inherit}
 .err{color:var(--down)}
-@media(max-width:560px){th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}td.big{font-size:20px}.card{padding:14px}}
+@media(max-width:560px){th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}td.big{font-size:19px}.card{padding:12px}th,td{padding-left:3px;padding-right:3px}}
 </style>
 </head>
 <body>
@@ -61,7 +61,7 @@ footer a{color:inherit}
     <h2 class="on">कांदा</h2>
     <p class="sub">प्रमुख बाजार समित्यांचे सरासरी (मॉडल) भाव आणि मागील बाजार दिवसाच्या तुलनेत बदल.</p>
     <div class="grid">
-      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>बदल</th></tr></thead><tbody id="t-onion"></tbody></table></div></div>
+      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>कल</th><th>बदल</th></tr></thead><tbody id="t-onion"></tbody></table></div></div>
       <div class="card"><h3>सरासरी भावाचा कल</h3><div class="chart" id="c-onion"></div></div>
     </div>
   </section>
@@ -69,7 +69,7 @@ footer a{color:inherit}
     <h2 class="so">सोयाबीन</h2>
     <p class="sub">हमीभाव २०२६-२७: ₹५,७०८ प्रति क्विंटल. आलेखातील तुटक रेषेच्या वरचे भाव हमीभावापेक्षा जास्त आहेत.</p>
     <div class="grid">
-      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>बदल</th></tr></thead><tbody id="t-soybean"></tbody></table></div></div>
+      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>कल</th><th>बदल</th></tr></thead><tbody id="t-soybean"></tbody></table></div></div>
       <div class="card"><h3>सरासरी भावाचा कल, हमीभावासह</h3><div class="chart" id="c-soybean"></div></div>
     </div>
   </section>
@@ -77,7 +77,7 @@ footer a{color:inherit}
     <h2 class="co">कापूस</h2>
     <p class="sub">हमीभाव २०२६-२७: मध्यम धागा ₹८,२६७, लांब धागा ₹८,६६७ प्रति क्विंटल. आलेखात मध्यम धाग्याचा हमीभाव दाखवला आहे.</p>
     <div class="grid">
-      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>बदल</th></tr></thead><tbody id="t-cotton"></tbody></table></div></div>
+      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>कल</th><th>बदल</th></tr></thead><tbody id="t-cotton"></tbody></table></div></div>
       <div class="card"><h3>सरासरी भावाचा कल, हमीभावासह</h3><div class="chart" id="c-cotton"></div></div>
     </div>
   </section>
@@ -85,7 +85,7 @@ footer a{color:inherit}
     <h2 class="tu">तूर</h2>
     <p class="sub">हमीभाव २०२६-२७: ₹८,४५० प्रति क्विंटल.</p>
     <div class="grid">
-      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>बदल</th></tr></thead><tbody id="t-tur"></tbody></table></div></div>
+      <div class="card"><h3>आजचे भाव</h3><div class="scroll"><table><thead><tr><th>बाजार</th><th>आवक (क्विं.)</th><th>किमान</th><th>कमाल</th><th>सरासरी</th><th>कल</th><th>बदल</th></tr></thead><tbody id="t-tur"></tbody></table></div></div>
       <div class="card"><h3>सरासरी भावाचा कल, हमीभावासह</h3><div class="chart" id="c-tur"></div></div>
     </div>
   </section>
@@ -118,8 +118,19 @@ footer a{color:inherit}
     return Object.values(by).map((rs) => {
       rs.sort((a, b) => a.date.localeCompare(b.date));
       const cur = rs[rs.length - 1], prev = rs[rs.length - 2];
-      return {...cur, pct: prev ? Math.round((cur.modal - prev.modal) / prev.modal * 1000) / 10 : null};
+      return {...cur, spark: rs.slice(-7).map((r) => r.modal), pct: prev ? Math.round((cur.modal - prev.modal) / prev.modal * 1000) / 10 : null};
     }).sort((a, b) => b.arrival - a.arrival);
+  };
+  // green where the price rose, red where it fell, grey where it stayed the same
+  const sparkline = (v) => {
+    const W = 56, H = 28, P = 5, lo = Math.min(...v), rg = (Math.max(...v) - lo) || 1;
+    const s = svgEl('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true', style: 'vertical-align:middle'});
+    if (v.length < 2) return s;
+    const pt = v.map((y, i) => [P + i * (W - 2 * P) / (v.length - 1), H - P - (y - lo) / rg * (H - 2 * P)]);
+    const col = (i) => v[i] > v[i - 1] ? 'var(--up)' : v[i] < v[i - 1] ? 'var(--down)' : 'var(--mut)';
+    for (let i = 1; i < v.length; i++) s.append(svgEl('line', {x1: pt[i - 1][0], y1: pt[i - 1][1], x2: pt[i][0], y2: pt[i][1], 'stroke-width': 2.6, 'stroke-linecap': 'round', style: `stroke:${col(i)}`}));
+    s.append(svgEl('circle', {cx: pt.at(-1)[0], cy: pt.at(-1)[1], r: 3.6, style: `fill:${col(v.length - 1)}`}));
+    return s;
   };
   const table = (id, items) => {
     const tb = document.getElementById(id); tb.replaceChildren();
@@ -127,6 +138,7 @@ footer a{color:inherit}
       const tr = el('tr'); const c0 = el('td', {}, r.market);
       c0.append(el('small', {}, (r.variety && r.variety !== '---' ? r.variety + ' · ' : '') + shortDate(r.date)));
       tr.append(c0, el('td', {}, fmt(r.arrival)), el('td', {}, fmt(r.min)), el('td', {}, fmt(r.max)), el('td', {class: 'big'}, fmt(r.modal)));
+      const sp = el('td'); sp.append(sparkline(r.spark)); tr.append(sp);
       const ch = r.pct == null || r.pct === 0 ? el('td', {class: 'flat'}, r.pct == null ? '—' : '0%')
         : el('td', {class: r.pct > 0 ? 'up' : 'down'}, (r.pct > 0 ? '▲ ' : '▼ ') + Math.abs(r.pct) + '%');
       tr.append(ch); tb.append(tr);

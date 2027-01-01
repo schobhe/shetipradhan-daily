@@ -29,3 +29,4 @@ Daily reels, explainers and any other video use the same steps. Windsor is only 
 - After the follow line, say what the page offers: daily bajarbhav, news, and technical videos on water resources engineering and natural resource management (every video ends this way; Santy, 27 Dec 2026). Say and write "जल अभियांत्रिकी", not "जलसंपदा अभियांत्रिकी".
 - Facebook thumbnail: set automatically right after publishing with `meta_publish.py thumbnail VIDEO_ID COVER.jpg` (needs the Page token; Windsor has no thumbnail option).
 - Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <day month year> बाजारभाव` (year included). YouTube adds `#Shorts`; Instagram and Facebook captions open with it.
+- Trend lines follow the price (Santy, 1 Jan 2027): green where it rose, red where it fell, grey where it stayed the same, in the reel (`spark`) and on the page (`sparkline`). Never colour a trend line by crop or market.

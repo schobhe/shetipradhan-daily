@@ -22,7 +22,7 @@ LOGO = Image.open(os.path.join(SKILL, 'assets', 'logo.png')).convert('RGBA')
 W, H, FPS = 1080, 1920, 30
 BG, BG2 = (16, 48, 24), (30, 86, 40)
 GOLD, WHITE, MUTED = (247, 196, 38), (255, 255, 255), (196, 222, 194)
-UP, DOWN = (110, 226, 130), (255, 122, 108)
+UP, DOWN = (84, 240, 112), (255, 100, 86)
 # crop: (Marathi name, accent colour, MSP or None, MSP note)  — MSPs: kharif 2026-27 (CCEA, 13 May 2026)
 CROPS = {
     'onion':   ('कांदा',   (232, 96, 150), None, None),
@@ -236,11 +236,17 @@ def ctext(d, y, s, font, fill):
     d.text(((W - d.textlength(s, font=font)) / 2, y), s, font=font, fill=fill)
 def tri(d, x, y, up, col, s=24):
     d.polygon([(x, y + s), (x + s, y + s), (x + s / 2, y)] if up else [(x, y), (x + s, y), (x + s / 2, y + s)], fill=col)
-def spark(d, x, y, w, h, vals, col):
+def move_col(a, b): return UP if b > a else DOWN if b < a else MUTED
+def spark(d, x, y, w, h, vals):
+    """Trend line coloured by price (Santy, 2027-01-01): each part green where the price rose, red where it fell, grey where
+    it stayed the same. The last part and the end dot are always the same colour as the day's change shown beside the price."""
     if len(vals) < 2: return
     lo, hi = min(vals), max(vals); rng = (hi - lo) or 1
     pts = [(x + i * w / (len(vals) - 1), y + h - (v - lo) / rng * h) for i, v in enumerate(vals)]
-    d.line(pts, fill=col, width=4, joint='curve'); d.ellipse([pts[-1][0] - 6, pts[-1][1] - 6, pts[-1][0] + 6, pts[-1][1] + 6], fill=col)
+    for i in range(1, len(pts)):
+        col = move_col(vals[i - 1], vals[i]); d.line([pts[i - 1], pts[i]], fill=col, width=6)
+        for px, py in (pts[i - 1], pts[i]): d.ellipse([px - 3, py - 3, px + 3, py + 3], fill=col)   # round joins
+    d.ellipse([pts[-1][0] - 9, pts[-1][1] - 9, pts[-1][0] + 9, pts[-1][1] + 9], fill=col)
 
 HOOK_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'news')
 def icon(crop, box):
@@ -312,11 +318,11 @@ def scene_crop(c, dur):
             if p <= 0: continue
             layer = Image.new('RGBA', (960, rh), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
             ld.rounded_rectangle([0, 8, 960, rh - 8], 26, fill=(255, 255, 255, 26))
-            ld.rounded_rectangle([0, 8, 10, rh - 8], 5, fill=accent + (255,))
+            ld.rounded_rectangle([0, 8, 12, rh - 8], 5, fill=move_col(r['spark'][-2], r['spark'][-1]) if len(r['spark']) > 1 else MUTED)
             ld.text((34, 20), r['market'], font=F(54, True), fill=WHITE)
             v = r['variety'] if r['variety'] != '---' else ''
             if v: ld.text((34, 88), v[:22], font=F(30), fill=MUTED)
-            spark(ld, 400, 42, 120, 62, r['spark'], accent + (255,))
+            spark(ld, 400, 42, 120, 62, r['spark'])
             price = '₹' + dev(inr(r['modal'])); pw = ld.textlength(price, font=F(64, True))
             ld.text((790 - pw, 32), price, font=F(64, True), fill=GOLD)
             if r['pct'] is None or abs(r['pct']) < 0.05:
@@ -338,8 +344,12 @@ def scene_crop(c, dur):
                 tag = f"{c['items'][0]['market']}: {dev(abs(diff))}% {'जास्त' if diff >= 0 else 'कमी'}"
                 tw = d.textlength(tag, font=F(36, True))
                 d.text((988 - tw, yb + 22), tag, font=F(36, True), fill=mix(UP if diff >= 0 else DOWN, BG, p))
-        d.text((60, 1600), 'बदल: मागील बाजार दिवसाच्या तुलनेत · रेषा: ७ दिवसांचा कल', font=F(28), fill=MUTED)
-        d.text((60, 1640), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
+        d.text((60, 1618), 'बदल: मागील बाजार दिवसाच्या तुलनेत · रेषा: मागील ७ बाजार दिवस', font=F(28), fill=MUTED)
+        x = 60
+        for s, col in (('हिरवा = भाव वाढला', UP), ('लाल = भाव घसरला', DOWN), ('राखाडी = स्थिर', MUTED)):   # key for the line colours
+            d.rounded_rectangle([x, 1597, x + 34, 1605], 4, fill=col); d.text((x + 46, 1580), s, font=F(30, True), fill=col)
+            x += 46 + d.textlength(s, font=F(30, True)) + 40
+        d.text((60, 1650), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
         return im
     return fr
 
