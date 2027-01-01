@@ -123,14 +123,14 @@ add('chavli_seed', 'चवळी बी', seeds('#ead7ad', 'bean')); add('val', 
 add('soybean', 'सोयाबिन', seeds('#e8cf86', 'round')); add('til', 'तील', small('#efe3c4', 4.6, .62)); add('mustard', 'मोहरी|सरसव', small('#7a4a24', 4.4)); add('safflower', 'करडई', seeds('#f0ebe0', 'oval'))
 # --- grain
 add('wheat', 'गहू|खपली', ear('#dda23a', 'wheat')); add('jowar', 'ज्वारी', ear('#efe0b0', 'jowar')); add('bajra', 'बाजरी', ear('#a9a878', 'bajra'))
-add('rice', 'तांदूळ', seeds('#f4f1e6', 'grain')); add('nachni', 'नाचणी/ नागली', small('#8a3b26')); add('bhagar', 'भगर', small('#f3ecd6', 4.4)); add('rajgira', 'राजगिरा', small('#e8d3a0', 3.9))
+add('rice', 'तांदूळ', seeds('#e2d3a6', 'grain')); add('nachni', 'नाचणी/ नागली', small('#8a3b26')); add('bhagar', 'भगर', small('#e6d8ae', 4.4)); add('rajgira', 'राजगिरा', small('#e8d3a0', 3.9))
 # --- cash crops
 COT = line('M50 98V72', '#7a5a34', 5) + ''.join(leaf(50, 78, 42, 10, a, '#8a6338') for a in (-88, 88, -128, 128)) + ''.join(el(x, y, r, r, '#f7f8fb', lo=-.14) for x, y, r in ((33, 50, 20), (67, 50, 20), (50, 32, 20), (50, 60, 20), (40, 40, 15), (62, 38, 15)))
 add('cotton', 'कापूस', COT)
 add('sugarcane', 'उस', ''.join(f'<g transform="rotate({a} 50 98)">' + line('M50 92V14', '#7f9a3a', 12) + line('M48 92V14', '#a8c25a', 5) + ''.join(line(f'M44 {y}H56', '#5f7428', 2.6) for y in (30, 48, 66, 82)) + leaf(50, 16, 24, 5, 30, '#4f9a3a') + leaf(50, 16, 24, 5, -30, '#4f9a3a') + '</g>' for a in (-20, 20, 0)))
 add('gul', 'गुळ', path('M14 56 L50 40 L88 54 L88 78 L52 94 L14 80Z', '#b46a20') + path('M14 56 L50 40 L88 54 L52 70Z', '#e0a04a', hi=.25, lo=-.1) + path('M34 36 L54 27 L74 35 L74 47 L54 56 L34 48Z', '#a85f1c') + path('M34 36 L54 27 L74 35 L54 44Z', '#e5aa58', hi=.25, lo=-.1))
 add('sugar', 'साखर', ''.join(path(f'M{x} {y} l17 -8 l17 8 v17 l-17 8 l-17 -8Z', '#e6ebf2', lo=-.12) + path(f'M{x} {y} l17 -8 l17 8 l-17 8Z', '#ffffff', lo=-.03) for x, y in ((14, 62), (52, 62), (33, 34))))
-add('sabudana', 'साबुदाणा', small('#f6f6f2', 6.4)); add('kadba', 'कडबा', ''.join(line(f'M{50+a*.25:.0f} 94 L{50+a} 10', c, 5) for a, c in zip((-36, -27, -18, -9, 0, 9, 18, 27, 36), ('#c9a850', '#dcc070', '#b9963e') * 3)) + '<rect x="33" y="56" width="34" height="9" rx="4" fill="#8a5a2a"/>')
+add('sabudana', 'साबुदाणा', small('#dfe1e0', 6.4)); add('kadba', 'कडबा', ''.join(line(f'M{50+a*.25:.0f} 94 L{50+a} 10', c, 5) for a, c in zip((-36, -27, -18, -9, 0, 9, 18, 27, 36), ('#c9a850', '#dcc070', '#b9963e') * 3)) + '<rect x="33" y="56" width="34" height="9" rx="4" fill="#8a5a2a"/>')
 add('cocoon', 'रेशीम कोष', ''.join(el(x, y, 20, 13, '#f3ead0', r) for x, y, r in ((32, 66, -20), (66, 68, 24), (50, 42, 5))))
 # --- leafy
 add('spinach', 'पालक|चंदन बटवा|चाकवत', bunch('#2f8a35')); add('methi', 'मेथी भाजी|चिवचिव|हरभरा (भाजी)|तूर भाजी', bunch('#3f9a3a', 'tri')); add('coriander', 'कोथिंबिर|चवळी (पाला)|वाल भाजी', bunch('#45a53c', 'lobed')); add('dill', 'शेपू', bunch('#3a8f45', 'feather'))
