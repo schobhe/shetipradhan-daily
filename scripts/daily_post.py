@@ -11,9 +11,12 @@ ap.add_argument('prices'); ap.add_argument('out'); ap.add_argument('skill')
 ap.add_argument('--report-date', default=None, help='last market day to report (default: today in India; the job runs in the evening)')
 ap.add_argument('--voice', default='ritu_mr_narration'); ap.add_argument('--no-voice', action='store_true')
 ap.add_argument('--districts', default=None, help='district_prices.csv from fetch_districts.py (optional)')
+ap.add_argument('--source', choices=['msamb', 'agmarknet'], default='msamb', help='agmarknet = backup prices from agmarknet_prices.py on a day without MSAMB; the reel and captions then name Agmarknet')
 ap.add_argument('--as-of', default=None, help='HH:MM India time: the publish time; the reel says prices are in up to then (default: now)')
 ap.add_argument('--cover', choices=['news', 'photo'], default='news', help="news = the opening board; photo = Santy's market-yard picture")
 A = ap.parse_args()
+AGM = A.source == 'agmarknet'
+if AGM: A.districts = None   # the district prices are MSAMB's
 OUT, SKILL = A.out, A.skill
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(SKILL, 'scripts'))
@@ -321,7 +324,7 @@ def hook_board(t):
         if q is None or abs(q) < 0.05: d.text((830, y0 + 63), '' if q is None else 'स्थिर', font=F(44, True), fill=MUTED, anchor='lm')
         else:
             col = UP if q > 0 else DOWN; tri(d, 828, y0 + 49, q > 0, col, 30); d.text((868, y0 + 63), dev(f'{abs(q):g}') + '%', font=F(46, True), fill=col, anchor='lm')
-    d.text((56, 1616), 'सर्वसाधारण भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='lm')
+    d.text((56, 1616), 'सर्वसाधारण भाव ₹/क्विंटल · स्रोत: ' + ('Agmarknet' if AGM else 'MSAMB'), font=F(36, True), fill=(205, 205, 210), anchor='lm')
     return im
 def scene_hook(dur):
     return lambda t, prog: hook_board(t)
@@ -375,7 +378,7 @@ def scene_crop(c, dur):
         for s, col in (('हिरवा = भाव वाढला', UP), ('लाल = भाव घसरला', DOWN), ('राखाडी = स्थिर', MUTED)):   # key for the line colours
             d.rounded_rectangle([x, 1597, x + 34, 1605], 4, fill=col); d.text((x + 46, 1580), s, font=F(30, True), fill=col)
             x += 46 + d.textlength(s, font=F(30, True)) + 40
-        d.text((60, 1650), 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
+        d.text((60, 1650), 'स्रोत: Agmarknet, भारत सरकार' if AGM else 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (MSAMB)', font=F(28), fill=MUTED)
         return im
     return fr
 
@@ -578,7 +581,7 @@ parts += ["(कंसात: मागील बाजार दिवसाच�
           "✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.", "",
           "👇 तुमच्या बाजारात भाव किती? कमेंट करा.", "रोजचे बाजारभाव, बातम्या आणि जल अभियांत्रिकी व नैसर्गिक संसाधन व्यवस्थापनाच्या तांत्रिक व्हिडिओंसाठी फॉलो करा @shetipradhan",
           ""]
-parts += ["स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
+parts += ["स्रोत: Agmarknet, भारत सरकार (agmarknet.gov.in)" if AGM else "स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)", ""]
 ig_tags = "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी #मंडीभाव #onionprice #soybeanprice #cottonprice #turprice #mandibhav #maharashtra"
 def dline(c):   # one crop, every market on its own
     return f"• {c['name']}: " + ', '.join(f"{x['market']} ₹{inr(x['modal'])}" for x in c['markets'][:6])
@@ -605,7 +608,7 @@ while len(ig) > 2200 and DN > 0: DN -= 1; body, ig = build(DN)
 body_full, _ = build(10)   # YouTube and Facebook have room for every district line
 fb = body_full.replace("फॉलो करा @shetipradhan", "पेज फॉलो करा!") + LINKS_SOCIAL + "#शेतीप्रधान #बाजारभाव #कांदाभाव #सोयाबीनभाव #कापूसभाव #तूरभाव #महाराष्ट्र #शेतकरी"
 yt = body_full.replace("फॉलो करा @shetipradhan", "चॅनेल सबस्क्राइब करा!") + LINKS_YT + ig_tags
-json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, lines=LINES,
+json.dump(dict(date=POST_DATE, report_date=REPORT, voice=VOICE, source=A.source, lines=LINES,
                crops={c['crop']: c['day'] for c in REP},
                title=TITLE, instagram=ig[:2200], facebook=fb, yt_title=yt_title[:100], yt_description=yt[:4900],
                yt_tags=["शेतीप्रधान","बाजारभाव","कांदा भाव","सोयाबीन भाव","कापूस भाव","तूर भाव","onion price today","soybean price today","cotton price today","mandi bhav"]

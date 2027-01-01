@@ -5,6 +5,7 @@ Daily onion & soybean mandi price reels for शेतीप्रधान | She
 - `videos/<date>.mp4` / `.jpg` — the day's reel and cover, served publicly so Instagram, YouTube and Facebook can fetch them.
 - `scripts/fetch_prices.py` — fetches APMC prices from MSAMB (msamb.com) and merges them into a history CSV.
 - `scripts/fetch_agmarknet.py` — fetches the same crops' Maharashtra prices from data.gov.in (Agmarknet) into `history/agmarknet_daily.csv`, as a backup record. Uses the `DATA_GOV_IN_API_KEY` secret, or the public demo key.
+- `scripts/agmarknet_prices.py` — backup for a day when MSAMB is down or has no price for today: makes the reel's price file from the Agmarknet record (the same four crops); `daily_post.py --source agmarknet` then names Agmarknet on screen and in the captions and leaves out the district sections. Its output is never saved as `docs/prices.csv`.
 - `scripts/daily_post.py` — turns the CSV into the reel, cover and captions.
 - `assets/bazarbhav/thumb_base.png` — the fixed thumbnail (Santy's market-yard picture, date left blank); the script writes the date and the price boards.
 - `posted.txt` — one line per published day, with post IDs.

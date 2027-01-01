@@ -20,12 +20,13 @@ commit_push() {  # message, files...
 }
 
 # A: prices
-python3 -I scripts/fetch_prices.py docs/prices.csv "$RUN/prices.csv" || fail "MSAMB price fetch failed"
+MSAMB=ok
+python3 -I scripts/fetch_prices.py docs/prices.csv "$RUN/prices.csv" || { sleep 120; python3 -I scripts/fetch_prices.py docs/prices.csv "$RUN/prices.csv"; } || { echo "MSAMB price fetch failed twice"; MSAMB=down; rm -f "$RUN/prices.csv"; }
 AGM="$RUN/agmarknet_daily.csv"  # data.gov.in backup copy; never blocks the reel
 timeout 600 python3 -I scripts/fetch_agmarknet.py history/agmarknet_daily.csv "$AGM" || { echo "agmarknet fetch failed (skipped)"; rm -f "$AGM"; }
 DIST="$RUN/district_prices.csv"
-python3 -I scripts/fetch_districts.py docs/district_prices.csv "$DIST" || { echo "district fetch failed (reel without districts)"; rm -f "$DIST"; }
-python3 -I - "$RUN/prices.csv" docs/prices.csv "$DAY" <<'EOF' || fail "price checks failed"
+[ $MSAMB = ok ] && python3 -I scripts/fetch_districts.py docs/district_prices.csv "$DIST" || { echo "district fetch failed (reel without districts)"; rm -f "$DIST"; }
+[ $MSAMB = down ] || python3 -I - "$RUN/prices.csv" docs/prices.csv "$DAY" <<'EOF' || fail "price checks failed"
 import csv, sys, datetime
 new = list(csv.DictReader(open(sys.argv[1], encoding='utf-8'))); old = list(csv.DictReader(open(sys.argv[2], encoding='utf-8')))
 assert list(new[0].keys()) == ['date','crop','market','variety','arrival','min','max','modal'], 'header'
@@ -38,7 +39,7 @@ assert not bad, f'{len(bad)} prices out of range'
 print('price checks ok, latest', latest)
 EOF
 if [ "${PUBLISH:-}" = "true" ]; then
-  cp "$RUN/prices.csv" docs/prices.csv; [ -f "$DIST" ] && cp "$DIST" docs/district_prices.csv
+  [ $MSAMB = ok ] && cp "$RUN/prices.csv" docs/prices.csv; [ -f "$DIST" ] && cp "$DIST" docs/district_prices.csv
   [ -f "$AGM" ] && cp "$AGM" history/agmarknet_daily.csv
   commit_push "Prices $DAY" docs/prices.csv docs/district_prices.csv $([ -f history/agmarknet_daily.csv ] && echo history/agmarknet_daily.csv)
 fi
@@ -46,6 +47,12 @@ fi
 # B: reel
 if [ "${PUBLISH:-}" = "true" ] && grep -q "^$DAY " posted.txt; then say "$DAY already posted; nothing to do"; exit 0; fi
 DARGS=(); [ -f "$DIST" ] && DARGS=(--districts "$DIST")
+# Backup (Santy, 1 Jan 2027): MSAMB down, or up without any price for today -> Agmarknet, named as the source in the reel. docs/prices.csv stays MSAMB only.
+if [ $MSAMB = down ] || ! grep -q "^$DAY," "$RUN/prices.csv"; then
+  if [ -f "$AGM" ] && python3 -I scripts/agmarknet_prices.py "$AGM" docs/prices.csv "$RUN/prices_agm.csv" "$DAY"; then
+    say "using Agmarknet prices today"; mv "$RUN/prices_agm.csv" "$RUN/prices.csv"; DARGS=(--source agmarknet)
+  elif [ $MSAMB = down ]; then fail "MSAMB is down and Agmarknet has too few prices for $DAY"; fi
+fi
 python3 scripts/daily_post.py "$RUN/prices.csv" "$RUN/out" "$SKILL" --report-date "$DAY" --as-of "$ASOF" "${DARGS[@]}" \
   || fail "reel script failed"
 REPORTED=$(python3 -I -c "import json;print(json.load(open('$RUN/out/post.json'))['date'])")
