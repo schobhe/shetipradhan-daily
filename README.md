@@ -30,3 +30,4 @@ Daily reels, explainers and any other video use the same steps. Windsor is only 
 - Facebook thumbnail: set automatically right after publishing with `meta_publish.py thumbnail VIDEO_ID COVER.jpg` (needs the Page token; Windsor has no thumbnail option).
 - Title on every platform: `<emoji> <crop> भाव घसरले/वाढले! <market> ₹<price> | <day month year> बाजारभाव` (year included). YouTube adds `#Shorts`; Instagram and Facebook captions open with it.
 - Trend lines follow the price (Santy, 1 Jan 2027): green where it rose, red where it fell, grey where it stayed the same, in the reel (`spark`) and on the page (`sparkline`). Never colour a trend line by crop or market.
+- The date is large everywhere (Santy, 1 Jan 2027), because this is a daily series: a full-width yellow date band on the news board and thumbnail, and a yellow date box at the top of every other screen.

@@ -224,8 +224,11 @@ for y in range(H): _d.line([(0, y), (W, y)], fill=mix(BG2, BG, y / H))
 glow = Image.new('L', (W, H), 0); ImageDraw.Draw(glow).ellipse([-300, -500, W + 300, 700], fill=60)
 BGIMG = Image.composite(Image.new('RGB', (W, H), (60, 120, 60)), BGIMG, glow.filter(ImageFilter.GaussianBlur(160)))
 LOGO_S = LOGO.resize((124, 124), Image.LANCZOS)
-def base(progress):
+def base(progress, day=None):
     im = BGIMG.copy(); d = ImageDraw.Draw(im)
+    # Big date on every screen while the prices are read (Santy, 2027-01-01): the day the prices on this screen belong to.
+    ds = dev(mrdate(day or POST_DATE)); d.rounded_rectangle([520, 200, 1020, 308], 24, fill=(255, 214, 20))
+    d.text((770, 255), ds, font=fit(d, ds, 72, 456), fill=(12, 12, 14), anchor='mm')
     im.paste(LOGO_S, (60, 188), LOGO_S)
     d.text((200, 196), 'शेतीप्रधान', font=F(50, True), fill=GOLD)
     d.text((200, 256), 'रोजचे बाजारभाव', font=F(32), fill=MUTED)
@@ -263,42 +266,42 @@ def hook_board(t):
     lite = ((96, 236, 124) if HOOK_UP else (255, 92, 82)) if HOOK_MOVED else (255, 196, 70)
     YEL, INK = (255, 214, 20), (12, 12, 14)
     im = Image.new('RGB', (W, H), INK); d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, 400], fill=main); d.rectangle([0, 400, W, 412], fill=YEL)
-    lg = LOGO.resize((150, 150), Image.LANCZOS); im.paste(lg, (56, 226), lg)
-    d.text((228, 262), 'शेतीप्रधान', font=F(58, True), fill=YEL, anchor='lm'); d.text((228, 338), 'बाजारभाव', font=F(66, True), fill=WHITE, anchor='lm')
-    y, m, dd = map(int, POST_DATE.split('-'))
-    d.rounded_rectangle([724, 236, 1024, 368], 24, fill=YEL)
-    d.text((874, 280), dev(f'{dd} ') + MONTHS[m - 1], font=fit(d, dev(f'{dd} ') + MONTHS[m - 1], 58, 268), fill=INK, anchor='mm')
-    d.text((874, 336), dev(y), font=F(42, True), fill=INK, anchor='mm')
+    d.rectangle([0, 0, W, 490], fill=main)
+    lg = LOGO.resize((140, 140), Image.LANCZOS); im.paste(lg, (56, 244), lg)
+    d.text((216, 316), 'शेतीप्रधान', font=F(66, True), fill=YEL, anchor='lm')
+    d.text((1024, 316), 'बाजारभाव', font=F(92, True), fill=WHITE, anchor='rm')
+    # Big full-width date (Santy, 2027-01-01): the reel is a daily series, so viewers find a day by its cover in the profile grid.
+    ds = dev(mrdate(POST_DATE)); d.rounded_rectangle([40, 400, 1040, 562], 30, fill=YEL)
+    d.text((540, 480), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
     name, verb = hook_words()
-    f = fit(d, name + ' ' + verb, 190, 960)
-    d.text((56, 545), name, font=f, fill=WHITE, anchor='lm'); d.text((56 + d.textlength(name + ' ', font=f), 545), verb, font=f, fill=lite, anchor='lm')
+    f = fit(d, name + ' ' + verb, 142, 960)
+    d.text((56, 660), name, font=f, fill=WHITE, anchor='lm'); d.text((56 + d.textlength(name + ' ', font=f), 660), verb, font=f, fill=lite, anchor='lm')
     pulse = 1 + 0.05 * max(0.0, 1 - abs((t % 1.6) - 0.3) / 0.3)      # the price beats gently
-    d.rounded_rectangle([40, 672, 1040, 1080], 40, fill=main, outline=YEL, width=6)
-    d.text((84, 730), HOOK['market'], font=fit(d, HOOK['market'], 68, 640), fill=WHITE, anchor='lm')
-    d.text((84, 905), '₹' + dev(inr(HOOK['modal'])), font=F(int(224 * pulse), True), fill=YEL, anchor='lm')
+    d.rounded_rectangle([40, 760, 1040, 1150], 40, fill=main, outline=YEL, width=6)
+    d.text((84, 816), HOOK['market'], font=fit(d, HOOK['market'], 68, 640), fill=WHITE, anchor='lm')
+    d.text((84, 980), '₹' + dev(inr(HOOK['modal'])), font=F(int(214 * pulse), True), fill=YEL, anchor='lm')
     if HOOK_MOVED:
         s = dev(f"{abs(HOOK['pct']):g}") + '%'; w = d.textlength(s, font=F(84, True))
-        d.rounded_rectangle([1000 - w - 122, 696, 1000, 804], 30, fill=WHITE); d.text((980, 750), s, font=F(84, True), fill=main, anchor='rm')
-        tri(d, 1000 - w - 98, 726 + round(7 * math.sin(t * 6)), HOOK_UP, main, 48)
-    if len(HOOK['spark']) > 1: d.text((84, 1034), 'मागील भाव ₹' + dev(inr(HOOK['spark'][-2])), font=F(46, True), fill=WHITE, anchor='lm')
+        d.rounded_rectangle([1000 - w - 122, 782, 1000, 890], 30, fill=WHITE); d.text((980, 836), s, font=F(84, True), fill=main, anchor='rm')
+        tri(d, 1000 - w - 98, 812 + round(7 * math.sin(t * 6)), HOOK_UP, main, 48)
+    if len(HOOK['spark']) > 1: d.text((84, 1106), 'मागील भाव ₹' + dev(inr(HOOK['spark'][-2])), font=F(46, True), fill=WHITE, anchor='lm')
     ic = icon(HOOK_CROP, 190)
-    if ic: im.paste(ic, (900 - ic.width // 2, 945 - ic.height // 2), ic)
+    if ic: im.paste(ic, (900 - ic.width // 2, 1020 - ic.height // 2), ic)
     rest = [c for c in REP if c['crop'] != HOOK_CROP]
     lit = int((t - 1.2) / 0.9) if t >= 1.2 else -1                    # a highlight runs down the other crops
     for i, c in enumerate(rest):
-        r = next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0]); y0 = 1112 + i * 148; on = i == lit
-        d.rounded_rectangle([40, y0, 1040, y0 + 134], 26, fill=(62, 62, 68) if on else (36, 36, 40), outline=YEL if on else None, width=5)
+        r = next((r for r in c['items'] if r['market'] == PREF.get(c['crop'])), c['items'][0]); y0 = 1172 + i * 136; on = i == lit
+        d.rounded_rectangle([40, y0, 1040, y0 + 124], 26, fill=(62, 62, 68) if on else (36, 36, 40), outline=YEL if on else None, width=5)
         ic = icon(c['crop'], 88)
-        if ic: im.paste(ic, (104 - ic.width // 2, y0 + 67 - ic.height // 2), ic)
-        d.text((172, y0 + 46), CROPS[c['crop']][0], font=F(58, True), fill=WHITE, anchor='lm')
-        d.text((172, y0 + 102), r['market'] + ('' if c['day'] == POST_DATE else ' · ' + dev(mrday(c['day']))), font=F(34), fill=(205, 205, 210), anchor='lm')
-        d.text((800, y0 + 68), '₹' + dev(inr(r['modal'])), font=F(80, True), fill=YEL, anchor='rm')
+        if ic: im.paste(ic, (104 - ic.width // 2, y0 + 62 - ic.height // 2), ic)
+        d.text((172, y0 + 42), CROPS[c['crop']][0], font=F(58, True), fill=WHITE, anchor='lm')
+        d.text((172, y0 + 96), r['market'] + ('' if c['day'] == POST_DATE else ' · ' + dev(mrday(c['day']))), font=F(34), fill=(205, 205, 210), anchor='lm')
+        d.text((800, y0 + 63), '₹' + dev(inr(r['modal'])), font=F(80, True), fill=YEL, anchor='rm')
         q = r['pct']
-        if q is None or abs(q) < 0.05: d.text((830, y0 + 68), '' if q is None else 'स्थिर', font=F(44, True), fill=MUTED, anchor='lm')
+        if q is None or abs(q) < 0.05: d.text((830, y0 + 63), '' if q is None else 'स्थिर', font=F(44, True), fill=MUTED, anchor='lm')
         else:
-            col = UP if q > 0 else DOWN; tri(d, 828, y0 + 54, q > 0, col, 30); d.text((868, y0 + 68), dev(f'{abs(q):g}') + '%', font=F(46, True), fill=col, anchor='lm')
-    d.text((56, 1594), 'सरासरी भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='lm')
+            col = UP if q > 0 else DOWN; tri(d, 828, y0 + 49, q > 0, col, 30); d.text((868, y0 + 63), dev(f'{abs(q):g}') + '%', font=F(46, True), fill=col, anchor='lm')
+    d.text((56, 1616), 'सरासरी भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='lm')
     return im
 def scene_hook(dur):
     return lambda t, prog: hook_board(t)
@@ -306,11 +309,10 @@ def scene_hook(dur):
 def scene_crop(c, dur):
     name, accent, msp, note = CROPS[c['crop']]
     def fr(t, prog):
-        im, d = base(prog)
+        im, d = base(prog, c['day'])
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), name, font=F(110, True), fill=mix(accent, BG, a))
-        d.text((60, 470), dev(mrdate(c['day'])), font=F(42, True), fill=WHITE)
-        d.text((60 + d.textlength(dev(mrdate(c['day'])), font=F(42, True)) + 20, 478), "· सरासरी भाव ₹/क्विंटल", font=F(34), fill=MUTED)
+        d.text((60, 474), 'सरासरी भाव ₹/क्विंटल', font=F(38), fill=MUTED)
         y0, rh = 560, 150
         stagger = min(0.22, (dur * 0.45) / max(1, len(c['items'])))
         for i, r in enumerate(c['items']):
@@ -356,13 +358,12 @@ def scene_crop(c, dur):
 def scene_district(dr, dur):
     accent = DIST_ACCENT.get(dr['district'], GOLD)
     def fr(t, prog):
-        im, d = base(prog)
+        im, d = base(prog, dr['day'])
         a = ease(t / 0.45)
         d.text((60, 330 - 40 * (1 - a)), dr['district'], font=F(100, True), fill=mix(accent, BG, a))
         nw = d.textlength(dr['district'], font=F(100, True))
         d.text((60 + nw + 24, 380 - 40 * (1 - a)), 'जिल्हा', font=F(56, True), fill=mix(WHITE, BG, a))
-        d.text((60, 470), dev(mrdate(dr['day'])), font=F(42, True), fill=WHITE)
-        d.text((60 + d.textlength(dev(mrdate(dr['day'])), font=F(42, True)) + 20, 478), "· जिल्ह्याचा सरासरी भाव ₹/क्विंटल", font=F(34), fill=MUTED)
+        d.text((60, 474), 'जिल्ह्याचा सरासरी भाव ₹/क्विंटल', font=F(38), fill=MUTED)
         y0, rh = 556, 102
         stagger = min(0.16, (dur * 0.45) / max(1, len(dr['items'])))
         for i, r in enumerate(dr['items']):
