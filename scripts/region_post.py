@@ -26,7 +26,7 @@ MSP = {'सोयाबिन': 5708, 'कापूस': 8267, 'तूर': 8450
 MASC = {'कांदा', 'कापूस', 'गहू', 'मका', 'हरभरा', 'बटाटा', 'टोमॅटो', 'गुळ', 'तांदूळ'}
 FRESH = 'संत्री|मोसंबी|टोमॅटो|कांदा|बटाटा|वांगी|फ्लॉवर|कोबी|मिरची (हिरवी)|भेडी|पालक|मेथी भाजी|कोथिंबिर|काकडी|गाजर|मटार|पपई|पेरु|डाळींब|द्राक्ष|लसूण|आले|शेवगा|गवार'.split('|')
 ap = argparse.ArgumentParser(); ap.add_argument('region', choices=REGIONS); ap.add_argument('data'); ap.add_argument('out')
-ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--all-regions', action='store_true', help='test only: name all five regions'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', help='default: the region\'s own voice')
+ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--ground', choices=['light', 'white', 'dark'], default='light', help='page background: a light shade of the region colour (default), for comparison also white and dark'); ap.add_argument('--all-regions', action='store_true', help='test only: name all five regions'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', help='default: the region\'s own voice')
 A = ap.parse_args(); A.voice = A.voice or VOICES[A.region]; LIVE = list(REGIONS) if A.all_regions else LIVE; OUT = A.out; os.makedirs(OUT, exist_ok=True)
 NAME, DS, CROPS, COLOR = REGIONS[A.region]; DS, CROPS = DS.split('|'), CROPS.split('|')
 L.SUB[0] = 'रोजचे बाजारभाव'
@@ -145,8 +145,12 @@ H_ = L.H
 # Bright screens (1 Jan 2027): white ground, region colour on top, large dark text, so prices can be read on a small phone in sunlight.
 GOOD, BAD, FLAT, TXT, SOFT, LINE = (10, 128, 58), (200, 20, 40), (92, 104, 98), (16, 30, 22), (70, 86, 76), (214, 224, 217)
 tone = lambda a, b: GOOD if b > a else BAD if b < a else FLAT
+# The page is a light shade of the region's colour, so the whole screen belongs to the region, while prices stay dark on light (Santy asked, 1 Jan 2027).
+GROUND = (255, 255, 255) if A.ground == 'white' else mix(COLOR, WHITE, .13) if A.ground == 'light' else mix(COLOR, (0, 0, 0), .42)
+BOX = mix(COLOR, WHITE, .04) if A.ground == 'light' else (232, 241, 234) if A.ground == 'white' else mix(COLOR, (0, 0, 0), .7); LINE = mix(COLOR, WHITE, .32) if A.ground != 'white' else LINE
+if A.ground == 'dark': TXT, SOFT, GOOD, BAD, FLAT = WHITE, (222, 228, 236), (20, 150, 72), (226, 44, 60), (120, 130, 126)
 def page(prog):   # every screen: date and region name large on top (Santy, 1 Jan 2027)
-    im = Image.new('RGB', (W, H_), (255, 255, 255)); d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 452], fill=COLOR)
+    im = Image.new('RGB', (W, H_), GROUND); d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 452], fill=COLOR)
     d.rounded_rectangle([60, 176, 1020, 183], 3, fill=mix(WHITE, COLOR, .35)); d.rounded_rectangle([60, 176, 60 + int(960 * prog), 183], 3, fill=YEL)
     im.paste(LOGO_S, (56, 196), LOGO_S); d.text((196, 234), 'शेतीप्रधान', font=F(52, True), fill=YEL, anchor='lm'); d.text((196, 290), 'बाजारभाव', font=F(44, True), fill=WHITE, anchor='lm')
     ds = dev(mrdate(day)); d.rounded_rectangle([472, 204, 1024, 318], 24, fill=YEL); d.text((748, 261), ds, font=fit(d, ds, 80, 512), fill=INK, anchor='mm')
@@ -163,7 +167,7 @@ def shrink(d, t, size, maxw, lo=24):
     return F(size)
 def rows_scene(title, ic, sub, rows, msp=None, top=None):
     def fr(t, prog):
-        im, d = page(prog); a = ease(t / .4); f = fit(d, title, 96, 560 if ic else 860); d.text((56, 524), title, font=f, fill=mix(TXT, WHITE, a), anchor='lm')
+        im, d = page(prog); a = ease(t / .4); f = fit(d, title, 96, 560 if ic else 860); d.text((56, 524), title, font=f, fill=mix(TXT, GROUND, a), anchor='lm')
         x0 = 56 + d.textlength(title, font=f) + 26; i = icon(ic, 128) if ic else None
         if i: im.paste(i, (900, 458), i)
         if ic: d.text((x0, 532), sub, font=shrink(d, sub, 36, 880 - x0), fill=SOFT, anchor='lm')
@@ -171,7 +175,7 @@ def rows_scene(title, ic, sub, rows, msp=None, top=None):
         for k, (m, b, x, pi) in enumerate(rows):
             p = ease((t - .2 - k * .12) / .35)
             if p > 0:
-                la = Image.new('RGB', (1000, rh), (255, 255, 255)); ld = ImageDraw.Draw(la); ld.rectangle([0, 0, 1000, 2], fill=LINE); c = rh // 2 + 1; tx = 16
+                la = Image.new('RGB', (1000, rh), GROUND); ld = ImageDraw.Draw(la); ld.rectangle([0, 0, 1000, 2], fill=LINE); c = rh // 2 + 1; tx = 16
                 if pi:
                     z = rh - 12; pc = icon(pi, z); tx = z + 18
                     if pc: la.paste(pc, (4, 7), pc)
@@ -184,23 +188,23 @@ def rows_scene(title, ic, sub, rows, msp=None, top=None):
                 im.paste(la, (40 + int(90 * (1 - p)), y), la.convert('L').point(lambda _: int(255 * p)))
             y += rh
         if msp:
-            n = sum(x['modal'] >= msp for _, _, x, _ in rows); d.rounded_rectangle([40, y + 8, 1040, y + 84], 20, fill=(232, 241, 234)); d.text((64, y + 47), 'हमीभाव ₹' + dev(inr(msp)) + (' (मध्यम धागा)' if msp == 8267 else ''), font=F(38, True), fill=TXT, anchor='lm')
+            n = sum(x['modal'] >= msp for _, _, x, _ in rows); d.rounded_rectangle([40, y + 8, 1040, y + 84], 20, fill=BOX); d.text((64, y + 47), 'हमीभाव ₹' + dev(inr(msp)) + (' (मध्यम धागा)' if msp == 8267 else ''), font=F(38, True), fill=TXT, anchor='lm')
             z = f"{dev(len(rows))} पैकी {dev(n)} बाजार हमीभावाच्या वर"; d.text((1016, y + 47), z, font=fit(d, z, 36, 500), fill=GOOD if n * 2 >= len(rows) else BAD, anchor='rm')
         d.text((56, 1632), 'हिरवा = वाढ, लाल = घट (त्याच बाजाराच्या मागील दिवसाशी). ₹/क्विंटल. स्रोत: MSAMB', font=F(28), fill=SOFT, anchor='lm'); return im
     return fr
 def regions(t, prog):
-    im, d = page(prog); a = ease(t / .4); ctext(d, 478, 'तुमच्या विभागाचा रंग', F(76, True), mix(TXT, WHITE, a)); ctext(d, 568, 'लक्षात ठेवा!', F(76, True), mix(TXT, WHITE, a))
+    im, d = page(prog); a = ease(t / .4); ctext(d, 478, 'तुमच्या विभागाचा रंग', F(76, True), mix(TXT, GROUND, a)); ctext(d, 568, 'लक्षात ठेवा!', F(76, True), mix(TXT, GROUND, a))
     for k, r in enumerate(LIVE):
         p = ease((t - .3 - k * .4) / .4); y = 696 + k * 162; x = 60 - int(80 * (1 - p))
         if p <= 0: continue
-        d.rounded_rectangle([x, y, x + 960, y + 142], 30, fill=mix(REGIONS[r][3], WHITE, p), outline=YEL if r == A.region else None, width=9); nm_ = REGIONS[r][0]
+        d.rounded_rectangle([x, y, x + 960, y + 142], 30, fill=mix(REGIONS[r][3], GROUND, p), outline=YEL if r == A.region else None, width=9); nm_ = REGIONS[r][0]
         d.text((x + 40, y + 72), nm_, font=fit(d, nm_, 76, 560), fill=WHITE, anchor='lm'); d.text((x + 920, y + 72), HUE[r], font=F(64, True), fill=WHITE, anchor='rm')
-    ctext(d, 1516, 'रोज आपल्या विभागाचा व्हिडिओ पाहा', F(50, True), mix(TXT, WHITE, a)); ctext(d, 1584, '@shetipradhan', F(42, True), mix(SOFT, WHITE, a)); return im
+    ctext(d, 1516, 'रोज आपल्या विभागाचा व्हिडिओ पाहा', F(50, True), mix(TXT, GROUND, a)); ctext(d, 1584, '@shetipradhan', F(42, True), mix(SOFT, GROUND, a)); return im
 def outro(t, prog):
-    im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4); T = lambda y, z, size, c, q: ctext(d, y, z, F(size, True), mix(c, WHITE, q))
+    im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4); T = lambda y, z, size, c, q: ctext(d, y, z, F(size, True), mix(c, GROUND, q))
     T(510, 'माल विकण्यापूर्वी आपल्या बाजार', 62, TXT, a); T(590, 'समितीत आजचा भाव नक्की तपासा', 62, TXT, a); T(710, 'हे भाव ' + time_text(AS_H, AS_M) + ' आलेले आहेत.', 42, SOFT, a); T(766, 'काही बाजारांचे भाव त्यानंतर येतात.', 42, SOFT, a)
-    d.rounded_rectangle([60, 880, 1020, 1100], 36, fill=mix((232, 241, 234), WHITE, b)); T(900, 'तुमच्या बाजारात भाव किती?', 68, TXT, b); T(988, 'कमेंट करा', 68, GOOD, b)
-    d.rounded_rectangle([110, 1160, 970, 1284], 40, fill=mix(YEL, WHITE, b)); T(1172, 'फॉलो करा @shetipradhan', 66, INK, b)
+    d.rounded_rectangle([60, 880, 1020, 1100], 36, fill=mix(BOX, GROUND, b)); T(900, 'तुमच्या बाजारात भाव किती?', 68, TXT, b); T(988, 'कमेंट करा', 68, GOOD, b)
+    d.rounded_rectangle([110, 1160, 970, 1284], 40, fill=mix(YEL, GROUND, b)); T(1172, 'फॉलो करा @shetipradhan', 66, INK, b)
     for k, z in enumerate(('रोजचे बाजारभाव', 'शेतीच्या बातम्या', 'जल अभियांत्रिकी', 'नैसर्गिक संसाधन व्यवस्थापन')): T(1320 + k * 66, z, 44, SOFT, b)
     return im
 dur = lambda i, lo: max(lo, clips[i][1] + 0.7) if clips else lo
