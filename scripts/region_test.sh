@@ -4,6 +4,7 @@
 set -uo pipefail; cd "$(dirname "$0")/.."; RUN=${RUN_DIR:-/tmp/regions}; DAY=$(TZ=Asia/Kolkata date +%F); mkdir -p "$RUN" test
 case "$1" in
  prep) python3 -c "import numpy, scipy" 2>/dev/null || pip install --break-system-packages -q numpy scipy
+       git fetch -q --depth 1 origin market-data && git show FETCH_HEAD:all_markets.csv > "$RUN/early.csv" && [ -s "$RUN/early.csv" ] && cp "$RUN/early.csv" docs/all_markets.csv   # prices collected through the day
        python3 -I scripts/fetch_markets.py docs/all_markets.csv "$RUN/all.csv" && cp "$RUN/all.csv" docs/all_markets.csv ;;
  make) M=$(( 10#$(TZ=Asia/Kolkata date +%M) / 5 * 5 )); AS=$(TZ=Asia/Kolkata date +%H):$(printf %02d $M)
        python3 scripts/region_post.py "$2" docs/all_markets.csv "$RUN/$2" --report-date "$DAY" --as-of "$AS" || exit 1
