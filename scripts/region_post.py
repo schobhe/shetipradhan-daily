@@ -14,13 +14,15 @@ REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover col
  'pune': ('पश्चिम महाराष्ट्र', 'पुणे|अहिल्यानगर|सोलापूर|सातारा|सांगली|कोल्हापूर', 'कांदा|तूर|गहू|ज्वारी|सोयाबिन|मका|बटाटा|गुळ', (80, 44, 136)),
  'konkan': ('मुंबई व कोकण', 'मुंबई|ठाणे|पालघर|रायगड|रत्नागिरी', 'कांदा|बटाटा|टोमॅटो|तांदूळ|वांगी|भेडी|काकडी', (12, 92, 104)),
 }
+# one female voice per region (Santy, 1 Jan 2027), always the same one, so viewers know their region by ear; Sarvam bulbul:v4-flash, Marathi
+VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'nashik': 'mrunal_mr_narration', 'pune': 'ritu_mr_narration', 'konkan': 'ishita_mr_conversational'}
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी'}       # MSAMB spelling -> ours
 MSP = {'सोयाबिन': 5708, 'कापूस': 8267, 'तूर': 8450}                     # same as daily_post.py: kharif 2026-27, CCEA 13 May 2026
 MASC = {'कांदा', 'कापूस', 'गहू', 'मका', 'हरभरा', 'बटाटा', 'टोमॅटो', 'गुळ', 'तांदूळ'}
 FRESH = 'संत्री|मोसंबी|टोमॅटो|कांदा|बटाटा|वांगी|फ्लॉवर|कोबी|मिरची (हिरवी)|भेडी|पालक|मेथी भाजी|कोथिंबिर|काकडी|गाजर|मटार|पपई|पेरु|डाळींब|द्राक्ष|लसूण|आले|शेवगा|गवार'.split('|')
 ap = argparse.ArgumentParser(); ap.add_argument('region', choices=REGIONS); ap.add_argument('data'); ap.add_argument('out')
-ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', default='ritu_mr_narration')
-A = ap.parse_args(); OUT = A.out; os.makedirs(OUT, exist_ok=True)
+ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', help='default: the region\'s own voice')
+A = ap.parse_args(); A.voice = A.voice or VOICES[A.region]; OUT = A.out; os.makedirs(OUT, exist_ok=True)
 NAME, DS, CROPS, COLOR = REGIONS[A.region]; DS, CROPS = DS.split('|'), CROPS.split('|')
 L.SUB[0] = 'रोजचे बाजारभाव'
 now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)
@@ -207,6 +209,6 @@ n = 30
 while len(ig := cap(n, 9) + LK.format('https://') + TAGS) > 2200: n -= 1
 m = 60
 while len(yt := cap(m, 9) + LK.format('') + TAGS) > 4800: m -= 1
-json.dump(dict(region=A.region, date=day, report_date=REPORT, voice=VOICE, lines=LINES, markets_shown=len(SHOWN), markets_reported=len(count[day]), crops={s['crop']: day for s in SC}, title=TITLE, instagram=ig, facebook=cap(m, 9) + LK.format('https://') + TAGS,
+json.dump(dict(region=A.region, date=day, report_date=REPORT, voice=VOICE, speaker=A.voice if VOICE else None, lines=LINES, markets_shown=len(SHOWN), markets_reported=len(count[day]), crops={s['crop']: day for s in SC}, title=TITLE, instagram=ig, facebook=cap(m, 9) + LK.format('https://') + TAGS,
                yt_title=(TITLE + ' #Shorts')[:100], yt_description=yt, yt_tags=['शेतीप्रधान', 'बाजारभाव', NAME, 'mandi bhav', 'maharashtra mandi'] + [nm(s['crop']) + ' भाव' for s in SC], duration=round(total, 2), as_of=A.as_of, left_out=left), open(os.path.join(OUT, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('ok', A.region, day, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', f'{len(SHOWN)} of {len(count[day])} markets on screen', {s['crop']: len(s['rows']) for s in SC}, f'ig={len(ig)}')
