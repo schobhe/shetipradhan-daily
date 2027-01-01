@@ -27,7 +27,7 @@ def die(msg, published="no"):
 def auth():
     return {"Authorization": "Bearer " + (os.environ.get("META_PAGE_TOKEN") or "from-network-secret")}
 
-def req(method, url, params=None, headers=None, timeout=120, publishes=False):
+def req(method, url, params=None, headers=None, timeout=120, publishes=False, soft=False):
     data = urllib.parse.urlencode(params).encode() if (params and method == "POST") else None
     if params and method == "GET": url += "?" + urllib.parse.urlencode(params)
     r = urllib.request.Request(url, data=data, method=method, headers=headers or auth())
@@ -35,6 +35,7 @@ def req(method, url, params=None, headers=None, timeout=120, publishes=False):
         with urllib.request.urlopen(r, timeout=timeout) as resp:
             return json.load(resp)
     except urllib.error.HTTPError as e:
+        if soft and e.code == 400: return None
         die(f"HTTP {e.code} on {url.split('?')[0]}: {e.read().decode(errors='replace')[:400]}",
             "unknown" if publishes and e.code >= 500 else "no")
     except (OSError, ValueError) as e:        # no connection, timeout or an unreadable reply
@@ -71,8 +72,10 @@ def link(mid):                                # the post is already up here: a f
     except (OSError, ValueError): return None
 
 def facebook(pj, video_url):                  # one call for every length; Facebook shows vertical videos as reels
-    v = req("POST", f"{G}/{PAGE}/videos", dict(file_url=video_url, title=(pj.get("title") or pj["facebook"].splitlines()[0])[:255],
-                                               description=pj["facebook"], published="true"), timeout=500, publishes=True)
+    def post(text, soft=False): return req("POST", f"{G}/{PAGE}/videos", dict(file_url=video_url, title=(pj.get("title") or pj["facebook"].splitlines()[0])[:255],
+                                               description=text, published="true"), timeout=500, publishes=True, soft=soft)
+    short = pj.get("facebook_short")          # region reels: a very long price list; if Facebook refuses it (HTTP 400, nothing posted), the short one
+    v = post(pj["facebook"], soft=bool(short)) or post(short)
     if not v.get("id"): die(f"Facebook gave no video id: {v}", "unknown")
     return {"id": v["id"], "link": f"https://www.facebook.com/reel/{v['id']}/"}
 

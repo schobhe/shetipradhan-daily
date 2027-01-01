@@ -74,20 +74,34 @@ nm = lambda c: SAY.get(c, c).split(' (')[0]
 def verb(c, up, moved=True): return 'भाव स्थिर' if not moved else (('घसरला', 'वाढला') if c in MASC else ('भाव घसरले', 'भाव वाढले'))[up]
 say_m = lambda x: x['market'].split(' (')[0]
 # ---------------- voice ----------------
-def chg(x): n = abs(round(x['pct'] or 0)); return '' if n < 1 else f", {'वाढ' if x['pct'] > 0 else 'घट'} {mrnum(n)} टक्के"
-LINES = [f"{NAME} बाजारभाव, {mrday_spoken(day)}. {nm(HC)} {verb(HC, UPW, MOVED)}{'!' if MOVED else '.'} {say_m(H)} बाजारात {mrnum(H['modal'])} रुपये{chg(H)}."]
-for s in SC:
-    rs = [x for x in s['rows'] if not (s['crop'] == HC and x is H)][:3]
-    LINES.append(f"{nm(s['crop'])}: " + ', '.join(f"{say_m(x)} {mrnum(x['modal'])}" for x in rs) + ' रुपये.')
-if FR: LINES.append(f"{say_m(FR[0][1])} बाजारात: " + ', '.join(f"{nm(c)} {mrnum(x['modal'])}" for c, x in FR[:4]) + ' रुपये क्विंटल.')
-LINES.append('माल विकण्यापूर्वी आपल्या बाजार समितीत भाव नक्की तपासा. तुमच्या बाजारात भाव किती? कमेंट करा. शेतीप्रधानला फॉलो करायला विसरू नका!')
+# Spoken like a person, not read out like a table (Santy, 1 Jan 2027). TO = the crop with -ला (to it), so -चे gives "its price".
+TO = {'सोयाबिन': 'सोयाबीन', 'तूर': 'तुरी', 'कापूस': 'कापसा', 'हरभरा': 'हरभऱ्या', 'ज्वारी': 'ज्वारी', 'गहू': 'गव्हा', 'मका': 'मक्या', 'बाजरी': 'बाजरी', 'कांदा': 'कांद्या', 'भात - धान': 'धाना', 'टोमॅटो': 'टोमॅटो',
+      'बटाटा': 'बटाट्या', 'गुळ': 'गुळा', 'तांदूळ': 'तांदळा', 'वांगी': 'वांग्या', 'भेडी': 'भेंडी', 'काकडी': 'काकडी'}
+IN = {'marathwada': 'मराठवाड्यात', 'vidarbha': 'विदर्भात', 'nashik': 'नाशिक आणि खान्देशात', 'pune': 'पश्चिम महाराष्ट्रात', 'konkan': 'मुंबई आणि कोकणात'}[A.region]
+def hook_say():
+    n = abs(round(H['pct'] or 0)); s = f"{IN} {TO[HC]}चे भाव {('वाढले!' if UPW else 'घसरले!') if MOVED else 'स्थिर आहेत.'} {say_m(H)} बाजारात {TO[HC]}ला {mrnum(H['modal'])} रुपये भाव मिळाला"
+    return s + (f", मागच्या वेळेपेक्षा {mrnum(n)} टक्के {'जास्त' if UPW else 'कमी'}" if MOVED and n else '') + f". पाहूया {mrday_spoken(day)}चे बाजारभाव."
+def crop_say(k, s):
+    rs = [x for x in s['rows'] if not (s['crop'] == HC and x is H)][:3]; c = s['crop']
+    lead = ['', f'आता पाहूया {nm(c)}. ', f'यानंतर {nm(c)}. ', f'{nm(c)} पाहूया. ', f'आणि आता {nm(c)}. '][k]
+    t = lead + f"{say_m(rs[0])} बाजारात {TO[c]}ला {mrnum(rs[0]['modal'])} रुपये भाव मिळाला."
+    if len(rs) > 2: t += f" {say_m(rs[1])} इथे {mrnum(rs[1]['modal'])}, तर {say_m(rs[2])} इथे {mrnum(rs[2]['modal'])} रुपये."
+    m = MSP.get(c); above = m and sum(x['modal'] >= m for x in s['rows'])
+    return t + (' हे सगळे भाव हमीभावापेक्षा जास्त आहेत.' if m and above == len(s['rows']) else ' हे सगळे भाव हमीभावापेक्षा कमी आहेत.' if m and above == 0 else '')
+LINES = [hook_say()] + [crop_say(k, s) for k, s in enumerate(SC)]
+if FR: q = [f"{nm(c)} {mrnum(x['modal'])}" for c, x in FR[:4]]; LINES.append(f"आता {say_m(FR[0][1])} बाजारातल्या भाज्या आणि फळं. " + ', '.join(q[:-1]) + f" आणि {q[-1]} रुपये क्विंटल.")
+LINES.append('माल विकण्यापूर्वी आपल्या बाजार समितीत भाव नक्की तपासा. तुमच्या बाजारात काय भाव मिळाला? कमेंटमध्ये नक्की सांगा. आणि शेतीप्रधानला फॉलो करायला विसरू नका!')
 clips, VOICE = [], False
-if not A.no_voice:
+if not A.no_voice:   # a few screens per recording, so the tone flows from one to the next; then cut at the sentence ends
     try:
         from sarvam_tts import synth
-        os.makedirs(os.path.join(OUT, 'voice'), exist_ok=True)
-        for i, t in enumerate(LINES):
-            p = os.path.join(OUT, 'voice', f'{i}.wav'); open(p, 'wb').write(synth(t, A.voice, pace=1.08)); w = wave.open(p); clips.append((p, w.getnframes() / w.getframerate())); w.close()
+        import natural_voice as nv, numpy as np
+        os.makedirs(os.path.join(OUT, 'voice'), exist_ok=True); h = (len(LINES) + 1) // 2
+        for g in (LINES[:h], LINES[h:]):
+            P, sr = nv.record(' '.join(g), synth, A.voice)
+            for t in g:
+                S = nv.sentences(t); y, _ = nv.join(P[:len(S)], S, sr); P = P[len(S):]; p = os.path.join(OUT, 'voice', f'{len(clips)}.wav')
+                w = wave.open(p, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(np.clip(y, -32767, 32767).astype(np.int16).tobytes()); w.close(); clips.append((p, len(y) / sr))
         VOICE = True
     except Exception as e: print('voice unavailable, music only:', e, file=sys.stderr); clips = []
 # ---------------- drawing ----------------
@@ -208,17 +222,24 @@ for f in glob.glob(fd + '/*'): os.remove(f)
 board(9.0).save(os.path.join(OUT, 'cover.jpg'), quality=92)
 # ---------------- captions ----------------
 TITLE = f"{NAME} बाजारभाव | {mrdate(day)} | {nm(HC)} {say_m(H)} ₹{inr(H['modal'])}"
-def cap(n, k):
-    o = [TITLE, '', 'प्रत्येक बाजार समितीचा स्वतःचा भाव (₹/क्विंटल):', '']
-    for s in SC: xs = sorted(by[s['crop']], key=lambda x: -x['arrival'])[:n]; o.append(f"▪️ {nm(s['crop'])}: " + ', '.join(f"{x['market']} ₹{inr(x['modal'])}" for x in xs)); o.append('')
-    if FR: o += [f"▪️ {FR[0][1]['market']}: " + ', '.join(f"{nm(c)} ₹{inr(x['modal'])}" for c, x in FR[:k]), '']
-    return '\n'.join(o + ['⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.', '', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', ''])
 LK = "🔔 चॅनेल सबस्क्राइब करा: {}youtube.com/@shetipradhanofficial\n📸 Instagram: https://instagram.com/shetipradhan\n👍 Facebook: https://facebook.com/shetipradhanofficial\n\n"
 TAGS = ' '.join('#' + x.replace(' ', '') for x in ['शेतीप्रधान', 'बाजारभाव', NAME, 'शेतकरी', 'महाराष्ट्र'] + [nm(s['crop']) + 'भाव' for s in SC[:4]] + DS[:4])
-n = 30
-while len(ig := cap(n, 9) + LK.format('https://') + TAGS) > 2200: n -= 1
-m = 60
-while len(yt := cap(m, 9) + LK.format('') + TAGS) > 4800: m -= 1
-json.dump(dict(region=A.region, date=day, report_date=REPORT, voice=VOICE, speaker=A.voice if VOICE else None, lines=LINES, markets_shown=len(SHOWN), markets_reported=len(count[day]), crops={s['crop']: day for s in SC}, title=TITLE, instagram=ig, facebook=cap(m, 9) + LK.format('https://') + TAGS,
+# Every price of the region goes in the description, as many as each platform takes (Santy, 1 Jan 2027): main crops first, then the rest.
+ORDER = [s['crop'] for s in SC] + sorted((c for c in by if c not in {s['crop'] for s in SC}), key=lambda c: (-len(by[c]), -sum(x['arrival'] for x in by[c])))
+def caption(limit, links):
+    top = [TITLE, '', 'प्रत्येक बाजार समितीचा स्वतःचा भाव (₹/क्विंटल):', '']
+    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.', '', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
+    left_ = limit - len('\n'.join(top + end)) - len(links) - len(TAGS) - 2; mid_, n = [], 0
+    for c in ORDER:
+        xs = sorted(by[c], key=lambda x: -x['arrival'])[:16 if limit < 3000 else 999]; t = f"▪️ {SAY.get(c, c)}: "; m = 0
+        for x in xs:
+            a = ('' if not m else ', ') + f"{x['market']} {inr(x['modal'])}"
+            if len(t) + len(a) + 1 > left_: break
+            t += a; m += 1
+        if m: mid_.append(t); left_ -= len(t) + 1; n += m
+        if m < len(xs): break
+    return '\n'.join(top + mid_ + end) + links + TAGS, n
+ig, n_ig = caption(2200, LK.format('https://')); yt, n_yt = caption(4900, LK.format('')); fb, n_fb = caption(20000, LK.format('https://')); fbs, _ = caption(3800, LK.format('https://')); ALL = sum(map(len, by.values()))
+json.dump(dict(region=A.region, date=day, report_date=REPORT, voice=VOICE, speaker=A.voice if VOICE else None, lines=LINES, markets_shown=len(SHOWN), markets_reported=len(count[day]), crops={s['crop']: day for s in SC}, title=TITLE, instagram=ig, facebook=fb, facebook_short=fbs, prices_total=ALL, prices_in_text=dict(instagram=n_ig, youtube=n_yt, facebook=n_fb),
                yt_title=(TITLE + ' #Shorts')[:100], yt_description=yt, yt_tags=['शेतीप्रधान', 'बाजारभाव', NAME, 'mandi bhav', 'maharashtra mandi'] + [nm(s['crop']) + ' भाव' for s in SC], duration=round(total, 2), as_of=A.as_of, left_out=left), open(os.path.join(OUT, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('ok', A.region, day, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', f'{len(SHOWN)} of {len(count[day])} markets on screen', {s['crop']: len(s['rows']) for s in SC}, f'ig={len(ig)}')
+print('ok', A.region, day, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', f'{len(SHOWN)} of {len(count[day])} markets on screen', {s['crop']: len(s['rows']) for s in SC}, f'prices {ALL}: instagram {n_ig}, youtube {n_yt}, facebook {n_fb}', len(ig), len(yt), len(fb))
