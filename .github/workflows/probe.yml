@@ -2,12 +2,16 @@ name: Probe
 on:
   push:
     branches: [all-markets]
-    paths: [scripts/probe.py]
-permissions: {contents: read}
+    paths: [scripts/probe.py, scripts/fetch_districts.py]
+permissions: {contents: write}
 jobs:
   p:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -I scripts/probe.py
+      - run: time python3 -I scripts/fetch_districts.py - docs/district_markets.csv
+      - run: |
+          git add docs/district_markets.csv
+          git -c user.name=shetipradhan-bot -c user.email=actions@users.noreply.github.com commit -m "Per-market district prices (test)"
+          git push origin HEAD:all-markets
