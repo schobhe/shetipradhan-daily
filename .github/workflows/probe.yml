@@ -1,0 +1,13 @@
+name: Probe
+on:
+  push:
+    branches: [all-markets]
+    paths: [scripts/probe.py]
+permissions: {contents: read}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I scripts/probe.py
