@@ -11,7 +11,7 @@ REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover col
  'marathwada': ('मराठवाडा', 'छत्रपती संभाजीनगर|जालना|बीड|लातूर|धाराशिव|नांदेड|परभणी|हिंगोली', 'सोयाबिन|तूर|कापूस|हरभरा|ज्वारी|गहू|मका|बाजरी|कांदा', (150, 58, 16)),
  'vidarbha': ('विदर्भ', 'अकोला|अमरावती|बुलढाणा|यवतमाळ|वाशिम|नागपूर|वर्धा|चंद्रपूर|गडचिरोली|गोंदिया|भंडारा', 'कापूस|सोयाबिन|तूर|हरभरा|भात - धान|गहू|मका|ज्वारी', (18, 78, 140)),
  'nashik': ('नाशिक व खान्देश', 'नाशिक|धुळे|नंदुरबार|जळगाव', 'कांदा|मका|कापूस|सोयाबिन|हरभरा|तूर|गहू|टोमॅटो', (128, 24, 92)),
- 'pune': ('पश्चिम महाराष्ट्र', 'पुणे|अहिल्यानगर|सोलापूर|सातारा|सांगली|कोल्हापूर', 'कांदा|तूर|गहू|ज्वारी|सोयाबिन|मका|बटाटा|गुळ', (20, 96, 52)),
+ 'pune': ('पश्चिम महाराष्ट्र', 'पुणे|अहिल्यानगर|सोलापूर|सातारा|सांगली|कोल्हापूर', 'कांदा|तूर|गहू|ज्वारी|सोयाबिन|मका|बटाटा|गुळ', (80, 44, 136)),
  'konkan': ('मुंबई व कोकण', 'मुंबई|ठाणे|पालघर|रायगड|रत्नागिरी', 'कांदा|बटाटा|टोमॅटो|तांदूळ|वांगी|भेडी|काकडी', (12, 92, 104)),
 }
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी'}       # MSAMB spelling -> ours
@@ -22,7 +22,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('region', choices=REGIONS); ap.a
 ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', default='ritu_mr_narration')
 A = ap.parse_args(); OUT = A.out; os.makedirs(OUT, exist_ok=True)
 NAME, DS, CROPS, COLOR = REGIONS[A.region]; DS, CROPS = DS.split('|'), CROPS.split('|')
-L.SUB[0] = NAME + ' बाजारभाव'
+L.SUB[0] = 'रोजचे बाजारभाव'
 now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)
 REPORT = A.report_date or now.date().isoformat(); AS_H, AS_M = map(int, A.as_of.split(':'))
 if REPORT >= now.date().isoformat() and AS_H * 60 + AS_M > now.hour * 60 + now.minute: sys.exit(f'--as-of {A.as_of} is still to come')
@@ -119,10 +119,14 @@ def board(t):
     d.text((56, 1616), 'प्रत्येक बाजाराचा स्वतःचा भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(34, True), fill=(205, 205, 210), anchor='lm')
     return im
 H_ = L.H
+def page(prog):   # every screen: region name in a full-width band of the region's colour (Santy, 1 Jan 2027), date in the header
+    im, d = base(prog, day)
+    d.rounded_rectangle([40, 322, 1040, 426], 26, fill=COLOR, outline=YEL, width=4); s = NAME + ' बाजारभाव'
+    d.text((540, 373), s, font=fit(d, s, 80, 930), fill=WHITE, anchor='mm'); return im, d
 def head(d, im, t, title, ic, sub):
-    a = ease(t / 0.45); d.text((60, 322 - 40 * (1 - a)), title, font=fit(d, title, 104, 700), fill=mix(GOLD, BG, a)); d.text((60, 466), sub, font=F(36), fill=MUTED)
-    i = icon(ic, 190) if ic else None
-    if i: im.paste(i, (816, 332), i)
+    a = ease(t / 0.45); f = fit(d, title, 78, 760); d.text((60, 476), title, font=f, fill=mix(GOLD, BG, a), anchor='lm'); d.text((60, 549), sub, font=F(32), fill=MUTED, anchor='lm')
+    i = icon(ic, 126) if ic else None
+    if i: im.paste(i, (890, 436), i)
 def foot(d):
     x = 60
     for s, c in (('हिरवा = वाढ', UP), ('लाल = घट', DOWN), ('राखाडी = स्थिर', MUTED)):
@@ -130,8 +134,8 @@ def foot(d):
     d.text((60, 1656), 'बदल: त्याच बाजाराच्या मागील दिवसाशी · स्रोत: MSAMB', font=F(28), fill=MUTED, anchor='lm')
 def rows_scene(title, ic, sub, rows, msp=None, top=None):
     def fr(t, prog):
-        im, d = base(prog, day); head(d, im, t, title, ic, sub)
-        area = 1052 - (92 if msp else 0); rh = min(132, area // len(rows)); y = 528
+        im, d = page(prog); head(d, im, t, title, ic, sub)
+        area = 1016 - (88 if msp else 0); rh = min(126, area // len(rows)); y = 570
         for i, (a, b, x, pi) in enumerate(rows):
             p = ease((t - 0.25 - i * 0.14) / 0.4)
             if p > 0:
@@ -152,11 +156,11 @@ def rows_scene(title, ic, sub, rows, msp=None, top=None):
         foot(d); return im
     return fr
 def outro(t, prog):
-    im, d = base(1.0, day); a = ease(t / .4); b = ease((t - .5) / .4)
-    ctext(d, 400, 'हे भाव ' + time_text(AS_H, AS_M), F(52, True), mix(GOLD, BG, a)); ctext(d, 466, 'बाजार समित्यांनी पाठवलेले', F(52, True), mix(GOLD, BG, a)); ctext(d, 542, 'काही बाजारांचे भाव त्यानंतर येतात', F(40), mix(MUTED, BG, a))
-    ctext(d, 680, 'माल विकण्यापूर्वी आपल्या बाजार', F(58, True), mix(WHITE, BG, a)); ctext(d, 754, 'समितीत आजचा भाव नक्की तपासा', F(58, True), mix(WHITE, BG, a))
-    ctext(d, 900, 'तुमच्या बाजारात भाव किती?', F(64, True), mix(WHITE, BG, b)); ctext(d, 980, 'कमेंट करा', F(64, True), mix(WHITE, BG, b)); ctext(d, 1130, 'फॉलो करा @shetipradhan', F(66, True), mix(GOLD, BG, b))
-    for j, s in enumerate(('रोजचे बाजारभाव', 'शेतीच्या बातम्या', 'जल अभियांत्रिकी', 'नैसर्गिक संसाधन व्यवस्थापन')): ctext(d, 1240 + j * 72, s, F(44), mix(WHITE, BG, b))
+    im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4)
+    ctext(d, 480, 'हे भाव ' + time_text(AS_H, AS_M), F(52, True), mix(GOLD, BG, a)); ctext(d, 546, 'बाजार समित्यांनी पाठवलेले', F(52, True), mix(GOLD, BG, a)); ctext(d, 622, 'काही बाजारांचे भाव त्यानंतर येतात', F(40), mix(MUTED, BG, a))
+    ctext(d, 740, 'माल विकण्यापूर्वी आपल्या बाजार', F(58, True), mix(WHITE, BG, a)); ctext(d, 814, 'समितीत आजचा भाव नक्की तपासा', F(58, True), mix(WHITE, BG, a))
+    ctext(d, 950, 'तुमच्या बाजारात भाव किती?', F(64, True), mix(WHITE, BG, b)); ctext(d, 1030, 'कमेंट करा', F(64, True), mix(WHITE, BG, b)); ctext(d, 1160, 'फॉलो करा @shetipradhan', F(66, True), mix(GOLD, BG, b))
+    for j, s in enumerate(('रोजचे बाजारभाव', 'शेतीच्या बातम्या', 'जल अभियांत्रिकी', 'नैसर्गिक संसाधन व्यवस्थापन')): ctext(d, 1262 + j * 70, s, F(44), mix(WHITE, BG, b))
     return im
 dur = lambda i, lo: max(lo, clips[i][1] + 0.7) if clips else lo
 sc = [(lambda t, p: board(t), dur(0, 4.5))]
