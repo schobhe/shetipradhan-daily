@@ -8,16 +8,19 @@ from bhav_lib import *
 import bhav_lib as L
 sys.path.insert(0, os.path.join(SKILL, 'scripts'))
 REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover colour)
- 'marathwada': ('मराठवाडा', 'छत्रपती संभाजीनगर|जालना|बीड|लातूर|धाराशिव|नांदेड|परभणी|हिंगोली', 'सोयाबिन|तूर|कापूस|हरभरा|ज्वारी|गहू|मका|बाजरी|कांदा', (150, 58, 16)),
- 'vidarbha': ('विदर्भ', 'अकोला|अमरावती|बुलढाणा|यवतमाळ|वाशिम|नागपूर|वर्धा|चंद्रपूर|गडचिरोली|गोंदिया|भंडारा', 'कापूस|सोयाबिन|तूर|हरभरा|भात - धान|गहू|मका|ज्वारी', (18, 78, 140)),
- 'nashik': ('नाशिक व खान्देश', 'नाशिक|धुळे|नंदुरबार|जळगाव', 'कांदा|मका|कापूस|सोयाबिन|हरभरा|तूर|गहू|टोमॅटो', (128, 24, 92)),
- 'pune': ('पश्चिम महाराष्ट्र', 'पुणे|अहिल्यानगर|सोलापूर|सातारा|सांगली|कोल्हापूर', 'कांदा|तूर|गहू|ज्वारी|सोयाबिन|मका|बटाटा|गुळ', (80, 44, 136)),
- 'konkan': ('मुंबई व कोकण', 'मुंबई|ठाणे|पालघर|रायगड|रत्नागिरी', 'कांदा|बटाटा|टोमॅटो|तांदूळ|वांगी|भेडी|काकडी', (12, 92, 104)),
+ 'marathwada': ('मराठवाडा', 'छत्रपती संभाजीनगर|जालना|बीड|लातूर|धाराशिव|नांदेड|परभणी|हिंगोली', 'सोयाबिन|तूर|कापूस|हरभरा|ज्वारी|गहू|मका|बाजरी|कांदा', (196, 78, 0)),
+ 'vidarbha': ('विदर्भ', 'अकोला|अमरावती|बुलढाणा|यवतमाळ|वाशिम|नागपूर|वर्धा|चंद्रपूर|गडचिरोली|गोंदिया|भंडारा', 'कापूस|सोयाबिन|तूर|हरभरा|भात - धान|गहू|मका|ज्वारी', (16, 84, 168)),
+ 'nashik': ('नाशिक व खान्देश', 'नाशिक|धुळे|नंदुरबार|जळगाव', 'कांदा|मका|कापूस|सोयाबिन|हरभरा|तूर|गहू|टोमॅटो', (198, 28, 112)),
+ 'pune': ('पश्चिम महाराष्ट्र', 'पुणे|अहिल्यानगर|सोलापूर|सातारा|सांगली|कोल्हापूर', 'कांदा|तूर|गहू|ज्वारी|सोयाबिन|मका|बटाटा|गुळ', (84, 42, 142)),
+ 'konkan': ('मुंबई व कोकण', 'मुंबई|ठाणे|पालघर|रायगड|रत्नागिरी', 'कांदा|बटाटा|टोमॅटो|तांदूळ|वांगी|भेडी|काकडी', (0, 108, 112)),
 }
 # one female voice per region (Santy, 1 Jan 2027), always the same one, so viewers know their region by ear; Sarvam bulbul:v4-flash, Marathi
 VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'nashik': 'mrunal_mr_narration', 'pune': 'ritu_mr_narration', 'konkan': 'ishita_mr_conversational'}
 # regions that are really posted every day; only these are named to viewers. Add a region here on the day it starts.
 LIVE = ['marathwada', 'vidarbha']
+# Viewers are told to remember their region's colour (Santy, 1 Jan 2027), so never change these. Each has an easy Marathi name and is clearly
+# different from the others; red, green and grey stay free for the prices and yellow for the date.
+HUE = {'marathwada': 'केशरी', 'vidarbha': 'निळा', 'nashik': 'गुलाबी', 'pune': 'जांभळा', 'konkan': 'मोरपंखी'}
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी'}       # MSAMB spelling -> ours
 MSP = {'सोयाबिन': 5708, 'कापूस': 8267, 'तूर': 8450}                     # same as daily_post.py: kharif 2026-27, CCEA 13 May 2026
 MASC = {'कांदा', 'कापूस', 'गहू', 'मका', 'हरभरा', 'बटाटा', 'टोमॅटो', 'गुळ', 'तांदूळ'}
@@ -93,7 +96,7 @@ def crop_say(k, s):
 LINES = [hook_say()] + [crop_say(k, s) for k, s in enumerate(SC)]
 if FR: q = [f"{nm(c)} {mrnum(x['modal'])}" for c, x in FR[:4]]; LINES.append(f"आता {say_m(FR[0][1])} बाजारातल्या भाज्या आणि फळं. " + ', '.join(q[:-1]) + f" आणि {q[-1]} रुपये क्विंटल.")
 # tell viewers about the other region videos, by name (Santy, 1 Jan 2027)
-if len(LIVE) > 1: q = [REGIONS[r][0].replace(' व ', ' आणि ') if len(LIVE) < 3 else REGIONS[r][0].replace(' व ', ' ') for r in LIVE]; LINES.append(f"तुमच्या विभागाचे बाजारभावही रोज पाहा. {', '.join(q[:-1])} आणि {q[-1]}, प्रत्येक विभागाचा वेगळा व्हिडिओ आमच्या पेजवर आहे.")
+if len(LIVE) > 1: q = [REGIONS[r][0].replace(' व ', ' ') + ' ' + HUE[r] for r in LIVE]; LINES.append(f"तुमच्या विभागाचा रंग लक्षात ठेवा. {', '.join(q[:-1])} आणि {q[-1]}. प्रत्येक विभागाचा वेगळा व्हिडिओ रोज आमच्या पेजवर पाहा.")
 LINES.append('माल विकण्यापूर्वी आपल्या बाजार समितीत भाव नक्की तपासा. तुमच्या बाजारात काय भाव मिळाला? कमेंटमध्ये नक्की सांगा. आणि शेतीप्रधानला फॉलो करायला विसरू नका!')
 clips, VOICE = [], False
 if not A.no_voice:   # a few screens per recording, so the tone flows from one to the next; then cut at the sentence ends
@@ -186,14 +189,13 @@ def rows_scene(title, ic, sub, rows, msp=None, top=None):
         d.text((56, 1632), 'हिरवा = वाढ, लाल = घट (त्याच बाजाराच्या मागील दिवसाशी). ₹/क्विंटल. स्रोत: MSAMB', font=F(28), fill=SOFT, anchor='lm'); return im
     return fr
 def regions(t, prog):
-    im, d = page(prog); a = ease(t / .4); n = len(LIVE); ctext(d, 486, 'तुमच्या विभागाचे बाजारभाव', F(68, True), mix(TXT, WHITE, a)); ctext(d, 572, 'रोज वेगळ्या व्हिडिओत पाहा', F(54, True), mix(SOFT, WHITE, a))
+    im, d = page(prog); a = ease(t / .4); ctext(d, 478, 'तुमच्या विभागाचा रंग', F(76, True), mix(TXT, WHITE, a)); ctext(d, 568, 'लक्षात ठेवा!', F(76, True), mix(TXT, WHITE, a))
     for k, r in enumerate(LIVE):
-        p = ease((t - .3 - k * .35) / .4); y = 684 + k * 172; x = 60 - int(80 * (1 - p))
+        p = ease((t - .3 - k * .4) / .4); y = 696 + k * 162; x = 60 - int(80 * (1 - p))
         if p <= 0: continue
-        c = mix(REGIONS[r][3], WHITE, p); here = r == A.region; d.rounded_rectangle([x, y, x + 960, y + 150], 30, fill=c, outline=YEL if here else None, width=8)
-        nm_ = REGIONS[r][0]; d.text((x + 44, y + 76), nm_, font=fit(d, nm_, 78, 620 if here else 870), fill=WHITE, anchor='lm')
-        if here: d.rounded_rectangle([x + 700, y + 36, x + 926, y + 114], 20, fill=YEL); d.text((x + 813, y + 75), 'हा व्हिडिओ', font=F(40, True), fill=INK, anchor='mm')
-    ctext(d, 1560, '@shetipradhan', F(46, True), mix(SOFT, WHITE, a)); return im
+        d.rounded_rectangle([x, y, x + 960, y + 142], 30, fill=mix(REGIONS[r][3], WHITE, p), outline=YEL if r == A.region else None, width=9); nm_ = REGIONS[r][0]
+        d.text((x + 40, y + 72), nm_, font=fit(d, nm_, 76, 560), fill=WHITE, anchor='lm'); d.text((x + 920, y + 72), HUE[r], font=F(64, True), fill=WHITE, anchor='rm')
+    ctext(d, 1516, 'रोज आपल्या विभागाचा व्हिडिओ पाहा', F(50, True), mix(TXT, WHITE, a)); ctext(d, 1584, '@shetipradhan', F(42, True), mix(SOFT, WHITE, a)); return im
 def outro(t, prog):
     im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4); T = lambda y, z, size, c, q: ctext(d, y, z, F(size, True), mix(c, WHITE, q))
     T(510, 'माल विकण्यापूर्वी आपल्या बाजार', 62, TXT, a); T(590, 'समितीत आजचा भाव नक्की तपासा', 62, TXT, a); T(710, 'हे भाव ' + time_text(AS_H, AS_M) + ' आलेले आहेत.', 42, SOFT, a); T(766, 'काही बाजारांचे भाव त्यानंतर येतात.', 42, SOFT, a)
@@ -242,7 +244,7 @@ TAGS = ' '.join('#' + x.replace(' ', '') for x in ['शेतीप्रधा�
 ORDER = [s['crop'] for s in SC] + sorted((c for c in by if c not in {s['crop'] for s in SC}), key=lambda c: (-len(by[c]), -sum(x['arrival'] for x in by[c])))
 def caption(limit, links):
     top = [TITLE, '', 'प्रत्येक बाजार समितीचा स्वतःचा भाव (₹/क्विंटल):', '']
-    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.'] + (['📍 विभागवार रोजचे व्हिडिओ: ' + ', '.join(REGIONS[r][0] for r in LIVE)] if len(LIVE) > 1 else []) + ['', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
+    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.'] + (['📍 विभागवार रोजचे व्हिडिओ: ' + ', '.join(f'{REGIONS[r][0]} ({HUE[r]})' for r in LIVE)] if len(LIVE) > 1 else []) + ['', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
     left_ = limit - len('\n'.join(top + end)) - len(links) - len(TAGS) - 2; mid_, n = [], 0
     for c in ORDER:
         xs = sorted(by[c], key=lambda x: -x['arrival'])[:16 if limit < 3000 else 999]; t = f"▪️ {SAY.get(c, c)}: "; m = 0
