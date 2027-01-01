@@ -1,0 +1,2256 @@
+{
+"111": {
+"market": "अंबड (वडी गोद्री)",
+"district": "जालना",
+"match": 3,
+"rows": 5,
+"second": 0
+},
+"001": {
+"market": "अकलुज",
+"district": "सोलापूर",
+"match": 86,
+"rows": 193,
+"second": 0
+},
+"026": {
+"market": "अकोट",
+"district": "अकोला",
+"match": 10,
+"rows": 14,
+"second": 0
+},
+"010": {
+"market": "अकोला",
+"district": "अकोला",
+"match": 61,
+"rows": 89,
+"second": 0
+},
+"01001": {
+"market": "अकोला (बोरगावमंजू)",
+"district": null,
+"match": 0,
+"rows": 6,
+"second": 0
+},
+"030": {
+"market": "अकोले",
+"district": "अहिल्यानगर",
+"match": 1,
+"rows": 2,
+"second": 0
+},
+"147": {
+"market": "अक्कलकुआ",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"079": {
+"market": "अचलपूर",
+"district": "अमरावती",
+"match": 9,
+"rows": 17,
+"second": 0
+},
+"080": {
+"market": "अजनगाव सुर्जी",
+"district": "अमरावती",
+"match": 8,
+"rows": 13,
+"second": 0
+},
+"012": {
+"market": "अमरावती",
+"district": "अमरावती",
+"match": 50,
+"rows": 65,
+"second": 0
+},
+"01201": {
+"market": "अमरावती- फळ आणि भाजीपाला",
+"district": "अमरावती",
+"match": 245,
+"rows": 251,
+"second": 0
+},
+"061": {
+"market": "अमळनेर",
+"district": "जळगाव",
+"match": 17,
+"rows": 39,
+"second": 0
+},
+"127": {
+"market": "अलिबाग",
+"district": "रायगड",
+"match": 1,
+"rows": 7,
+"second": 0
+},
+"184": {
+"market": "अहमहपूर",
+"district": "लातूर",
+"match": 17,
+"rows": 21,
+"second": 0
+},
+"007": {
+"market": "अहिल्यानगर",
+"district": "अहिल्यानगर",
+"match": 36,
+"rows": 64,
+"second": 0
+},
+"178": {
+"market": "आंबेजोबाई",
+"district": "बीड",
+"match": 2,
+"rows": 4,
+"second": 0
+},
+"209": {
+"market": "आखाडाबाळापूर",
+"district": "हिंगोली",
+"match": 2,
+"rows": 4,
+"second": 0
+},
+"163": {
+"market": "आटपाडी",
+"district": "सांगली",
+"match": 6,
+"rows": 6,
+"second": 0
+},
+"086": {
+"market": "आमगाव",
+"district": "गोंदिया",
+"match": 4,
+"rows": 14,
+"second": 0
+},
+"04601": {
+"market": "आरमेरी -देसाइगंज",
+"district": "गडचिरोली",
+"match": 12,
+"rows": 18,
+"second": 0
+},
+"046": {
+"market": "आरमोरी",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"283": {
+"market": "आर्णी",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"027": {
+"market": "आर्वी",
+"district": "वर्धा",
+"match": 6,
+"rows": 18,
+"second": 0
+},
+"269": {
+"market": "आष्टी (वर्धा)",
+"district": "वर्धा",
+"match": 4,
+"rows": 14,
+"second": 0
+},
+"26901": {
+"market": "आष्टी- कारंजा",
+"district": "वर्धा",
+"match": 1,
+"rows": 6,
+"second": 0
+},
+"103": {
+"market": "इंदापूर",
+"district": "पुणे",
+"match": 6,
+"rows": 7,
+"second": 0
+},
+"101": {
+"market": "इस्लामपूर",
+"district": "सांगली",
+"match": 38,
+"rows": 40,
+"second": 0
+},
+"073": {
+"market": "उदगीर",
+"district": "लातूर",
+"match": 9,
+"rows": 10,
+"second": 0
+},
+"242": {
+"market": "उमरखेड",
+"district": "यवतमाळ",
+"match": 2,
+"rows": 9,
+"second": 0
+},
+"24201": {
+"market": "उमरखेड-डांकी",
+"district": "यवतमाळ",
+"match": 2,
+"rows": 9,
+"second": 0
+},
+"208": {
+"market": "उमरगा",
+"district": "धाराशिव",
+"match": 2,
+"rows": 9,
+"second": 0
+},
+"302": {
+"market": "उमराणे",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"197": {
+"market": "उमरी",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"058": {
+"market": "उमरेड",
+"district": "नागपूर",
+"match": 5,
+"rows": 19,
+"second": 0
+},
+"139": {
+"market": "उल्हासनगर",
+"district": "ठाणे",
+"match": 11,
+"rows": 11,
+"second": 0
+},
+"188": {
+"market": "औराद शहाजानी",
+"district": "लातूर",
+"match": 9,
+"rows": 29,
+"second": 0
+},
+"185": {
+"market": "औसा",
+"district": "लातूर",
+"match": 16,
+"rows": 36,
+"second": 0
+},
+"191": {
+"market": "कंधार",
+"district": "नांदेड",
+"match": 8,
+"rows": 15,
+"second": 0
+},
+"180": {
+"market": "कडा",
+"district": "बीड",
+"match": 5,
+"rows": 10,
+"second": 0
+},
+"175": {
+"market": "कन्न्ड",
+"district": "छत्रपती संभाजीनगर",
+"match": 2,
+"rows": 24,
+"second": 0
+},
+"107": {
+"market": "करमाळा",
+"district": "सोलापूर",
+"match": 16,
+"rows": 28,
+"second": 0
+},
+"105": {
+"market": "कराड",
+"district": "सातारा",
+"match": 65,
+"rows": 97,
+"second": 0
+},
+"141": {
+"market": "कर्जत (अहमहदनगर)",
+"district": "अहिल्यानगर",
+"match": 4,
+"rows": 22,
+"second": 0
+},
+"14102": {
+"market": "कर्जत- (मिरजगाव)",
+"district": "अहिल्यानगर",
+"match": 2,
+"rows": 15,
+"second": 0
+},
+"244": {
+"market": "कर्जत (रायगड)",
+"district": "रायगड",
+"match": 5,
+"rows": 9,
+"second": 0
+},
+"14101": {
+"market": "कर्जत- (राशिन)",
+"district": "अहिल्यानगर",
+"match": 9,
+"rows": 23,
+"second": 0
+},
+"102": {
+"market": "कल्याण",
+"district": "ठाणे",
+"match": 261,
+"rows": 277,
+"second": 0
+},
+"204": {
+"market": "कळंब (धाराशिव)",
+"district": "धाराशिव",
+"match": 10,
+"rows": 29,
+"second": 0
+},
+"282": {
+"market": "कळंब (यवतमाळ)",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"263": {
+"market": "कळमेश्वर",
+"district": "नागपूर",
+"match": 95,
+"rows": 111,
+"second": 0
+},
+"053": {
+"market": "कळवण",
+"district": "नाशिक",
+"match": 5,
+"rows": 9,
+"second": 0
+},
+"264": {
+"market": "काटोल",
+"district": "नागपूर",
+"match": 9,
+"rows": 31,
+"second": 0
+},
+"294": {
+"market": "कामठी",
+"district": "नागपूर",
+"match": 58,
+"rows": 172,
+"second": 0
+},
+"077": {
+"market": "कारंजा",
+"district": "वाशिम",
+"match": 14,
+"rows": 30,
+"second": 0
+},
+"192": {
+"market": "किनवट",
+"district": "नांदेड",
+"match": 5,
+"rows": 8,
+"second": 0
+},
+"179": {
+"market": "किल्ले धारुर",
+"district": "बीड",
+"match": 12,
+"rows": 23,
+"second": 0
+},
+"171": {
+"market": "कुर्डवाडी",
+"district": "सोलापूर",
+"match": 2,
+"rows": 4,
+"second": 0
+},
+"17101": {
+"market": "कुर्डवाडी-मोडनिंब",
+"district": "सोलापूर",
+"match": 2,
+"rows": 14,
+"second": 0
+},
+"091": {
+"market": "कोपरगाव",
+"district": "अहिल्यानगर",
+"match": 12,
+"rows": 41,
+"second": 0
+},
+"09101": {
+"market": "कोपरगाव",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"275": {
+"market": "कोर्पना",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"002": {
+"market": "कोल्हापूर",
+"district": "कोल्हापूर",
+"match": 60,
+"rows": 60,
+"second": 0
+},
+"00201": {
+"market": "कोल्हापूर -लश्र्मीपूरी",
+"district": "कोल्हापूर",
+"match": 20,
+"rows": 20,
+"second": 0
+},
+"082": {
+"market": "खामगाव",
+"district": "बुलढाणा",
+"match": 20,
+"rows": 51,
+"second": 0
+},
+"067": {
+"market": "खेड",
+"district": "पुणे",
+"match": 14,
+"rows": 119,
+"second": 0
+},
+"06701": {
+"market": "खेड-चाकण",
+"district": "पुणे",
+"match": 17,
+"rows": 178,
+"second": 0
+},
+"113": {
+"market": "गंगाखेड",
+"district": "परभणी",
+"match": 1,
+"rows": 2,
+"second": 0
+},
+"174": {
+"market": "गंगापूर",
+"district": "छत्रपती संभाजीनगर",
+"match": 16,
+"rows": 49,
+"second": 0
+},
+"013": {
+"market": "गडचिरोली",
+"district": null,
+"match": 0,
+"rows": 8,
+"second": 0
+},
+"092": {
+"market": "गडहिंग्लज",
+"district": "कोल्हापूर",
+"match": 2,
+"rows": 2,
+"second": 0
+},
+"109": {
+"market": "गेवराई",
+"district": "बीड",
+"match": 16,
+"rows": 37,
+"second": 0
+},
+"257": {
+"market": "गोंडपिंपरी",
+"district": null,
+"match": 0,
+"rows": 7,
+"second": 0
+},
+"054": {
+"market": "गोंदिया",
+"district": "गोंदिया",
+"match": 27,
+"rows": 33,
+"second": 0
+},
+"250": {
+"market": "गोरेगांव",
+"district": "गोंदिया",
+"match": 2,
+"rows": 5,
+"second": 0
+},
+"285": {
+"market": "घणसावंगी",
+"district": "जालना",
+"match": 2,
+"rows": 6,
+"second": 0
+},
+"235": {
+"market": "घाटंजी",
+"district": "यवतमाळ",
+"match": 7,
+"rows": 11,
+"second": 0
+},
+"154": {
+"market": "घोटी",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"039": {
+"market": "चंद्रपूर",
+"district": "चंद्रपुर",
+"match": 9,
+"rows": 9,
+"second": 0
+},
+"03901": {
+"market": "चंद्रपूर - गंजवड",
+"district": "चंद्रपुर",
+"match": 102,
+"rows": 102,
+"second": 0
+},
+"065": {
+"market": "चांदवड",
+"district": "नाशिक",
+"match": 3,
+"rows": 11,
+"second": 0
+},
+"118": {
+"market": "चांदूर बझार",
+"district": "अमरावती",
+"match": 3,
+"rows": 13,
+"second": 0
+},
+"222": {
+"market": "चांदूर-रल्वे.",
+"district": null,
+"match": 0,
+"rows": 6,
+"second": 0
+},
+"187": {
+"market": "चाकूर",
+"district": null,
+"match": 0,
+"rows": 10,
+"second": 0
+},
+"261": {
+"market": "चार्मोशी",
+"district": "गडचिरोली",
+"match": 12,
+"rows": 18,
+"second": 0
+},
+"028": {
+"market": "चिखली",
+"district": "बुलढाणा",
+"match": 4,
+"rows": 19,
+"second": 0
+},
+"252": {
+"market": "चिमुर",
+"district": "चंद्रपुर",
+"match": 1,
+"rows": 7,
+"second": 0
+},
+"025": {
+"market": "चोपडा",
+"district": "जळगाव",
+"match": 21,
+"rows": 33,
+"second": 0
+},
+"035": {
+"market": "छत्रपती संभाजीनगर",
+"district": "छत्रपती संभाजीनगर",
+"match": 229,
+"rows": 258,
+"second": 0
+},
+"016": {
+"market": "जळगाव",
+"district": "जळगाव",
+"match": 109,
+"rows": 197,
+"second": 0
+},
+"01601": {
+"market": "जळगाव - मसावत",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"08101": {
+"market": "जळगाव जामोद -असलगाव",
+"district": "बुलढाणा",
+"match": 6,
+"rows": 17,
+"second": 0
+},
+"296": {
+"market": "जाफराबाद",
+"district": "जालना",
+"match": 1,
+"rows": 1,
+"second": 0
+},
+"089": {
+"market": "जामखेड",
+"district": "अहिल्यानगर",
+"match": 14,
+"rows": 30,
+"second": 0
+},
+"009": {
+"market": "जालना",
+"district": "जालना",
+"match": 69,
+"rows": 80,
+"second": 0
+},
+"213": {
+"market": "जावळा-बाजार",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"076": {
+"market": "जिंतूर",
+"district": "परभणी",
+"match": 4,
+"rows": 10,
+"second": 0
+},
+"033": {
+"market": "जुन्नर",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"03302": {
+"market": "जुन्नर - नारायणगाव",
+"district": "पुणे",
+"match": 14,
+"rows": 190,
+"second": 0
+},
+"03303": {
+"market": "जुन्नर -आळेफाटा",
+"district": "पुणे",
+"match": 1,
+"rows": 2,
+"second": 0
+},
+"03301": {
+"market": "जुन्नर -ओतूर",
+"district": "पुणे",
+"match": 16,
+"rows": 103,
+"second": 0
+},
+"03304": {
+"market": "जुन्नर -बेल्हे",
+"district": "पुणे",
+"match": 3,
+"rows": 3,
+"second": 0
+},
+"284": {
+"market": "झरीझामिणी",
+"district": "यवतमाळ",
+"match": 3,
+"rows": 4,
+"second": 0
+},
+"146": {
+"market": "तळोदा",
+"district": "नंदुरबार",
+"match": 2,
+"rows": 3,
+"second": 0
+},
+"164": {
+"market": "तासगाव",
+"district": "सांगली",
+"match": 17,
+"rows": 19,
+"second": 0
+},
+"248": {
+"market": "तिरोडा",
+"district": "गोंदिया",
+"match": 14,
+"rows": 21,
+"second": 0
+},
+"125": {
+"market": "तुमसर",
+"district": "भंडारा",
+"match": 34,
+"rows": 36,
+"second": 0
+},
+"207": {
+"market": "तुळजापूर",
+"district": "धाराशिव",
+"match": 16,
+"rows": 30,
+"second": 0
+},
+"117": {
+"market": "तेल्हारा",
+"district": "अकोला",
+"match": 3,
+"rows": 15,
+"second": 0
+},
+"119": {
+"market": "दर्यापूर",
+"district": "अमरावती",
+"match": 2,
+"rows": 6,
+"second": 0
+},
+"15601": {
+"market": "दिंडोरी-वणी",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"084": {
+"market": "दिग्रस",
+"district": "यवतमाळ",
+"match": 4,
+"rows": 14,
+"second": 0
+},
+"293": {
+"market": "दुधणी",
+"district": "सोलापूर",
+"match": 20,
+"rows": 28,
+"second": 0
+},
+"121": {
+"market": "देउळगाव राजा",
+"district": "बुलढाणा",
+"match": 18,
+"rows": 34,
+"second": 0
+},
+"298": {
+"market": "देवणी",
+"district": null,
+"match": 0,
+"rows": 2,
+"second": 0
+},
+"286": {
+"market": "देवळा",
+"district": "नाशिक",
+"match": 24,
+"rows": 40,
+"second": 0
+},
+"023": {
+"market": "दोंडाईचा",
+"district": "धुळे",
+"match": 22,
+"rows": 32,
+"second": 0
+},
+"159": {
+"market": "दौंड",
+"district": "पुणे",
+"match": 3,
+"rows": 5,
+"second": 0
+},
+"15901": {
+"market": "दौंड-केडगाव",
+"district": "पुणे",
+"match": 5,
+"rows": 11,
+"second": 0
+},
+"15903": {
+"market": "दौंड-पाटस",
+"district": "पुणे",
+"match": 2,
+"rows": 5,
+"second": 0
+},
+"15902": {
+"market": "दौंड-यवत",
+"district": "पुणे",
+"match": 9,
+"rows": 10,
+"second": 0
+},
+"148": {
+"market": "धडगाव",
+"district": "नंदुरबार",
+"match": 11,
+"rows": 12,
+"second": 0
+},
+"151": {
+"market": "धरणगाव",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"006": {
+"market": "धर्माबाद",
+"district": "नांदेड",
+"match": 3,
+"rows": 12,
+"second": 0
+},
+"059": {
+"market": "धामणगाव -रेल्वे",
+"district": "अमरावती",
+"match": 6,
+"rows": 14,
+"second": 0
+},
+"223": {
+"market": "धारणी",
+"district": "अमरावती",
+"match": 10,
+"rows": 10,
+"second": 0
+},
+"018": {
+"market": "धाराशिव",
+"district": "धाराशिव",
+"match": 138,
+"rows": 140,
+"second": 0
+},
+"014": {
+"market": "धुळे",
+"district": "धुळे",
+"match": 8,
+"rows": 13,
+"second": 0
+},
+"040": {
+"market": "नंदूरबार",
+"district": "नंदुरबार",
+"match": 28,
+"rows": 38,
+"second": 0
+},
+"266": {
+"market": "नरखेड",
+"district": "नागपूर",
+"match": 1,
+"rows": 1,
+"second": 0
+},
+"144": {
+"market": "नवापूर",
+"district": "नंदुरबार",
+"match": 6,
+"rows": 6,
+"second": 0
+},
+"155": {
+"market": "नांदगाव",
+"district": "नाशिक",
+"match": 3,
+"rows": 30,
+"second": 0
+},
+"228": {
+"market": "नांदूरा",
+"district": "बुलढाणा",
+"match": 10,
+"rows": 19,
+"second": 0
+},
+"036": {
+"market": "नांदेड",
+"district": "नांदेड",
+"match": 15,
+"rows": 23,
+"second": 0
+},
+"034": {
+"market": "नागपूर",
+"district": "नागपूर",
+"match": 137,
+"rows": 265,
+"second": 0
+},
+"254": {
+"market": "नागभिड",
+"district": "चंद्रपुर",
+"match": 5,
+"rows": 13,
+"second": 0
+},
+"225": {
+"market": "नादगाव खांडेश्वर",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"307": {
+"market": "नामपूर",
+"district": "नाशिक",
+"match": 3,
+"rows": 11,
+"second": 0
+},
+"30701": {
+"market": "नामपूर- करंजाड",
+"district": null,
+"match": 0,
+"rows": 8,
+"second": 0
+},
+"196": {
+"market": "नायगाव",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"202": {
+"market": "नायगाव (कुंटूर)",
+"district": "नांदेड",
+"match": 5,
+"rows": 10,
+"second": 0
+},
+"011": {
+"market": "नाशिक",
+"district": "नाशिक",
+"match": 239,
+"rows": 262,
+"second": 0
+},
+"01101": {
+"market": "नाशिक - देवळाली",
+"district": "नाशिक",
+"match": 29,
+"rows": 47,
+"second": 0
+},
+"160": {
+"market": "निरा",
+"district": "पुणे",
+"match": 1,
+"rows": 1,
+"second": 0
+},
+"16001": {
+"market": "निरा -सासवड",
+"district": "पुणे",
+"match": 4,
+"rows": 5,
+"second": 0
+},
+"186": {
+"market": "निलंगा",
+"district": null,
+"match": 0,
+"rows": 7,
+"second": 0
+},
+"239": {
+"market": "नेर परसोपंत",
+"district": null,
+"match": 0,
+"rows": 10,
+"second": 0
+},
+"093": {
+"market": "नेवासा",
+"district": null,
+"match": 0,
+"rows": 2,
+"second": 0
+},
+"09301": {
+"market": "नेवासा -घोडेगाव",
+"district": null,
+"match": 0,
+"rows": 3,
+"second": 0
+},
+"029": {
+"market": "पंढरपूर",
+"district": "सोलापूर",
+"match": 7,
+"rows": 7,
+"second": 0
+},
+"043": {
+"market": "पनवेल",
+"district": "रायगड",
+"match": 81,
+"rows": 81,
+"second": 0
+},
+"112": {
+"market": "परतूर",
+"district": null,
+"match": 0,
+"rows": 3,
+"second": 0
+},
+"021": {
+"market": "परभणी",
+"district": "परभणी",
+"match": 7,
+"rows": 10,
+"second": 0
+},
+"110": {
+"market": "परळी-वैजनाथ",
+"district": "बीड",
+"match": 3,
+"rows": 13,
+"second": 1
+},
+"206": {
+"market": "परांडा",
+"district": "धाराशिव",
+"match": 2,
+"rows": 7,
+"second": 0
+},
+"278": {
+"market": "पलूस",
+"district": "सांगली",
+"match": 19,
+"rows": 32,
+"second": 0
+},
+"044": {
+"market": "पवनी",
+"district": "भंडारा",
+"match": 1,
+"rows": 2,
+"second": 0
+},
+"240": {
+"market": "पांढरकवडा",
+"district": null,
+"match": 0,
+"rows": 8,
+"second": 0
+},
+"064": {
+"market": "पाचोरा",
+"district": "जळगाव",
+"match": 34,
+"rows": 48,
+"second": 0
+},
+"055": {
+"market": "पाटन",
+"district": "सातारा",
+"match": 10,
+"rows": 31,
+"second": 0
+},
+"181": {
+"market": "पाटोदा",
+"district": null,
+"match": 0,
+"rows": 3,
+"second": 0
+},
+"221": {
+"market": "पातूर",
+"district": "अकोला",
+"match": 3,
+"rows": 5,
+"second": 0
+},
+"214": {
+"market": "पाथरी",
+"district": "परभणी",
+"match": 9,
+"rows": 16,
+"second": 0
+},
+"143": {
+"market": "पाथर्डी",
+"district": "अहिल्यानगर",
+"match": 7,
+"rows": 10,
+"second": 0
+},
+"142": {
+"market": "पारनेर",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"268": {
+"market": "पारशिवनी",
+"district": "नागपूर",
+"match": 6,
+"rows": 6,
+"second": 0
+},
+"152": {
+"market": "पारोळा",
+"district": "जळगाव",
+"match": 5,
+"rows": 8,
+"second": 0
+},
+"136": {
+"market": "पालघर (बेवूर)",
+"district": "पालघर",
+"match": 6,
+"rows": 9,
+"second": 0
+},
+"216": {
+"market": "पालम",
+"district": null,
+"match": 0,
+"rows": 2,
+"second": 0
+},
+"096": {
+"market": "पिंपळगाव बसवंत",
+"district": "नाशिक",
+"match": 3,
+"rows": 13,
+"second": 0
+},
+"09604": {
+"market": "पिंपळगाव(ब) - औरंगपूर भेंडाळी",
+"district": "नाशिक",
+"match": 2,
+"rows": 12,
+"second": 0
+},
+"09602": {
+"market": "पिंपळगाव(ब) - पालखेड",
+"district": "नाशिक",
+"match": 11,
+"rows": 25,
+"second": 0
+},
+"09601": {
+"market": "पिंपळगाव(ब) - सायखेडा",
+"district": null,
+"match": 0,
+"rows": 6,
+"second": 0
+},
+"022": {
+"market": "पुणे",
+"district": "पुणे",
+"match": 375,
+"rows": 646,
+"second": 0
+},
+"02201": {
+"market": "पुणे- खडकी",
+"district": "पुणे",
+"match": 3,
+"rows": 183,
+"second": 1
+},
+"02202": {
+"market": "पुणे -पिंपरी",
+"district": "पुणे",
+"match": 9,
+"rows": 118,
+"second": 0
+},
+"02204": {
+"market": "पुणे-मांजरी",
+"district": "पुणे",
+"match": 136,
+"rows": 325,
+"second": 1
+},
+"02205": {
+"market": "पुणे-मोशी",
+"district": "पुणे",
+"match": 84,
+"rows": 362,
+"second": 1
+},
+"270": {
+"market": "पुलगाव",
+"district": "वर्धा",
+"match": 1,
+"rows": 13,
+"second": 0
+},
+"045": {
+"market": "पुसद",
+"district": "यवतमाळ",
+"match": 14,
+"rows": 16,
+"second": 0
+},
+"132": {
+"market": "पेन",
+"district": "रायगड",
+"match": 12,
+"rows": 12,
+"second": 0
+},
+"056": {
+"market": "पैठण",
+"district": "छत्रपती संभाजीनगर",
+"match": 17,
+"rows": 33,
+"second": 0
+},
+"299": {
+"market": "पोम्भुर्नी",
+"district": null,
+"match": 0,
+"rows": 6,
+"second": 0
+},
+"106": {
+"market": "फलटण",
+"district": "सातारा",
+"match": 5,
+"rows": 10,
+"second": 0
+},
+"280": {
+"market": "फुलंब्री",
+"district": "छत्रपती संभाजीनगर",
+"match": 7,
+"rows": 11,
+"second": 0
+},
+"210": {
+"market": "बसमत",
+"district": "हिंगोली",
+"match": 2,
+"rows": 4,
+"second": 0
+},
+"243": {
+"market": "बाभुळगाव",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"004": {
+"market": "बारामती",
+"district": "पुणे",
+"match": 24,
+"rows": 45,
+"second": 0
+},
+"00402": {
+"market": "बारामती-जळोची",
+"district": "पुणे",
+"match": 212,
+"rows": 218,
+"second": 0
+},
+"00401": {
+"market": "बारामती-सुपे",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"031": {
+"market": "बार्शी",
+"district": "सोलापूर",
+"match": 14,
+"rows": 31,
+"second": 0
+},
+"03101": {
+"market": "बार्शी -वैराग",
+"district": "सोलापूर",
+"match": 3,
+"rows": 11,
+"second": 0
+},
+"217": {
+"market": "बाळापूर",
+"district": "अकोला",
+"match": 6,
+"rows": 6,
+"second": 0
+},
+"231": {
+"market": "बुलढाणा",
+"district": null,
+"match": 0,
+"rows": 3,
+"second": 0
+},
+"23101": {
+"market": "बुलढाणा-धड",
+"district": "बुलढाणा",
+"match": 2,
+"rows": 6,
+"second": 0
+},
+"308": {
+"market": "बोरी",
+"district": "परभणी",
+"match": 2,
+"rows": 5,
+"second": 0
+},
+"251": {
+"market": "ब्रम्हपूरी",
+"district": "चंद्रपुर",
+"match": 4,
+"rows": 9,
+"second": 0
+},
+"245": {
+"market": "भंडारा",
+"district": "भंडारा",
+"match": 13,
+"rows": 14,
+"second": 0
+},
+"258": {
+"market": "भद्रावती",
+"district": "चंद्रपुर",
+"match": 7,
+"rows": 16,
+"second": 0
+},
+"134": {
+"market": "भिवंडी",
+"district": "ठाणे",
+"match": 4,
+"rows": 4,
+"second": 0
+},
+"262": {
+"market": "भिवापूर",
+"district": "नागपूर",
+"match": 6,
+"rows": 11,
+"second": 0
+},
+"149": {
+"market": "भुसावळ",
+"district": "जळगाव",
+"match": 92,
+"rows": 161,
+"second": 0
+},
+"203": {
+"market": "भूम",
+"district": "धाराशिव",
+"match": 2,
+"rows": 3,
+"second": 0
+},
+"074": {
+"market": "भोकर",
+"district": "नांदेड",
+"match": 4,
+"rows": 11,
+"second": 0
+},
+"072": {
+"market": "भोकरदन",
+"district": "जालना",
+"match": 2,
+"rows": 4,
+"second": 0
+},
+"07201": {
+"market": "भोकरदन -पिपळगाव रेणू",
+"district": "जालना",
+"match": 2,
+"rows": 2,
+"second": 0
+},
+"158": {
+"market": "भोर",
+"district": "पुणे",
+"match": 2,
+"rows": 2,
+"second": 0
+},
+"219": {
+"market": "मंगरुळपीर",
+"district": "वाशिम",
+"match": 7,
+"rows": 25,
+"second": 0
+},
+"172": {
+"market": "मंगळवेढा",
+"district": "सोलापूर",
+"match": 10,
+"rows": 71,
+"second": 0
+},
+"21901": {
+"market": "मंगळूरपीर - शेलूबाजार",
+"district": "वाशिम",
+"match": 4,
+"rows": 20,
+"second": 0
+},
+"068": {
+"market": "मंचर",
+"district": "पुणे",
+"match": 50,
+"rows": 163,
+"second": 0
+},
+"06801": {
+"market": "मंचर- लोणी",
+"district": "पुणे",
+"match": 1,
+"rows": 3,
+"second": 0
+},
+"183": {
+"market": "मंठा",
+"district": "जालना",
+"match": 2,
+"rows": 5,
+"second": 0
+},
+"066": {
+"market": "मनमाड",
+"district": "नाशिक",
+"match": 4,
+"rows": 24,
+"second": 0
+},
+"114": {
+"market": "मनवत",
+"district": "परभणी",
+"match": 9,
+"rows": 12,
+"second": 0
+},
+"083": {
+"market": "मलकापूर",
+"district": "बुलढाणा",
+"match": 14,
+"rows": 52,
+"second": 0
+},
+"236": {
+"market": "महागाव",
+"district": "यवतमाळ",
+"match": 2,
+"rows": 2,
+"second": 0
+},
+"265": {
+"market": "मांढळ",
+"district": "नागपूर",
+"match": 3,
+"rows": 10,
+"second": 0
+},
+"037": {
+"market": "माजलगाव",
+"district": "बीड",
+"match": 10,
+"rows": 36,
+"second": 0
+},
+"130": {
+"market": "मानगाव (भादव)",
+"district": "रायगड",
+"match": 3,
+"rows": 7,
+"second": 0
+},
+"220": {
+"market": "मानोरा",
+"district": "वाशिम",
+"match": 1,
+"rows": 15,
+"second": 0
+},
+"024": {
+"market": "मालेगाव",
+"district": "नाशिक",
+"match": 13,
+"rows": 34,
+"second": 0
+},
+"274": {
+"market": "मालेगाव (वाशिम)",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"02402": {
+"market": "मालेगाव-मुंगसे",
+"district": null,
+"match": 0,
+"rows": 4,
+"second": 0
+},
+"050": {
+"market": "मुंबई",
+"district": "मंबई",
+"match": 491,
+"rows": 491,
+"second": 0
+},
+"05003": {
+"market": "मुंबई - कांदा बटाटा मार्केट",
+"district": "मंबई",
+"match": 18,
+"rows": 18,
+"second": 0
+},
+"05002": {
+"market": "मुंबई - फ्रुट मार्केट",
+"district": "मंबई",
+"match": 106,
+"rows": 106,
+"second": 0
+},
+"195": {
+"market": "मुखेड",
+"district": null,
+"match": 0,
+"rows": 3,
+"second": 0
+},
+"194": {
+"market": "मुदखेड",
+"district": "नांदेड",
+"match": 1,
+"rows": 4,
+"second": 0
+},
+"135": {
+"market": "मुरबाड",
+"district": "ठाणे",
+"match": 2,
+"rows": 7,
+"second": 0
+},
+"131": {
+"market": "मुरुड",
+"district": "रायगड",
+"match": 1,
+"rows": 7,
+"second": 0
+},
+"205": {
+"market": "मुरुम",
+"district": "धाराशिव",
+"match": 19,
+"rows": 30,
+"second": 0
+},
+"078": {
+"market": "मुर्तीजापूर",
+"district": "अकोला",
+"match": 3,
+"rows": 21,
+"second": 0
+},
+"253": {
+"market": "मुल",
+"district": "चंद्रपुर",
+"match": 3,
+"rows": 11,
+"second": 0
+},
+"123": {
+"market": "मेहकर",
+"district": "बुलढाणा",
+"match": 6,
+"rows": 20,
+"second": 0
+},
+"224": {
+"market": "मोर्शी",
+"district": "अमरावती",
+"match": 5,
+"rows": 12,
+"second": 0
+},
+"173": {
+"market": "मोहोळ",
+"district": "सोलापूर",
+"match": 2,
+"rows": 3,
+"second": 0
+},
+"306": {
+"market": "मौदा",
+"district": null,
+"match": 0,
+"rows": 2,
+"second": 0
+},
+"019": {
+"market": "यवतमाळ",
+"district": "यवतमाळ",
+"match": 3,
+"rows": 14,
+"second": 0
+},
+"153": {
+"market": "यावल",
+"district": "जळगाव",
+"match": 10,
+"rows": 19,
+"second": 0
+},
+"008": {
+"market": "येवला",
+"district": "नाशिक",
+"match": 10,
+"rows": 31,
+"second": 0
+},
+"00801": {
+"market": "येवला -आंदरसूल",
+"district": null,
+"match": 0,
+"rows": 13,
+"second": 0
+},
+"052": {
+"market": "रत्नागिरी",
+"district": "रत्नागिरी",
+"match": 75,
+"rows": 75,
+"second": 0
+},
+"255": {
+"market": "राजूरा",
+"district": null,
+"match": 0,
+"rows": 6,
+"second": 0
+},
+"267": {
+"market": "रामटेक",
+"district": "नागपूर",
+"match": 17,
+"rows": 57,
+"second": 0
+},
+"241": {
+"market": "राळेगाव",
+"district": "यवतमाळ",
+"match": 3,
+"rows": 11,
+"second": 0
+},
+"290": {
+"market": "राहता",
+"district": "अहिल्यानगर",
+"match": 113,
+"rows": 208,
+"second": 0
+},
+"042": {
+"market": "राहूरी",
+"district": "अहिल्यानगर",
+"match": 29,
+"rows": 101,
+"second": 0
+},
+"04201": {
+"market": "राहूरी -वांबोरी",
+"district": "अहिल्यानगर",
+"match": 8,
+"rows": 28,
+"second": 0
+},
+"116": {
+"market": "रिसोड",
+"district": "वाशिम",
+"match": 5,
+"rows": 17,
+"second": 0
+},
+"133": {
+"market": "रोहा",
+"district": "रायगड",
+"match": 5,
+"rows": 5,
+"second": 0
+},
+"005": {
+"market": "लातूर",
+"district": "लातूर",
+"match": 8,
+"rows": 24,
+"second": 0
+},
+"00501": {
+"market": "लातूर -मुरुड",
+"district": "लातूर",
+"match": 1,
+"rows": 5,
+"second": 0
+},
+"015": {
+"market": "लासलगाव",
+"district": null,
+"match": 0,
+"rows": 22,
+"second": 0
+},
+"01501": {
+"market": "लासलगाव - निफाड",
+"district": "नाशिक",
+"match": 17,
+"rows": 35,
+"second": 0
+},
+"01502": {
+"market": "लासलगाव - विंचूर",
+"district": null,
+"match": 0,
+"rows": 14,
+"second": 0
+},
+"108": {
+"market": "लासूर स्टेशन",
+"district": "छत्रपती संभाजीनगर",
+"match": 13,
+"rows": 40,
+"second": 0
+},
+"069": {
+"market": "लोणंद",
+"district": "सातारा",
+"match": 4,
+"rows": 4,
+"second": 0
+},
+"122": {
+"market": "लोणार",
+"district": "बुलढाणा",
+"match": 3,
+"rows": 34,
+"second": 0
+},
+"193": {
+"market": "लोहा",
+"district": "नांदेड",
+"match": 11,
+"rows": 24,
+"second": 0
+},
+"097": {
+"market": "वडगाव पेठ",
+"district": "कोल्हापूर",
+"match": 80,
+"rows": 80,
+"second": 0
+},
+"292": {
+"market": "वडवणी",
+"district": "बीड",
+"match": 2,
+"rows": 5,
+"second": 0
+},
+"169": {
+"market": "वडूज",
+"district": "सातारा",
+"match": 23,
+"rows": 40,
+"second": 0
+},
+"085": {
+"market": "वणी",
+"district": "यवतमाळ",
+"match": 2,
+"rows": 12,
+"second": 0
+},
+"120": {
+"market": "वरूड",
+"district": "अमरावती",
+"match": 1,
+"rows": 8,
+"second": 0
+},
+"12001": {
+"market": "वरूड-राजूरा बझार",
+"district": "अमरावती",
+"match": 4,
+"rows": 14,
+"second": 0
+},
+"126": {
+"market": "वरोरा",
+"district": null,
+"match": 0,
+"rows": 10,
+"second": 0
+},
+"12603": {
+"market": "वरोरा-खांबाडा",
+"district": "चंद्रपुर",
+"match": 2,
+"rows": 11,
+"second": 0
+},
+"12601": {
+"market": "वरोरा-माढेली",
+"district": null,
+"match": 0,
+"rows": 9,
+"second": 0
+},
+"12602": {
+"market": "वरोरा-शेगाव",
+"district": "चंद्रपुर",
+"match": 5,
+"rows": 18,
+"second": 0
+},
+"063": {
+"market": "वर्धा",
+"district": "वर्धा",
+"match": 5,
+"rows": 19,
+"second": 0
+},
+"138": {
+"market": "वसई",
+"district": "पालघर",
+"match": 1,
+"rows": 4,
+"second": 0
+},
+"170": {
+"market": "वाई",
+"district": "सातारा",
+"match": 44,
+"rows": 75,
+"second": 0
+},
+"289": {
+"market": "वाशी (धाराशिव)",
+"district": null,
+"match": 0,
+"rows": 2,
+"second": 0
+},
+"049": {
+"market": "वाशीम",
+"district": "वाशिम",
+"match": 5,
+"rows": 13,
+"second": 0
+},
+"04901": {
+"market": "वाशीम - अनसींग",
+"district": null,
+"match": 0,
+"rows": 8,
+"second": 0
+},
+"165": {
+"market": "विटा",
+"district": "सांगली",
+"match": 18,
+"rows": 30,
+"second": 0
+},
+"177": {
+"market": "वैजापूर",
+"district": "छत्रपती संभाजीनगर",
+"match": 5,
+"rows": 17,
+"second": 0
+},
+"17701": {
+"market": "वैजापूर- शिऊर",
+"district": "छत्रपती संभाजीनगर",
+"match": 15,
+"rows": 26,
+"second": 0
+},
+"020": {
+"market": "शहादा",
+"district": "नंदुरबार",
+"match": 7,
+"rows": 16,
+"second": 0
+},
+"137": {
+"market": "शहापूर",
+"district": "ठाणे",
+"match": 21,
+"rows": 38,
+"second": 0
+},
+"099": {
+"market": "शिरपूर",
+"district": "धुळे",
+"match": 43,
+"rows": 56,
+"second": 0
+},
+"161": {
+"market": "शिरुर",
+"district": "पुणे",
+"match": 29,
+"rows": 31,
+"second": 1
+},
+"16101": {
+"market": "शिरुर- तळेगाव ढमढेरे",
+"district": "पुणे",
+"match": 21,
+"rows": 21,
+"second": 0
+},
+"16103": {
+"market": "शिरुर-कांदा मार्केट",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"230": {
+"market": "शेगाव",
+"district": null,
+"match": 0,
+"rows": 23,
+"second": 0
+},
+"098": {
+"market": "शेवगाव",
+"district": "अहिल्यानगर",
+"match": 4,
+"rows": 15,
+"second": 0
+},
+"09801": {
+"market": "शेवगाव - भोदेगाव",
+"district": "अहिल्यानगर",
+"match": 3,
+"rows": 13,
+"second": 0
+},
+"094": {
+"market": "श्रीगोंदा",
+"district": "अहिल्यानगर",
+"match": 3,
+"rows": 13,
+"second": 0
+},
+"095": {
+"market": "श्रीरामपूर",
+"district": "अहिल्यानगर",
+"match": 54,
+"rows": 121,
+"second": 1
+},
+"09501": {
+"market": "श्रीरामपूर - बेलापूर",
+"district": "अहिल्यानगर",
+"match": 2,
+"rows": 7,
+"second": 0
+},
+"060": {
+"market": "संगमनेर",
+"district": "अहिल्यानगर",
+"match": 5,
+"rows": 14,
+"second": 0
+},
+"090": {
+"market": "सटाणा",
+"district": "नाशिक",
+"match": 3,
+"rows": 20,
+"second": 0
+},
+"272": {
+"market": "समुद्रपूर",
+"district": "वर्धा",
+"match": 6,
+"rows": 6,
+"second": 0
+},
+"017": {
+"market": "सांगली",
+"district": "सांगली",
+"match": 28,
+"rows": 30,
+"second": 0
+},
+"01701": {
+"market": "सांगली -फळे भाजीपाला",
+"district": "सांगली",
+"match": 52,
+"rows": 53,
+"second": 0
+},
+"01702": {
+"market": "सांगली -मिरज",
+"district": "सांगली",
+"match": 8,
+"rows": 8,
+"second": 0
+},
+"070": {
+"market": "सांगोला",
+"district": "सोलापूर",
+"match": 7,
+"rows": 7,
+"second": 0
+},
+"145": {
+"market": "साक्री",
+"district": "धुळे",
+"match": 3,
+"rows": 8,
+"second": 0
+},
+"168": {
+"market": "सातारा",
+"district": "सातारा",
+"match": 86,
+"rows": 107,
+"second": 0
+},
+"088": {
+"market": "सावनेर",
+"district": "नागपूर",
+"match": 15,
+"rows": 30,
+"second": 0
+},
+"259": {
+"market": "सावली",
+"district": null,
+"match": 0,
+"rows": 7,
+"second": 0
+},
+"232": {
+"market": "सिंदखेड राजा",
+"district": null,
+"match": 0,
+"rows": 8,
+"second": 0
+},
+"271": {
+"market": "सिंदी",
+"district": "वर्धा",
+"match": 1,
+"rows": 12,
+"second": 0
+},
+"27101": {
+"market": "सिंदी(सेलू)",
+"district": null,
+"match": 0,
+"rows": 24,
+"second": 0
+},
+"256": {
+"market": "सिंदेवाही",
+"district": null,
+"match": 0,
+"rows": 6,
+"second": 0
+},
+"041": {
+"market": "सिन्नर",
+"district": "नाशिक",
+"match": 1,
+"rows": 11,
+"second": 0
+},
+"04103": {
+"market": "सिन्नर - नायगाव",
+"district": null,
+"match": 0,
+"rows": 7,
+"second": 0
+},
+"04104": {
+"market": "सिन्नर - पांढूरली",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"04107": {
+"market": "सिन्नर - हिवरगांव",
+"district": "नाशिक",
+"match": 11,
+"rows": 30,
+"second": 0
+},
+"04101": {
+"market": "सिन्नर- नांदूर शिंगोटे",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"071": {
+"market": "सिल्लोड",
+"district": "छत्रपती संभाजीनगर",
+"match": 9,
+"rows": 28,
+"second": 0
+},
+"211": {
+"market": "सेनगाव",
+"district": "हिंगोली",
+"match": 8,
+"rows": 14,
+"second": 0
+},
+"115": {
+"market": "सेलु",
+"district": "परभणी",
+"match": 1,
+"rows": 1,
+"second": 0
+},
+"287": {
+"market": "सोनपेठ",
+"district": "परभणी",
+"match": 8,
+"rows": 9,
+"second": 0
+},
+"003": {
+"market": "सोलापूर",
+"district": "सोलापूर",
+"match": 154,
+"rows": 254,
+"second": 0
+},
+"190": {
+"market": "हादगाव",
+"district": null,
+"match": 0,
+"rows": 1,
+"second": 0
+},
+"19001": {
+"market": "हादगाव-तामसा",
+"district": "नांदेड",
+"match": 1,
+"rows": 1,
+"second": 0
+},
+"038": {
+"market": "हिंगणघाट",
+"district": null,
+"match": 0,
+"rows": 29,
+"second": 0
+},
+"295": {
+"market": "हिंगणा",
+"district": "नागपूर",
+"match": 60,
+"rows": 216,
+"second": 1
+},
+"075": {
+"market": "हिंगोली",
+"district": "हिंगोली",
+"match": 19,
+"rows": 23,
+"second": 0
+},
+"07501": {
+"market": "हिंगोली- खानेगाव नाका",
+"district": null,
+"match": 0,
+"rows": 5,
+"second": 0
+},
+"198": {
+"market": "हिमायतनगर",
+"district": "नांदेड",
+"match": 2,
+"rows": 3,
+"second": 0
+}
+}
