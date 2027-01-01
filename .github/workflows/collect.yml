@@ -1,0 +1,26 @@
+name: Collect market prices through the day
+# Santy, 1 Jan 2027: fetch early prices from whichever market is available, then follow the rest. Saves to branch market-data only; publishes nothing.
+on:
+  schedule:            # India time 11:17, 13:17, 15:17, 16:47, 19:47, 22:17 (GitHub may start late); clear of the 6 PM reel job
+    - cron: "47 5,7,9 * * *"
+    - cron: "17 11,14 * * *"
+    - cron: "47 16 * * *"
+  workflow_dispatch:
+concurrency: {group: collect, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: market-data}
+      - run: |
+          T=$(TZ=Asia/Kolkata date +%H:%M)
+          python3 -I scripts/fetch_markets.py all_markets.csv new.csv || { sleep 120; python3 -I scripts/fetch_markets.py all_markets.csv new.csv; }
+          python3 -I scripts/follow.py all_markets.csv new.csv reported.csv "$T" | tee -a "$GITHUB_STEP_SUMMARY"
+          mv new.csv all_markets.csv
+          git add all_markets.csv reported.csv
+          git diff --cached --quiet && exit 0
+          git -c user.name=shetipradhan-bot -c user.email=actions@users.noreply.github.com commit -qm "Prices $(TZ=Asia/Kolkata date '+%F %H:%M')"
+          git push origin HEAD:market-data
