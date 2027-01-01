@@ -16,13 +16,15 @@ REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover col
 }
 # one female voice per region (Santy, 1 Jan 2027), always the same one, so viewers know their region by ear; Sarvam bulbul:v4-flash, Marathi
 VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'nashik': 'mrunal_mr_narration', 'pune': 'ritu_mr_narration', 'konkan': 'ishita_mr_conversational'}
+# regions that are really posted every day; only these are named to viewers. Add a region here on the day it starts.
+LIVE = ['marathwada', 'vidarbha']
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी'}       # MSAMB spelling -> ours
 MSP = {'सोयाबिन': 5708, 'कापूस': 8267, 'तूर': 8450}                     # same as daily_post.py: kharif 2026-27, CCEA 13 May 2026
 MASC = {'कांदा', 'कापूस', 'गहू', 'मका', 'हरभरा', 'बटाटा', 'टोमॅटो', 'गुळ', 'तांदूळ'}
 FRESH = 'संत्री|मोसंबी|टोमॅटो|कांदा|बटाटा|वांगी|फ्लॉवर|कोबी|मिरची (हिरवी)|भेडी|पालक|मेथी भाजी|कोथिंबिर|काकडी|गाजर|मटार|पपई|पेरु|डाळींब|द्राक्ष|लसूण|आले|शेवगा|गवार'.split('|')
 ap = argparse.ArgumentParser(); ap.add_argument('region', choices=REGIONS); ap.add_argument('data'); ap.add_argument('out')
-ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', help='default: the region\'s own voice')
-A = ap.parse_args(); A.voice = A.voice or VOICES[A.region]; OUT = A.out; os.makedirs(OUT, exist_ok=True)
+ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--all-regions', action='store_true', help='test only: name all five regions'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', help='default: the region\'s own voice')
+A = ap.parse_args(); A.voice = A.voice or VOICES[A.region]; LIVE = list(REGIONS) if A.all_regions else LIVE; OUT = A.out; os.makedirs(OUT, exist_ok=True)
 NAME, DS, CROPS, COLOR = REGIONS[A.region]; DS, CROPS = DS.split('|'), CROPS.split('|')
 L.SUB[0] = 'रोजचे बाजारभाव'
 now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)
@@ -90,6 +92,8 @@ def crop_say(k, s):
     return t + (' हे सगळे भाव हमीभावापेक्षा जास्त आहेत.' if m and above == len(s['rows']) else ' हे सगळे भाव हमीभावापेक्षा कमी आहेत.' if m and above == 0 else '')
 LINES = [hook_say()] + [crop_say(k, s) for k, s in enumerate(SC)]
 if FR: q = [f"{nm(c)} {mrnum(x['modal'])}" for c, x in FR[:4]]; LINES.append(f"आता {say_m(FR[0][1])} बाजारातल्या भाज्या आणि फळं. " + ', '.join(q[:-1]) + f" आणि {q[-1]} रुपये क्विंटल.")
+# tell viewers about the other region videos, by name (Santy, 1 Jan 2027)
+if len(LIVE) > 1: q = [REGIONS[r][0].replace(' व ', ' आणि ') if len(LIVE) < 3 else REGIONS[r][0].replace(' व ', ' ') for r in LIVE]; LINES.append(f"तुमच्या विभागाचे बाजारभावही रोज पाहा. {', '.join(q[:-1])} आणि {q[-1]}, प्रत्येक विभागाचा वेगळा व्हिडिओ आमच्या पेजवर आहे.")
 LINES.append('माल विकण्यापूर्वी आपल्या बाजार समितीत भाव नक्की तपासा. तुमच्या बाजारात काय भाव मिळाला? कमेंटमध्ये नक्की सांगा. आणि शेतीप्रधानला फॉलो करायला विसरू नका!')
 clips, VOICE = [], False
 if not A.no_voice:   # a few screens per recording, so the tone flows from one to the next; then cut at the sentence ends
@@ -181,6 +185,15 @@ def rows_scene(title, ic, sub, rows, msp=None, top=None):
             z = f"{dev(len(rows))} पैकी {dev(n)} बाजार हमीभावाच्या वर"; d.text((1016, y + 47), z, font=fit(d, z, 36, 500), fill=GOOD if n * 2 >= len(rows) else BAD, anchor='rm')
         d.text((56, 1632), 'हिरवा = वाढ, लाल = घट (त्याच बाजाराच्या मागील दिवसाशी). ₹/क्विंटल. स्रोत: MSAMB', font=F(28), fill=SOFT, anchor='lm'); return im
     return fr
+def regions(t, prog):
+    im, d = page(prog); a = ease(t / .4); n = len(LIVE); ctext(d, 486, 'तुमच्या विभागाचे बाजारभाव', F(68, True), mix(TXT, WHITE, a)); ctext(d, 572, 'रोज वेगळ्या व्हिडिओत पाहा', F(54, True), mix(SOFT, WHITE, a))
+    for k, r in enumerate(LIVE):
+        p = ease((t - .3 - k * .35) / .4); y = 684 + k * 172; x = 60 - int(80 * (1 - p))
+        if p <= 0: continue
+        c = mix(REGIONS[r][3], WHITE, p); here = r == A.region; d.rounded_rectangle([x, y, x + 960, y + 150], 30, fill=c, outline=YEL if here else None, width=8)
+        nm_ = REGIONS[r][0]; d.text((x + 44, y + 76), nm_, font=fit(d, nm_, 78, 620 if here else 870), fill=WHITE, anchor='lm')
+        if here: d.rounded_rectangle([x + 700, y + 36, x + 926, y + 114], 20, fill=YEL); d.text((x + 813, y + 75), 'हा व्हिडिओ', font=F(40, True), fill=INK, anchor='mm')
+    ctext(d, 1560, '@shetipradhan', F(46, True), mix(SOFT, WHITE, a)); return im
 def outro(t, prog):
     im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4); T = lambda y, z, size, c, q: ctext(d, y, z, F(size, True), mix(c, WHITE, q))
     T(510, 'माल विकण्यापूर्वी आपल्या बाजार', 62, TXT, a); T(590, 'समितीत आजचा भाव नक्की तपासा', 62, TXT, a); T(710, 'हे भाव ' + time_text(AS_H, AS_M) + ' आलेले आहेत.', 42, SOFT, a); T(766, 'काही बाजारांचे भाव त्यानंतर येतात.', 42, SOFT, a)
@@ -194,6 +207,7 @@ for i, s in enumerate(SC, 1):
     rs = [(x['market'], ', '.join(([] if x['district'] == x['market'] else [x['district'].replace('छत्रपती संभाजीनगर', 'छ. संभाजीनगर')]) + ([x['variety']] if x['variety'] and x['variety'] != 'लोकल' and len(x['variety']) < 8 else []) + [f"₹{dev(inr(x['lo']))}–{dev(inr(x['hi']))}"]), x, None) for x in s['rows']]
     sc.append((rows_scene(nm(s['crop']), s['crop'], f"{dev(s['all'])} पैकी {dev(len(rs))} मोठे बाजार" if s['all'] > len(rs) else f"{dev(len(rs))} बाजार", rs, MSP.get(s['crop'])), dur(i, 6.0)))
 if FR: sc.append((rows_scene(FR[0][1]['market'] + ': भाज्या व फळे', None, '', [(nm(c) if '(' not in c else 'हिरवी मिरची', f"₹{dev(inr(x['lo']))} ते {dev(inr(x['hi']))}", x, c) for c, x in FR]), dur(len(SC) + 1, 6.0)))
+if len(LIVE) > 1: sc.append((regions, dur(len(sc), 5.0)))
 sc.append((outro, dur(len(sc), 4.0)))
 fd = os.path.join(OUT, 'frames'); os.makedirs(fd, exist_ok=True)
 for f in glob.glob(fd + '/*'): os.remove(f)
@@ -228,7 +242,7 @@ TAGS = ' '.join('#' + x.replace(' ', '') for x in ['शेतीप्रधा�
 ORDER = [s['crop'] for s in SC] + sorted((c for c in by if c not in {s['crop'] for s in SC}), key=lambda c: (-len(by[c]), -sum(x['arrival'] for x in by[c])))
 def caption(limit, links):
     top = [TITLE, '', 'प्रत्येक बाजार समितीचा स्वतःचा भाव (₹/क्विंटल):', '']
-    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.', '', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
+    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.'] + (['📍 विभागवार रोजचे व्हिडिओ: ' + ', '.join(REGIONS[r][0] for r in LIVE)] if len(LIVE) > 1 else []) + ['', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
     left_ = limit - len('\n'.join(top + end)) - len(links) - len(TAGS) - 2; mid_, n = [], 0
     for c in ORDER:
         xs = sorted(by[c], key=lambda x: -x['arrival'])[:16 if limit < 3000 else 999]; t = f"▪️ {SAY.get(c, c)}: "; m = 0
