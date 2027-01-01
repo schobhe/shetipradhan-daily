@@ -1,9 +1,10 @@
 name: Collect market prices through the day
 # Santy, 1 Jan 2027: fetch early prices from whichever market is available, then follow the rest. Saves to branch market-data only; publishes nothing.
 on:
-  schedule:            # India time 11:17, 13:17, 15:17, 16:47, 19:47, 22:17 (GitHub may start late); clear of the 6 PM reel job
-    - cron: "47 5,7,9 * * *"
-    - cron: "17 11,14 * * *"
+  schedule:            # India time 11:17, 13:17, 15:47, 16:47, 17:32, 19:47, 22:17 (GitHub may start late)
+    - cron: "47 5,7 * * *"
+    - cron: "17 10,11,14 * * *"
+    - cron: "2 12 * * *"
     - cron: "47 16 * * *"
   workflow_dispatch:
 concurrency: {group: collect, cancel-in-progress: false}
