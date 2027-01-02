@@ -25,6 +25,10 @@ else:
         res.append(dict(line=i, match=round(q, 2), script=line, heard=t)); print(f'line {i}: {q:.0%} | {t}')
         if q < .7: bad.append(f'line {i} does not match ({q:.0%})')
         elif q < .85 or (wa - wb and wb - wa): warn.append(f'line {i} ({q:.0%}): script-only numbers {sorted(wa - wb)}, heard {sorted(wb - wa)}')
+    for x, y in zip(res, res[1:]):   # a recording cut at the wrong pause: words of one screen are heard on the one before or after it (2 Jan 2027)
+        if y['line'] != x['line'] + 1: continue
+        a, b, ha, hb = words(x['script']), words(y['script']), words(x['heard']), words(y['heard'])
+        if (b[0] in ha[-3:] and b[0] not in a[-4:]) or (a[-1] in hb[:3] and a[-1] not in b[:4]): bad.append(f"wrong cut between line {x['line']} and {y['line']}")
 if not 30 <= pj['duration'] <= 175: bad.append(f"length {pj['duration']} s")
 json.dump(dict(region=pj['region'], speaker=pj.get('speaker'), duration=pj['duration'], bad=bad, warn=warn, lines=res), open(os.path.join(O, 'REPORT.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('BAD: ' + '; '.join(bad) if bad else 'ok', '| LISTEN: ' + '; '.join(warn) if warn else ''); sys.exit(bool(bad))

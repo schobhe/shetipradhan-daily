@@ -115,7 +115,7 @@ TO = {'सोयाबिन': 'सोयाबीन', 'तूर': 'तुर�
 IN = {'marathwada': 'मराठवाड्यात', 'vidarbha': 'विदर्भात', 'nashik': 'नाशिक आणि खान्देशात', 'pune': 'पश्चिम महाराष्ट्रात', 'konkan': 'मुंबई आणि कोकणात'}[A.region]
 def hook_say():
     n = abs(round(H['pct'] or 0)); s = f"{IN} {TO[HC]}चे भाव {('वाढले!' if UPW else 'घसरले!') if MOVED else 'स्थिर आहेत.'} {at_m(H)} {TO[HC]}ला {mrnum(H['modal'])} रुपये भाव मिळाला"
-    return s + (f", मागच्या वेळेपेक्षा {mrnum(n)} टक्के {'जास्त' if UPW else 'कमी'}" if MOVED and n else '') + f". पाहूया {mrday_spoken(day)}चे बाजारभाव."
+    return s + (f", मागच्या वेळेपेक्षा {mrnum(n)} टक्के {'जास्त' if UPW else 'कमी'}" if MOVED and n else '') + f". पाहूया {mrday_spoken(day)}चे{' ' + time_spoken(AS_H, AS_M) + 'चे' if day == REPORT else ''} बाजारभाव."   # the voice says until when the prices are (Santy, 2 Jan 2027)
 def crop_say(k, s):
     rs = [x for x in s['rows'] if not (s['crop'] == HC and x is H)][:3]; c = s['crop']
     lead = ['', f'आता पाहूया {nm(c)}. ', f'यानंतर {nm(c)}. ', f'{nm(c)} पाहूया. ', f'आणि आता {nm(c)}. '][k]
@@ -194,6 +194,7 @@ def board(t):
         d.text((172, y + 42), nm(s['crop']), font=F(58, True), fill=WHITE, anchor='lm'); d.text((172, y + 96), x['market'], font=F(34), fill=(205, 205, 210), anchor='lm')
         d.text((800, y + 63), '₹' + dev(inr(x['modal'])), font=F(80, True), fill=YEL, anchor='rm'); change(d, 834, y + 63, x['pct'], 46)
     d.text((1030, 1616), 'बाजारनिहाय भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='rm')
+    if day == REPORT: d.text((1030, 1661), time_text(AS_H, AS_M) + 'चे भाव', font=F(36, True), fill=YEL, anchor='rm')
     return im
 H_ = L.H
 # Bright screens (1 Jan 2027): white ground, region colour on top, large dark text, so prices can be read on a small phone in sunlight.

@@ -9,8 +9,9 @@ case "$1" in
        git fetch -q --depth 1 origin market-data && git show FETCH_HEAD:all_markets.csv > "$RUN/early.csv" && [ -s "$RUN/early.csv" ] && cp "$RUN/early.csv" docs/all_markets.csv   # prices collected through the day
        python3 -I scripts/fetch_markets.py docs/all_markets.csv "$RUN/all.csv" && cp "$RUN/all.csv" docs/all_markets.csv && echo "$AS" > "$RUN/asof" && echo "PRICES UNTIL $AS" ;;
  make) read -r D AS < "$RUN/asof" 2>/dev/null; [ "${D:-}" = "$DAY" ] && [ -n "${AS:-}" ] || { echo "no prices collected today: run prep first"; exit 1; }
-       python3 scripts/region_post.py "$2" docs/all_markets.csv "$RUN/$2" --report-date "$DAY" --as-of "$AS" || exit 1
-       python3 scripts/check_region.py "$RUN/$2"; for x in mp4:video.mp4 jpg:cover.jpg json:post.json report.json:REPORT.json; do cp "$RUN/$2/${x#*:}" "test/$2.${x%%:*}"; done
+       for try in 1 2; do python3 scripts/region_post.py "$2" docs/all_markets.csv "$RUN/$2" --report-date "$DAY" --as-of "$AS" || exit 1
+         C=$(python3 scripts/check_region.py "$RUN/$2"); echo "$C"; [[ $C == *"wrong cut"* && $try = 1 ]] || break; echo "voice cut at the wrong place: making $2 once more"; done
+       for x in mp4:video.mp4 jpg:cover.jpg json:post.json report.json:REPORT.json; do cp "$RUN/$2/${x#*:}" "test/$2.${x%%:*}"; done
        python3 -c "import json;d=json.load(open('test/$2.json'));print('MADE','$2',d['date'],'voice',d['voice'],d['speaker'],d['duration'],'s')" ;;
  finish) N=$(python3 -c "import json,glob;print(sum(bool(json.load(open(f)).get('voice')) for f in glob.glob('test/*.json') if 'report' not in f))"); echo "$DAY voices=$N" > test/LAST; [ "$N" = 5 ] && echo "$DAY" > test/DONE
        git add test docs/all_markets.csv; git -c user.name=shetipradhan-bot -c user.email=actions@users.noreply.github.com commit -qm "Region reels with voice for review $DAY"; git push origin HEAD:all-markets && echo "PUSHED $(git rev-parse HEAD) voices=$N" ;;
