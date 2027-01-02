@@ -12,7 +12,7 @@ REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover col
  'vidarbha': ('विदर्भ', 'अकोला|अमरावती|बुलढाणा|यवतमाळ|वाशिम|नागपूर|वर्धा|चंद्रपूर|गडचिरोली|गोंदिया|भंडारा', 'कापूस|सोयाबिन|तूर|हरभरा|भात - धान|गहू|मका|ज्वारी', (16, 84, 168)),
  'nashik': ('नाशिक व खान्देश', 'नाशिक|धुळे|नंदुरबार|जळगाव', 'कांदा|मका|कापूस|सोयाबिन|हरभरा|तूर|गहू|टोमॅटो', (198, 28, 112)),
  'pune': ('पश्चिम महाराष्ट्र', 'पुणे|अहिल्यानगर|सोलापूर|सातारा|सांगली|कोल्हापूर', 'कांदा|तूर|गहू|ज्वारी|सोयाबिन|मका|बटाटा|गुळ', (84, 42, 142)),
- 'konkan': ('मुंबई व कोकण', 'मुंबई|ठाणे|पालघर|रायगड|रत्नागिरी', 'कांदा|बटाटा|टोमॅटो|तांदूळ|वांगी|भेडी|काकडी', (0, 108, 112)),
+ 'konkan': ('मुंबई व कोकण', 'मुंबई|ठाणे|पालघर|रायगड|रत्नागिरी', 'कांदा|बटाटा|टोमॅटो|तांदूळ|वांगी|भेडी|काकडी', (56, 126, 14)),
 }
 # one female voice per region (Santy, 1 Jan 2027), always the same one, so viewers know their region by ear; Sarvam bulbul:v4-flash, Marathi
 VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'nashik': 'mrunal_mr_narration', 'pune': 'ritu_mr_narration', 'konkan': 'ishita_mr_conversational'}
@@ -20,8 +20,8 @@ VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'n
 LIVE = ['nashik', 'pune', 'konkan', 'marathwada', 'vidarbha']
 # Viewers are told to remember their region's colour (Santy, 1 Jan 2027), so never change these. Each has an easy Marathi name and is clearly
 # different from the others; red, green and grey stay free for the prices and yellow for the date.
-DOT = dict(nashik='💗', pune='💜', konkan='🦚', marathwada='🧡', vidarbha='💙')   # colour sign of every region in front of its link, matching its video (Santy, 2 Jan 2027): hearts, and a peacock for मोरपंखी because no teal heart or dot exists
-HUE = {'marathwada': 'केशरी', 'vidarbha': 'निळा', 'nashik': 'गुलाबी', 'pune': 'जांभळा', 'konkan': 'मोरपंखी'}
+DOT = dict(nashik='💗', pune='💜', konkan='💚', marathwada='🧡', vidarbha='💙')   # colour sign of every region in front of its link, the same colour as its video (Santy, 2 Jan 2027); round dots have no pink, hearts do
+HUE = {'marathwada': 'केशरी', 'vidarbha': 'निळा', 'nashik': 'गुलाबी', 'pune': 'जांभळा', 'konkan': 'हिरवा'}
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी', 'मिरची (हिरवी)': 'हिरवी मिरची', 'मिरची (लाल)': 'लाल मिरची', 'चवळी (पाला)': 'चवळी पाला', 'चवळी (शेंगा)': 'चवळी शेंगा', 'हळद/ हळकुंड': 'हळद',
        'भुईमुग शेंग (सुकी)': 'भुईमूग शेंग', 'भुईमुग शेंग (ओली)': 'ओली भुईमूग शेंग', 'कोथिंबिर': 'कोथिंबीर', 'पेरु': 'पेरू', 'चिकु': 'चिकू', 'तील': 'तीळ', 'सुर्यफुल': 'सूर्यफूल', 'डाळींब': 'डाळिंब', 'सिताफळ': 'सीताफळ',
        'खरबुज': 'खरबूज', 'गुळ': 'गूळ', 'उस': 'ऊस', 'लसूण (सुका)': 'सुका लसूण', 'अंजीर (सुके)': 'सुके अंजीर', 'आले (सुंठ)': 'सुंठ', 'हरभरा (पेंडी)': 'हरभरा पेंडी', 'हरभरा (भाजी)': 'हरभरा भाजी', 'करडई (भाजी)': 'करडई भाजी',
