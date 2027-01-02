@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Posts reviewed region reels to Instagram, Facebook and YouTube (Shetipradhan only). Run ONLY after Santy has said "post" for them.
+# Posts reviewed region reels to Instagram, Facebook and YouTube (Shetipradhan only). Santy approved automatic daily posting on 2 Jan 2027; REGIONS.md has the checks that come first.
 # usage: region_publish.sh YYYY-MM-DD SHA STEP REGION...   STEP, in this order, each for ALL approved regions before the next (so every text carries all the links):
 #   youtube = upload to YouTube; social = Instagram and Facebook, with the YouTube links of all the day's regions; links = put the same links in the YouTube descriptions (safe to repeat)
 # SHA = the all-markets commit whose test/ folder Santy reviewed; the date is checked against it
@@ -11,8 +11,9 @@ git pull -q --rebase origin all-markets || { echo "cannot update the log; nothin
 git cat-file -e "$SHA^{commit}" 2>/dev/null || git fetch -q origin "$SHA" || { echo "unknown commit $SHA; nothing posted"; exit 1; }
 for R in "$@"; do
   case $R in nashik|pune|konkan|marathwada|vidarbha) ;; *) echo "$R: unknown region"; RC=1; continue;; esac
-  for x in mp4 jpg json; do git show "$SHA:test/$R.$x" > "$W/$R.$x" || { echo "$R: $x missing"; RC=1; continue 2; }; done
+  for x in mp4 jpg json report.json; do git show "$SHA:test/$R.$x" > "$W/$R.$x" || { echo "$R: $x missing"; RC=1; continue 2; }; done
   python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));sys.exit(not(d['voice'] is True and d['region']==sys.argv[2] and d['date']==sys.argv[3]))" "$W/$R.json" "$R" "$DAY" || { echo "$R: no voice, or its prices are not from $DAY; not posted"; RC=1; continue; }
+  python3 -I -c "import json,sys;b=json.load(open(sys.argv[1]))['bad'];print('; '.join(b));sys.exit(bool(b))" "$W/$R.report.json" || { echo "$R: the voice check found a fault; not posted"; RC=1; continue; }
   RAW="https://raw.githubusercontent.com/schobhe/shetipradhan-daily/$SHA/test/$R"
   [ $STEP = social ] && ! grep -q "^$DAY $R youtube " $LOG && { echo "$R: run the youtube step first; not posted"; RC=1; continue; }
   python3 -I scripts/region_links.py "$W/$R.json" $LOG "$DAY" || { echo "$R: links could not be filled in; not posted"; RC=1; continue; }
