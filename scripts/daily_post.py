@@ -248,7 +248,7 @@ def base(progress, day=None):
     d.text((770, 255), ds, font=fit(d, ds, 72, 456), fill=(12, 12, 14), anchor='mm')
     im.paste(LOGO_S, (60, 188), LOGO_S)
     d.text((200, 196), 'शेतीप्रधान', font=F(50, True), fill=GOLD)
-    d.text((200, 256), 'रोजचे बाजारभाव', font=F(32), fill=MUTED)
+    d.text((200, 256), 'बाजारभाव', font=F(32), fill=MUTED)
     d.rounded_rectangle([60, 176, 1020, 182], 3, fill=(255, 255, 255, 40))
     d.rounded_rectangle([60, 176, 60 + int(960 * progress), 182], 3, fill=GOLD)
     return im, d
@@ -289,16 +289,17 @@ def hook_board(t):
     lite = ((96, 236, 124) if HOOK_UP else (255, 92, 82)) if HOOK_MOVED else (255, 196, 70)
     YEL, INK = (255, 214, 20), (12, 12, 14)
     im = Image.new('RGB', (W, H), INK); d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, 490], fill=main)
+    d.rectangle([0, 0, W, 526], fill=main)
     lg = LOGO.resize((140, 140), Image.LANCZOS); im.paste(lg, (56, 244), lg)
-    d.text((216, 316), 'शेतीप्रधान', font=F(66, True), fill=YEL, anchor='lm')
-    d.text((1024, 316), 'बाजारभाव', font=F(92, True), fill=WHITE, anchor='rm')
+    # The series name, once for all (Santy, 2027-01-02). It ends at x 876: Instagram's reel sign covers the corner after that.
+    f = fit(d, 'शेतीप्रधान बाजारभाव', 92, 660)
+    d.text((216, 316), 'शेतीप्रधान', font=f, fill=YEL, anchor='lm'); d.text((216 + d.textlength('शेतीप्रधान ', font=f), 316), 'बाजारभाव', font=f, fill=WHITE, anchor='lm')
     # Big full-width date (Santy, 2027-01-01): the reel is a daily series, so viewers find a day by its cover in the profile grid.
-    ds = dev(mrdate(POST_DATE)); d.rounded_rectangle([40, 400, 1040, 562], 30, fill=YEL)
-    d.text((540, 480), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
+    ds = dev(mrdate(POST_DATE)); d.rounded_rectangle([40, 448, 1040, 604], 30, fill=YEL)
+    d.text((540, 525), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
     name, verb = hook_words()
     f = fit(d, name + ' ' + verb, 142, 960)
-    d.text((56, 660), name, font=f, fill=WHITE, anchor='lm'); d.text((56 + d.textlength(name + ' ', font=f), 660), verb, font=f, fill=lite, anchor='lm')
+    d.text((56, 686), name, font=f, fill=WHITE, anchor='lm'); d.text((56 + d.textlength(name + ' ', font=f), 686), verb, font=f, fill=lite, anchor='lm')
     pulse = 1 + 0.05 * max(0.0, 1 - abs((t % 1.6) - 0.3) / 0.3)      # the price beats gently
     d.rounded_rectangle([40, 760, 1040, 1150], 40, fill=main, outline=YEL, width=6)
     d.text((84, 816), HOOK['market'], font=fit(d, HOOK['market'], 68, 640), fill=WHITE, anchor='lm')
@@ -324,7 +325,7 @@ def hook_board(t):
         if q is None or abs(q) < 0.05: d.text((830, y0 + 63), '' if q is None else 'स्थिर', font=F(44, True), fill=MUTED, anchor='lm')
         else:
             col = UP if q > 0 else DOWN; tri(d, 828, y0 + 49, q > 0, col, 30); d.text((868, y0 + 63), dev(f'{abs(q):g}') + '%', font=F(46, True), fill=col, anchor='lm')
-    d.text((56, 1616), 'सर्वसाधारण भाव ₹/क्विंटल · स्रोत: ' + ('Agmarknet' if AGM else 'MSAMB'), font=F(36, True), fill=(205, 205, 210), anchor='lm')
+    d.text((1030, 1616), 'सर्वसाधारण भाव ₹/क्विंटल · स्रोत: ' + ('Agmarknet' if AGM else 'MSAMB'), font=F(36, True), fill=(205, 205, 210), anchor='rm')   # right side: Instagram writes the views at the left
     return im
 def scene_hook(dur):
     return lambda t, prog: hook_board(t)
