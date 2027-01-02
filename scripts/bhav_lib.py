@@ -71,7 +71,7 @@ for y in range(H): _d.line([(0, y), (W, y)], fill=mix(BG2, BG, y / H))
 glow = Image.new('L', (W, H), 0); ImageDraw.Draw(glow).ellipse([-300, -500, W + 300, 700], fill=60)
 BGIMG = Image.composite(Image.new('RGB', (W, H), (60, 120, 60)), BGIMG, glow.filter(ImageFilter.GaussianBlur(160)))
 LOGO_S = LOGO.resize((124, 124), Image.LANCZOS)
-SUB = ["रोजचे बाजारभाव"]   # small line under the page name; the region reel puts its region here
+SUB = ["बाजारभाव"]   # small line under the page name; the region reel puts its region here
 def base(progress, day):
     im = BGIMG.copy(); d = ImageDraw.Draw(im)
     # Big date on every screen while the prices are read (Santy, 2027-01-01): the day the prices on this screen belong to.

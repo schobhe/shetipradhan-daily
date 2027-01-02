@@ -40,7 +40,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('region', choices=REGIONS); ap.a
 ap.add_argument('--as-of', required=True); ap.add_argument('--report-date'); ap.add_argument('--ground', choices=['light', 'white', 'dark'], default='light', help='page background: a light shade of the region colour (default), for comparison also white and dark'); ap.add_argument('--all-regions', action='store_true', help='test only: name all five regions'); ap.add_argument('--stills', action='store_true', help='test only: one picture per screen in OUT/stills, no video'); ap.add_argument('--no-voice', action='store_true'); ap.add_argument('--voice', help='default: the region\'s own voice')
 A = ap.parse_args(); A.voice = A.voice or VOICES[A.region]; LIVE = list(REGIONS) if A.all_regions else LIVE; OUT = A.out; os.makedirs(OUT, exist_ok=True)
 NAME, DS, CROPS, COLOR = REGIONS[A.region]; DS, CROPS = DS.split('|'), CROPS.split('|')
-L.SUB[0] = 'रोजचे बाजारभाव'
+L.SUB[0] = 'बाजारभाव'
 now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)
 REPORT = A.report_date or now.date().isoformat(); AS_H, AS_M = map(int, A.as_of.split(':'))
 if REPORT >= now.date().isoformat() and AS_H * 60 + AS_M > now.hour * 60 + now.minute: sys.exit(f'--as-of {A.as_of} is still to come')
@@ -169,11 +169,13 @@ def change(d, x, y, q, size=40):
 def board(t):
     """Opening and cover: region and date are the two biggest things, so viewers find their region and day in the profile grid."""
     main = ((0, 122, 52) if UPW else (196, 12, 32)) if MOVED else (176, 104, 0)
-    im = Image.new('RGB', (W, H_), INK); d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 740], fill=COLOR)
+    im = Image.new('RGB', (W, H_), INK); d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 764], fill=COLOR)
     lg = LOGO.resize((140, 140), Image.LANCZOS); im.paste(lg, (56, 244), lg)
-    d.text((216, 316), 'शेतीप्रधान', font=F(66, True), fill=YEL, anchor='lm'); d.text((1024, 316), 'बाजारभाव', font=F(92, True), fill=WHITE, anchor='rm')
-    ds = dev(mrdate(day)); d.rounded_rectangle([40, 400, 1040, 562], 30, fill=YEL); d.text((540, 480), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
-    d.text((540, 664), NAME, font=fit(d, NAME, 168, 960), fill=WHITE, anchor='mm')
+    # The series name, once for all (Santy, 2 Jan 2027), the same as on the daily price video. Instagram's profile grid covers two corners, so no text goes
+    # there: the reel sign top right (x 880 to 1020, y 300 to 445) and the views bottom left (y 1555 and below).
+    f = fit(d, 'शेतीप्रधान बाजारभाव', 92, 660); d.text((216, 316), 'शेतीप्रधान', font=f, fill=YEL, anchor='lm'); d.text((216 + d.textlength('शेतीप्रधान ', font=f), 316), 'बाजारभाव', font=f, fill=WHITE, anchor='lm')
+    ds = dev(mrdate(day)); d.rounded_rectangle([40, 448, 1040, 604], 30, fill=YEL); d.text((540, 525), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
+    d.text((540, 688), NAME, font=fit(d, NAME, 138, 960), fill=WHITE, anchor='mm')
     pulse = 1 + 0.05 * max(0.0, 1 - abs((t % 1.6) - 0.3) / 0.3)
     d.rounded_rectangle([40, 776, 1040, 1150], 40, fill=main, outline=YEL, width=6)
     hl = f"{nm(HC)} {verb(HC, UPW, MOVED)}{'!' if MOVED else ''}"
@@ -190,7 +192,7 @@ def board(t):
         if ic: im.paste(ic, (52, y + 10), ic)
         d.text((172, y + 42), nm(s['crop']), font=F(58, True), fill=WHITE, anchor='lm'); d.text((172, y + 96), x['market'], font=F(34), fill=(205, 205, 210), anchor='lm')
         d.text((800, y + 63), '₹' + dev(inr(x['modal'])), font=F(80, True), fill=YEL, anchor='rm'); change(d, 834, y + 63, x['pct'], 46)
-    d.text((56, 1616), 'प्रत्येक बाजाराचा स्वतःचा भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(34, True), fill=(205, 205, 210), anchor='lm')
+    d.text((1030, 1616), 'बाजारनिहाय भाव ₹/क्विंटल · स्रोत: MSAMB', font=F(36, True), fill=(205, 205, 210), anchor='rm')
     return im
 H_ = L.H
 # Bright screens (1 Jan 2027): white ground, region colour on top, large dark text, so prices can be read on a small phone in sunlight.
