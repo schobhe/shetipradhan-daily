@@ -174,8 +174,8 @@ def board(t):
     # The series name, once for all (Santy, 2 Jan 2027), the same as on the daily price video. Instagram's profile grid covers two corners, so no text goes
     # there: the reel sign top right (x 880 to 1020, y 300 to 445) and the views bottom left (y 1555 and below).
     f = fit(d, 'शेतीप्रधान बाजारभाव', 92, 660); d.text((216, 316), 'शेतीप्रधान', font=f, fill=YEL, anchor='lm'); d.text((216 + d.textlength('शेतीप्रधान ', font=f), 316), 'बाजारभाव', font=f, fill=WHITE, anchor='lm')
-    ds = dev(mrdate(day)); d.rounded_rectangle([40, 448, 1040, 604], 30, fill=YEL); d.text((540, 525), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
-    d.text((540, 688), NAME, font=fit(d, NAME, 138, 960), fill=WHITE, anchor='mm')
+    ds = dev(mrdate(day)); d.rounded_rectangle([40, 388, 1040, 626], 30, fill=YEL); d.text((540, 428), wday(day), font=F(86, True), fill=(176, 16, 32), anchor='mm'); d.text((540, 559), ds, font=fit(d, ds, 142, 940), fill=INK, anchor='mm')
+    d.text((540, 699), NAME, font=fit(d, NAME, 128, 960), fill=WHITE, anchor='mm')
     pulse = 1 + 0.05 * max(0.0, 1 - abs((t % 1.6) - 0.3) / 0.3)
     d.rounded_rectangle([40, 776, 1040, 1150], 40, fill=main, outline=YEL, width=6)
     hl = f"{nm(HC)} {verb(HC, UPW, MOVED)}{'!' if MOVED else ''}"
@@ -206,8 +206,8 @@ def page(prog):   # every screen: date and region name large on top (Santy, 1 Ja
     im = Image.new('RGB', (W, H_), GROUND); d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 452], fill=COLOR)
     d.rounded_rectangle([60, 176, 1020, 183], 3, fill=mix(WHITE, COLOR, .35)); d.rounded_rectangle([60, 176, 60 + int(960 * prog), 183], 3, fill=YEL)
     im.paste(LOGO_S, (56, 196), LOGO_S); d.text((196, 234), 'शेतीप्रधान', font=F(52, True), fill=YEL, anchor='lm'); d.text((196, 290), 'बाजारभाव', font=F(44, True), fill=WHITE, anchor='lm')
-    ds = dev(mrdate(day)); d.rounded_rectangle([472, 204, 1024, 318], 24, fill=YEL); d.text((748, 261), ds, font=fit(d, ds, 80, 512), fill=INK, anchor='mm')
-    d.text((540, 384), NAME, font=fit(d, NAME, 104, 960), fill=WHITE, anchor='mm'); return im, d
+    ds = dev(mrdate(day)); d.rounded_rectangle([472, 190, 1024, 344], 24, fill=YEL); d.text((748, 220), wday(day), font=F(60, True), fill=(176, 16, 32), anchor='mm'); d.text((748, 297), ds, font=fit(d, ds, 80, 512), fill=INK, anchor='mm')
+    d.text((540, 398), NAME, font=fit(d, NAME, 88, 960), fill=WHITE, anchor='mm'); return im, d
 def line(d, x, y, w, h, v):
     if len(v) < 2: return
     lo, g = min(v), (max(v) - min(v)) or 1; p = [(x + i * w / (len(v) - 1), y + h - (q - lo) / g * h) for i, q in enumerate(v)]

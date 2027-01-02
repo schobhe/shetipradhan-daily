@@ -1,5 +1,5 @@
 # Shared drawing, Marathi number and date helpers for the region reels (region_post.py). Same look as daily_post.py, copied from it on 1 Jan 2027.
-import os, sys, json, math
+import os, sys, json, math, datetime
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SKILL = os.environ.get('REEL_SKILL') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'vendor', 'reelkit')
 FB = os.path.join(SKILL, 'assets', 'Mukta-Bold.ttf'); FX = os.path.join(SKILL, 'assets', 'Mukta-ExtraBold.ttf')
@@ -16,6 +16,7 @@ def inr(v):
     while len(head) > 2: tail = head[-2:] + ',' + tail; head = head[:-2]
     return (head + ',' + tail) if head else tail
 def mrdate(iso): y, m, d = map(int, iso.split('-')); return f'{d} {MONTHS[m-1]} {y}'
+def wday(iso): return ['सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार'][datetime.date.fromisoformat(iso).weekday()]
 def mrday(iso): y, m, d = map(int, iso.split('-')); return f'{d} {MONTHS[m-1]}'
 _fc = {}
 def F(size, bold=False):
