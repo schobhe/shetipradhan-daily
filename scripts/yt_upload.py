@@ -9,6 +9,7 @@
 #   python3 yt_upload.py upload META.json           -> uploads; prints JSON {"video_id": ..., "playlist": ..., "thumbnail": ...}
 #   python3 yt_upload.py upload-post POST.json VIDEO [THUMB] [PLAYLIST_ID]   -> same, from daily_post.py's post.json
 #   python3 yt_upload.py thumbnail VIDEO_ID IMAGE   -> (re)sets a thumbnail, with the vertical Shorts version; prints JSON
+#   python3 yt_upload.py describe VIDEO_ID POST.json -> replaces the description of a video that is already up (safe to repeat)
 #   Uploading can take up to ~5 minutes more than before, while it waits for YouTube to process a Short: allow 600 s.
 # META.json keys: video (local path or https URL), title, description, tags[], category_id ("27"),
 #   privacy_status ("public"), made_for_kids (false), playlist_id (optional), thumbnail (optional path or URL)
@@ -57,8 +58,13 @@ def upload(meta):
             "status": {"privacyStatus": meta.get("privacy_status", "public"),
                        "selfDeclaredMadeForKids": bool(meta.get("made_for_kids", False))}}
     # resumable session
-    r = call("POST", UPLOAD + "/videos?uploadType=resumable&part=snippet,status", tok, body,
-             {"X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}, raw=True)
+    start = lambda: call("POST", UPLOAD + "/videos?uploadType=resumable&part=snippet,status", tok, body,
+                         {"X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}, raw=True)
+    try: r = start()
+    except urllib.error.HTTPError as e:      # nothing is uploaded yet here; YouTube may count the 5000 limit in bytes: then the short text
+        txt = e.read().decode(errors="replace")
+        if e.code != 400 or "escription" not in txt or not meta.get("description_short"): die(f"upload refused: HTTP {e.code} {txt[:300]}")
+        body["snippet"]["description"] = meta["description_short"]; r = start()
     session = r.headers["Location"]
     vid = None
     for attempt in range(5):
@@ -85,6 +91,22 @@ def upload(meta):
     if meta.get("thumbnail"):
         out["thumbnail"] = set_thumbnail(tok, vid, meta["thumbnail"])
     print(json.dumps(out, ensure_ascii=False))
+
+def describe(vid, pj):
+    tok = access_token()
+    try:
+        items = call("GET", API + "/videos?part=snippet&id=" + vid, tok).get("items")
+        if not items: die("video not found: " + vid)
+        old = items[0]["snippet"]; err = ""     # an update replaces the whole snippet: send back everything else as it was
+        keep = {k: old[k] for k in ("title", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in old}
+        for text in (pj["yt_description"][:5000], pj.get("yt_description_short")):
+            if not text: continue
+            try: call("PUT", API + "/videos?part=snippet", tok, {"id": vid, "snippet": dict(keep, description=text)}); return {"video_id": vid, "description": "updated"}
+            except urllib.error.HTTPError as e:
+                err = f"HTTP {e.code} {e.read().decode(errors='replace')[:300]}"
+                if e.code != 400 or "escription" not in err: break
+        die("description not updated: " + err)
+    except urllib.error.HTTPError as e: die(f"description not updated: HTTP {e.code} {e.read().decode(errors='replace')[:300]}")
 
 def set_thumbnail(tok, vid, src, wait=240):
     """Set the thumbnail; for a Short, make sure YouTube also has its vertical version.
@@ -124,9 +146,11 @@ if __name__ == "__main__":
         upload(json.load(open(sys.argv[2], encoding="utf-8")))
     elif sys.argv[1] == "upload-post":   # upload-post POST.json VIDEO [THUMB] [PLAYLIST_ID]  (daily_post.py output)
         pj = json.load(open(sys.argv[2], encoding="utf-8"))
-        upload(dict(video=sys.argv[3], title=pj["yt_title"], description=pj["yt_description"], tags=pj.get("yt_tags", []),
+        upload(dict(video=sys.argv[3], title=pj["yt_title"], description=pj["yt_description"], description_short=pj.get("yt_description_short"), tags=pj.get("yt_tags", []),
                     category_id="27", privacy_status="public", made_for_kids=False,
                     thumbnail=sys.argv[4] if len(sys.argv) > 4 else None, playlist_id=sys.argv[5] if len(sys.argv) > 5 else None))
+    elif sys.argv[1] == "describe":     # describe VIDEO_ID POST.json
+        print(json.dumps(describe(sys.argv[2], json.load(open(sys.argv[3], encoding="utf-8"))), ensure_ascii=False))
     elif sys.argv[1] == "thumbnail":    # thumbnail VIDEO_ID IMAGE
         print(json.dumps({"video_id": sys.argv[2], "thumbnail": set_thumbnail(access_token(), sys.argv[2], sys.argv[3])}, ensure_ascii=False))
     else:

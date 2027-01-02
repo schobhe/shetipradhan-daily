@@ -5,7 +5,7 @@
 import csv, sys, os, json, glob, argparse, datetime, subprocess, wave, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bhav_lib import *
-import bhav_lib as L
+import bhav_lib as L, region_links
 sys.path.insert(0, os.path.join(SKILL, 'scripts'))
 REGIONS = {   # key: (name, name as spoken, districts, crops in order, cover colour)
  'marathwada': ('मराठवाडा', 'छत्रपती संभाजीनगर|जालना|बीड|लातूर|धाराशिव|नांदेड|परभणी|हिंगोली', 'सोयाबिन|तूर|कापूस|हरभरा|ज्वारी|गहू|मका|बाजरी|कांदा', (196, 78, 0)),
@@ -20,6 +20,7 @@ VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'n
 LIVE = ['nashik', 'pune', 'konkan', 'marathwada', 'vidarbha']
 # Viewers are told to remember their region's colour (Santy, 1 Jan 2027), so never change these. Each has an easy Marathi name and is clearly
 # different from the others; red, green and grey stay free for the prices and yellow for the date.
+DOT = dict(nashik='🔴', pune='🟣', konkan='🟢', marathwada='🟠', vidarbha='🔵')   # a dot for every region in front of its link (Santy, 2 Jan 2027); pink and teal dots do not exist, so the nearest
 HUE = {'marathwada': 'केशरी', 'vidarbha': 'निळा', 'nashik': 'गुलाबी', 'pune': 'जांभळा', 'konkan': 'मोरपंखी'}
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी', 'मिरची (हिरवी)': 'हिरवी मिरची', 'मिरची (लाल)': 'लाल मिरची', 'चवळी (पाला)': 'चवळी पाला', 'चवळी (शेंगा)': 'चवळी शेंगा', 'हळद/ हळकुंड': 'हळद',
        'भुईमुग शेंग (सुकी)': 'भुईमूग शेंग', 'भुईमुग शेंग (ओली)': 'ओली भुईमूग शेंग', 'कोथिंबिर': 'कोथिंबीर', 'पेरु': 'पेरू', 'चिकु': 'चिकू', 'तील': 'तीळ', 'सुर्यफुल': 'सूर्यफूल', 'डाळींब': 'डाळिंब', 'सिताफळ': 'सीताफळ',
@@ -139,7 +140,7 @@ B = body()
 if sum(map(len, B)) > 1300: SPOKEN = 1; B = body()   # keep the reel short enough for a Short: one spoken price per category
 LINES += B
 # tell viewers about the other region videos, by name (Santy, 1 Jan 2027)
-if len(LIVE) > 1: q = [REGIONS[r][0].replace(' व ', ' ') + ' ' + HUE[r] for r in LIVE]; LINES.append(f"तुमच्या विभागाचा रंग लक्षात ठेवा. {', '.join(q[:-1])} आणि {q[-1]}. प्रत्येक विभागाचा वेगळा व्हिडिओ रोज आमच्या पेजवर पाहा.")
+if len(LIVE) > 1: q = [REGIONS[r][0].replace(' व ', ' ') + ' ' + HUE[r] for r in LIVE]; LINES.append(f"तुमच्या विभागाचा रंग लक्षात ठेवा. {', '.join(q[:-1])} आणि {q[-1]}. प्रत्येक विभागाचा वेगळा व्हिडिओ आहे. सगळ्या व्हिडिओंच्या लिंक खाली डिस्क्रिप्शनमध्ये दिल्या आहेत.")
 LINES.append('माल विकण्यापूर्वी आपल्या बाजार समितीत भाव नक्की तपासा. तुमच्या बाजारात काय भाव मिळाला? कमेंटमध्ये नक्की सांगा. आणि शेतीप्रधानला फॉलो करायला विसरू नका!')
 clips, VOICE = [], False
 if not A.no_voice:   # a few screens per recording, so the tone flows from one to the next; then cut at the sentence ends
@@ -276,7 +277,7 @@ def regions(t, prog):
         if p <= 0: continue
         d.rounded_rectangle([x, y, x + 960, y + 142], 30, fill=mix(REGIONS[r][3], GROUND, p), outline=YEL if r == A.region else None, width=9); nm_ = REGIONS[r][0]
         d.text((x + 40, y + 72), nm_, font=fit(d, nm_, 76, 560), fill=WHITE, anchor='lm'); d.text((x + 920, y + 72), HUE[r], font=F(64, True), fill=WHITE, anchor='rm')
-    ctext(d, 1516, 'रोज आपल्या विभागाचा व्हिडिओ पाहा', F(50, True), mix(TXT, GROUND, a)); ctext(d, 1584, '@shetipradhan', F(42, True), mix(SOFT, GROUND, a)); return im
+    ctext(d, 1516, 'सर्व व्हिडिओंच्या लिंक डिस्क्रिप्शनमध्ये', F(50, True), mix(TXT, GROUND, a)); ctext(d, 1584, '@shetipradhan', F(42, True), mix(SOFT, GROUND, a)); return im
 def outro(t, prog):
     im, d = page(1.0); a = ease(t / .4); b = ease((t - .5) / .4); T = lambda y, z, size, c, q: ctext(d, y, z, F(size, True), mix(c, GROUND, q))
     T(510, 'माल विकण्यापूर्वी आपल्या बाजार', 62, TXT, a); T(590, 'समितीत आजचा भाव नक्की तपासा', 62, TXT, a); T(710, 'हे भाव ' + time_text(AS_H, AS_M) + ' आलेले आहेत.', 42, SOFT, a); T(766, 'काही बाजारांचे भाव त्यानंतर येतात.', 42, SOFT, a)
@@ -337,7 +338,7 @@ ORDER = [s['crop'] for s in SC] + [c for _, _, c in sorted((n, ORDER_C.index(k),
 EMO = dict(zip(PRINT, '🫘 🌾 🌻 🏵️ 🥬 🍅 🍎 🌶️ 🌼 🐂'.split()))
 def caption(limit, links):
     top = [TITLE, '', 'प्रत्येक बाजार समितीचा स्वतःचा भाव (₹/क्विंटल):', '']
-    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.'] + (['📍 विभागवार रोजचे व्हिडिओ: ' + ', '.join(f'{REGIONS[r][0]} ({HUE[r]})' for r in LIVE)] if len(LIVE) > 1 else []) + ['', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
+    end = ['', '⏰ हे ' + time_text(AS_H, AS_M) + ' आलेले भाव आहेत; काही बाजारांचे भाव त्यानंतर येतात.', '✅ माल विकण्यापूर्वी आपल्या बाजार समितीत आजचा भाव नक्की तपासा.', '👇 तुमच्या बाजारात भाव किती? कमेंट करा.'] + ([region_links.MARK] + [f"{DOT[r]} {REGIONS[r][0]} ({HUE[r]}): https://youtu.be/{('@' + r).ljust(11, '_')}" for r in LIVE] if len(LIVE) > 1 else []) + ['', 'स्रोत: महाराष्ट्र राज्य कृषी पणन मंडळ (msamb.com)', '']
     got = collections.defaultdict(list); left_ = limit - len('\n'.join(top + end)) - len(links) - len(TAGS) - 2; n = 0
     for c in ORDER:
         xs = sorted(by[c], key=lambda x: -x['arrival'])[:10 if limit < 3000 else 999]; t = f"▪️ {nm(c)}{' (प्रति नग)' if c.endswith(NAG) else ''}: "; m = 0; head = 0 if cat(c) in got else len(cat(c)) + 6
@@ -349,7 +350,7 @@ def caption(limit, links):
         if m < len(xs): break
     mid_ = [z for k in PRINT if k in got for z in [f'{EMO[k]} {k}'] + got[k]]
     return '\n'.join(top + mid_ + end) + links + TAGS, n
-ig, n_ig = caption(2200, LK.format('https://')); yt, n_yt = caption(4900, LK.format('')); fb, n_fb = caption(20000, LK.format('https://')); fbs, _ = caption(3800, LK.format('https://')); ALL = sum(map(len, by.values()))
+ig, n_ig = caption(2200, LK.format('https://')); yt, n_yt = caption(4900, LK.format('')); fb, n_fb = caption(20000, LK.format('https://')); yts = next(t for n in range(2600, 900, -50) if len((t := caption(n, LK.format(''))[0]).encode()) <= 4900); fbs, _ = caption(3800, LK.format('https://')); ALL = sum(map(len, by.values()))
 json.dump(dict(region=A.region, date=day, report_date=REPORT, voice=VOICE, speaker=A.voice if VOICE else None, lines=LINES, markets_shown=len(SHOWN), markets_reported=len(count[day]), crops={s['crop']: day for s in SC}, title=TITLE, instagram=ig, facebook=fb, facebook_short=fbs, prices_total=ALL, prices_in_text=dict(instagram=n_ig, youtube=n_yt, facebook=n_fb),
-               yt_title=(TITLE + ' #Shorts')[:100], yt_description=yt, yt_tags=['शेतीप्रधान', 'बाजारभाव', NAME, 'mandi bhav', 'maharashtra mandi'] + [nm(s['crop']) + ' भाव' for s in SC], duration=round(total, 2), as_of=A.as_of, left_out=left), open(os.path.join(OUT, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+               yt_title=(TITLE + ' #Shorts')[:100], yt_description=yt, yt_description_short=yts, yt_tags=['शेतीप्रधान', 'बाजारभाव', NAME, 'mandi bhav', 'maharashtra mandi'] + [nm(s['crop']) + ' भाव' for s in SC], duration=round(total, 2), as_of=A.as_of, left_out=left), open(os.path.join(OUT, 'post.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('ok', A.region, day, f'{total:.1f}s', 'voice' if VOICE else 'no-voice', f'{len(SHOWN)} of {len(count[day])} markets on screen', {s['crop']: len(s['rows']) for s in SC}, f'prices {ALL}: instagram {n_ig}, youtube {n_yt}, facebook {n_fb}', len(ig), len(yt), len(fb))
