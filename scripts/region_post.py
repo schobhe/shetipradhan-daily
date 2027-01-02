@@ -20,7 +20,7 @@ VOICES = {'marathwada': 'rupali_mr_stories', 'vidarbha': 'neha_mr_narration', 'n
 LIVE = ['nashik', 'pune', 'konkan', 'marathwada', 'vidarbha']
 # Viewers are told to remember their region's colour (Santy, 1 Jan 2027), so never change these. Each has an easy Marathi name and is clearly
 # different from the others; red, green and grey stay free for the prices and yellow for the date.
-DOT = dict(nashik='💗', pune='💜', konkan='💚', marathwada='🧡', vidarbha='💙')   # colour sign of every region in front of its link, matching its video (Santy, 2 Jan 2027): round dots have no pink, hearts do, also on older phones; teal exists in neither, green is nearest
+DOT = dict(nashik='💗', pune='💜', konkan='🦚', marathwada='🧡', vidarbha='💙')   # colour sign of every region in front of its link, matching its video (Santy, 2 Jan 2027): hearts, and a peacock for मोरपंखी because no teal heart or dot exists
 HUE = {'marathwada': 'केशरी', 'vidarbha': 'निळा', 'nashik': 'गुलाबी', 'pune': 'जांभळा', 'konkan': 'मोरपंखी'}
 SAY = {'सोयाबिन': 'सोयाबीन', 'भात - धान': 'धान', 'भेडी': 'भेंडी', 'मिरची (हिरवी)': 'हिरवी मिरची', 'मिरची (लाल)': 'लाल मिरची', 'चवळी (पाला)': 'चवळी पाला', 'चवळी (शेंगा)': 'चवळी शेंगा', 'हळद/ हळकुंड': 'हळद',
        'भुईमुग शेंग (सुकी)': 'भुईमूग शेंग', 'भुईमुग शेंग (ओली)': 'ओली भुईमूग शेंग', 'कोथिंबिर': 'कोथिंबीर', 'पेरु': 'पेरू', 'चिकु': 'चिकू', 'तील': 'तीळ', 'सुर्यफुल': 'सूर्यफूल', 'डाळींब': 'डाळिंब', 'सिताफळ': 'सीताफळ',
